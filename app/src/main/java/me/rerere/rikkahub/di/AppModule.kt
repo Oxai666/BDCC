@@ -37,8 +37,30 @@ val appModule = module {
         PhoneUseManager()
     }
 
+    // 子智能体：registry 是纯内存的，engine 依赖它 + 会话仓库 + 设置 + appScope + run 台账。
+    single { me.rerere.rikkahub.subagent.SubAgentRegistry() }
+    single { me.rerere.rikkahub.data.agentrun.AgentRunRepository(get()) }
     single {
-        LocalTools(get(), get(), get(), get(), get(), get())
+        me.rerere.rikkahub.subagent.SubAgentEngine(
+            registry = get(),
+            conversationRepo = get(),
+            settingsStore = get(),
+            appScope = get(),
+            agentRunRepo = get(),
+        )
+    }
+
+    single {
+        LocalTools(
+            context = get(),
+            eventBus = get(),
+            ttsManager = get(),
+            settingsStore = get(),
+            phoneUseManager = get(),
+            filesManager = get(),
+            subAgentEngine = get(),
+            subAgentRegistry = get(),
+        )
     }
 
     // Termux 的超时/上限/默认工作目录。构造时会接上持久化，

@@ -17,6 +17,8 @@ class LocalTools(
     private val settingsStore: SettingsStore,
     private val phoneUseManager: PhoneUseManager,
     private val filesManager: FilesManager,
+    private val subAgentEngine: me.rerere.rikkahub.subagent.SubAgentEngine,
+    private val subAgentRegistry: me.rerere.rikkahub.subagent.SubAgentRegistry,
 ) {
     val javascriptTool by lazy { buildJavascriptTool() }
 
@@ -37,6 +39,20 @@ class LocalTools(
     val chartDisplayTool by lazy { buildChartDisplayTool() }
 
     val rootShellTool by lazy { buildRootShellTool() }
+
+    // 子智能体：dispatch 需要 engine + 当前的命名 profile 列表，
+    // list/get/cancel 只需要 registry。
+    private val subAgentTools by lazy {
+        listOf(
+            me.rerere.rikkahub.subagent.subagentDispatchTool(
+                engine = subAgentEngine,
+                profiles = settingsStore.settingsFlow.value.subAgents,
+            ),
+            me.rerere.rikkahub.subagent.subagentListTool(subAgentRegistry),
+            me.rerere.rikkahub.subagent.subagentGetTool(subAgentRegistry),
+            me.rerere.rikkahub.subagent.subagentCancelTool(subAgentRegistry),
+        )
+    }
 
     // Shizuku 那一组共 9 个工具，都只需要一个 Context。
     // 用 lazy 是为了避免每次 getTools 都重新构造一遍 Tool 对象
@@ -119,6 +135,9 @@ class LocalTools(
         }
         if (options.contains(LocalToolOption.Termux)) {
             tools.addAll(termuxTools)
+        }
+        if (options.contains(LocalToolOption.SubAgents)) {
+            tools.addAll(subAgentTools)
         }
         // 不支持的渠道和系统版本上，之前在别处开过（比如导入的备份）也不提供
         if (options.contains(LocalToolOption.PhoneUse) && PhoneUseManager.isSupported) {

@@ -73,4 +73,14 @@ sealed class LocalToolOption {
     @Serializable
     @SerialName("termux")
     data object Termux : LocalToolOption()
+
+    /**
+     * 子智能体：subagent_dispatch / list / get / cancel。
+     *
+     * 把任务拆给独立上下文的 LLM 跑，结果只回一段摘要——
+     * 适合「研究一下 X」这类会把主对话上下文撑爆的活。
+     */
+    @Serializable
+    @SerialName("sub_agents")
+    data object SubAgents : LocalToolOption()
 }

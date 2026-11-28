@@ -43,6 +43,12 @@ data class Assistant(
     val localTools: List<LocalToolOption> = listOf(LocalToolOption.TimeInfo),
     val enableWebSearch: Boolean = false, // 网络搜索开关(每个助手独立)
     val workspaceId: Uuid? = null,
+    /** 子代理用的模型；null = 跟随父助手 */
+    val subAgentModelId: Uuid? = null,
+    /** 子代理的额外系统提示；空 = 只用 SubAgentDefaults.DEFAULT_SYSTEM_PROMPT */
+    val subAgentSystemPrompt: String = "",
+    /** 一次 dispatch 最多并行几个子代理 */
+    val maxConcurrentSubAgents: Int = 3,
     val background: String? = null, // 聊天页背景图地址(本地文件 URI 或网络 URL), 为 null 时无背景
     val backgroundOpacity: Float = 1.0f, // 背景图不透明度(0~1)
     val useGradientBackground: Boolean = false, // 开启后聊天页使用动态渐变背景
