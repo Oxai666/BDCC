@@ -17,6 +17,13 @@ concurrency:
   group: build-debug-${{ github.ref }}
   cancel-in-progress: true
 
+# fork 仓库的 GITHUB_TOKEN 默认只读，不加这个 ci-log 推不上去。
+# 注意：如果仓库 Settings → Actions → General → Workflow permissions
+# 被设成了 "Read repository contents and packages permissions"，
+# 这里写了也不生效，得去设置里改成 Read and write。
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
