@@ -772,12 +772,15 @@ sealed interface Screen : NavKey {
     data object SettingAbout : Screen
 
     /** Root 控制台：su 命令配置、探测状态、测试按钮 */
+    @Serializable
     data object SettingRoot : Screen
 
     /** Shizuku 控制台：安装状态、授权、启动服务 */
+    @Serializable
     data object SettingShizuku : Screen
 
     /** Termux 控制台：超时、输出上限、默认工作目录、验证 */
+    @Serializable
     data object SettingTermux : Screen
 
     @Serializable
