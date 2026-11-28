@@ -40,6 +40,10 @@
          看不见 Shizuku 应用，除非上 QUERY_ALL_PACKAGES。
          这里只点名这一个包，比要全量权限干净。 -->
     <package android:name="moe.shizuku.privileged.api" />
+    <!-- Termux 同理。而且不只是「看不见」的问题：Android 11+ 如果看不见
+         Termux 包，它声明的 com.termux.permission.RUN_COMMAND 也就解析不到，
+         requestPermissions 会静默失败——点了授权，系统不弹框，状态永远不变。 -->
+    <package android:name="com.termux" />
     <intent>
       <action android:name="android.intent.action.TTS_SERVICE" />
     </intent>

@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import me.rerere.rikkahub.ui.context.rememberSafeLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -74,6 +75,9 @@ private const val TERMUX_SETUP_COMMANDS =
 
 /** Label for the clipboard entry carrying the setup commands. Not user-visible text. */
 private const val TERMUX_CLIPBOARD_TAG = "termux-setup"
+
+/** Termux 官方发布页，没装的时候点授权行带用户去这里。 */
+private const val TERMUX_RELEASES_URL = "https://github.com/termux/termux-app/releases"
 
 /** Copy the allow-external-apps setup commands to the system clipboard. */
 private fun copyTermuxSetupCommands(context: Context) {
@@ -192,16 +196,35 @@ fun SettingTermuxPage(vm: SettingTermuxViewModel = koinViewModel()) {
                 )
                 item(
                     onClick = {
-                        // Tap to request the RUN_COMMAND runtime permission. Already-granted
-                        // re-requests are a no-op at the system level.
+                        // 点授权这一行分三种情况，不能一律 requestPermissions：
+                        //
+                        // ① Termux 没装 —— 它声明的 com.termux.permission.RUN_COMMAND
+                        //    在这台设备上根本不存在，requestPermissions 会立刻回调
+                        //    denied、系统不弹框。用户看到的就是「点了没反应，再点还是
+                        //    让我点」。这种情况该带他去装 Termux。
+                        //
+                        // ② 装了且已授权 —— 直接提示，不重复申请。
+                        //
+                        // ③ 装了没授权 —— 正常申请，这时系统会弹框。
                         val perms = listOf("com.termux.permission.RUN_COMMAND")
-                        if (PermissionHelper.hasRuntime(ctx, perms)) {
-                            toaster.show(
-                                resources.getString(R.string.setting_termux_toast_permission_granted),
-                                type = ToastType.Success,
-                            )
-                        } else {
-                            runCommandPermLauncher.launch(perms.toTypedArray())
+                        when {
+                            TermuxIntegration.state(ctx) == TermuxIntegration.State.NOT_INSTALLED -> {
+                                toaster.show(
+                                    resources.getString(R.string.setting_termux_status_app_missing),
+                                    type = ToastType.Error,
+                                )
+                                ctx.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(TERMUX_RELEASES_URL))
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
+                            }
+                            PermissionHelper.hasRuntime(ctx, perms) -> {
+                                toaster.show(
+                                    resources.getString(R.string.setting_termux_toast_permission_granted),
+                                    type = ToastType.Success,
+                                )
+                            }
+                            else -> runCommandPermLauncher.launch(perms.toTypedArray())
                         }
                     },
                     headlineContent = { Text(stringResource(R.string.setting_termux_status_permission)) },
