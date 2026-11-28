@@ -33,6 +33,24 @@ internal fun buildRootShellTool(): Tool = Tool(
         Note: on Android 14+, `dumpsys activity activities` no longer prints `mResumedActivity`;
         grep for `topResumedActivity` instead.
     """.trimIndent().replace("\n", " "),
+    // 这段会进 system prompt（ChatRequestFactory 会遍历所有工具拼一遍）。
+    // 描述负责"这个工具是干什么的"，systemPrompt 负责"什么时候不该用它"。
+    systemPrompt = { _, _ ->
+        """
+        ROOT ACCESS (`root_shell`)
+        This tool runs commands as uid 0. It is not a sandbox and there is no undo.
+        · Prefer ordinary tools first. Use root_shell only when the task genuinely requires
+          root: writing /system or /data, reading another app's private data, changing kernel
+          parameters, controlling system services.
+        · Do NOT use it to make a failing command pass. If a normal tool rejects something,
+          report the rejection instead of escalating.
+        · Do not touch /system, /vendor, /boot or /data/adb (bootloop risk) unless the user
+          explicitly asked for that exact change and understands the risk.
+        · Before a destructive multi-step operation, state what will change and confirm first.
+        · Each call prompts the user for approval. Batch related commands into one call
+          rather than asking repeatedly.
+        """.trimIndent()
+    },
     parameters = {
         InputSchema.Obj(
             properties = buildJsonObject {

@@ -1,0 +1,92 @@
+name: Build Debug
+
+# 快速出包验证用。
+#
+# 仓库里已有的 daily-build.yml / release.yml 都要签名 secrets
+# （KEY_BASE64 / SIGNING_CONFIG / GOOGLE_SERVICES_JSON），fork 上不一定配了。
+# 这个只跑 assembleGithubDebug，零 secret，产物挂 artifact。
+
+on:
+  push:
+    branches:
+      - master
+      - 'feat/**'
+  workflow_dispatch:
+
+concurrency:
+  group: build-debug-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'jetbrains'
+          java-version: '21'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # web 模块的 preBuild 会调 buildWebUi（只 build 不 install），
+      # 所以依赖必须先在这里装好。
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web-ui/pnpm-lock.yaml
+
+      - name: Install web-ui dependencies
+        working-directory: web-ui
+        run: pnpm install --frozen-lockfile
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Build debug APK
+        run: |
+          set -o pipefail
+          ./gradlew assembleGithubDebug --stacktrace --no-daemon 2>&1 | tee build.log
+
+      - name: Upload APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bdcc-debug-${{ github.sha }}
+          path: app/build/outputs/apk/github/debug/*.apk
+          if-no-files-found: warn
+          retention-days: 14
+
+      # 失败时把日志推回 ci-log 分支。
+      # Actions 的日志 API 要认证，手机上翻网页日志很痛苦；
+      # 推到分支里 git fetch 就能看原文。
+      - name: Publish build log to ci-log branch
+        if: failure()
+        run: |
+          mkdir -p .ci
+          if [ -f build.log ]; then
+            cp build.log .ci/build.log
+          else
+            echo "(build.log 不存在 —— gradle 那一步可能没跑到)" > .ci/build.log
+          fi
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git checkout -B ci-log
+          git add -f .ci/build.log
+          git commit -m "ci: build log for ${{ github.sha }}" || true
+          git push -f origin ci-log
