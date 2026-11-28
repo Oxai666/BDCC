@@ -37,7 +37,24 @@ data class Conversation(
     // 所属文件夹（助手内分组），null 表示未归入任何文件夹
     val folderId: Uuid? = null,
     @Transient
-    val newConversation: Boolean = false
+    val newConversation: Boolean = false,
+
+    // ---- 子智能体专用覆盖 ----
+    // 这四个字段只在「这条会话是子代理跑的」时有值，普通对话全是 null。
+    // 目的是让子代理可以有自己的模型、工作区、工具白名单和步数上限，
+    // 而不影响父对话。都有默认值，老数据反序列化不受影响。
+
+    /** 本次会话用哪个模型；null = 按助手/全局默认解析 */
+    val chatModelId: Uuid? = null,
+
+    /** 本次会话强制绑哪个工作区；null = 跟随助手 */
+    val workspaceIdOverride: Uuid? = null,
+
+    /** 本次会话的工具白名单；null = 不限制 */
+    val toolScopeOverride: List<String>? = null,
+
+    /** 本次会话的工具步数上限；null = 用全局值 */
+    val maxToolStepsOverride: Int? = null,
 ) {
     val files: List<Uri>
         get() = messageNodes

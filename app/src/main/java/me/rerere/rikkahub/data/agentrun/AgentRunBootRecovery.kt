@@ -111,7 +111,7 @@ class AgentRunBootRecovery(
                     .setContentTitle(title)
                     .setContentText(text)
                     .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-                    .setSmallIcon(me.rerere.rikkahub.utils.AppIconManager.currentStatIconRes)
+                    .setSmallIcon(R.drawable.ic_stat_rikkahub)
                     .setAutoCancel(true)
                 NotificationManagerCompat.from(context).notify(AGGREGATE_NOTIF_ID, builder.build())
             }.onFailure {

@@ -2080,4 +2080,8 @@
   <string name="setting_page_preferences_notification_battery_optimization">忽略電池最佳化</string>
   <string name="setting_page_preferences_notification_battery_optimization_on">已允許。背景生成較不容易被系統停止</string>
   <string name="setting_page_preferences_notification_battery_optimization_off">未允許。系統可能會為了節省電量而停止背景生成</string>
+  <string name="notification_channel_autonomous_run_recovery">自主任务恢复</string>
+  <string name="notification_agent_run_interrupted_title">有一个自主任务被中断</string>
+  <string name="notification_agent_run_interrupted_title_plural">有 %1$d 个自主任务被中断</string>
+  <string name="notification_agent_run_interrupted_text">应用在任务运行中被系统结束（%1$s）。如果反复出现，请检查电池白名单与前台服务设置。</string>
 </resources>

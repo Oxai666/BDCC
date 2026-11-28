@@ -2082,4 +2082,8 @@ mDNS 주소: .local 호스트네임을 사용하며, IP를 몰라도 같은 네�
   <string name="setting_page_preferences_notification_battery_optimization">배터리 최적화 무시</string>
   <string name="setting_page_preferences_notification_battery_optimization_on">허용됨. 백그라운드 생성이 시스템에 의해 중단될 가능성이 낮습니다</string>
   <string name="setting_page_preferences_notification_battery_optimization_off">허용되지 않음. 배터리를 절약하기 위해 시스템이 백그라운드 생성을 중지할 수 있습니다.</string>
+  <string name="notification_channel_autonomous_run_recovery">Autonomous run recovery</string>
+  <string name="notification_agent_run_interrupted_title">An autonomous run was interrupted</string>
+  <string name="notification_agent_run_interrupted_title_plural">%1$d autonomous runs were interrupted</string>
+  <string name="notification_agent_run_interrupted_text">The app was killed while runs were active (%1$s). If this keeps happening, check battery whitelisting and foreground-service settings.</string>
 </resources>

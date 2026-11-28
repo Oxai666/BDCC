@@ -2084,4 +2084,8 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="setting_page_preferences_notification_battery_optimization">忽略电池优化</string>
   <string name="setting_page_preferences_notification_battery_optimization_on">已允许。后台生成被系统中断的可能性更低</string>
   <string name="setting_page_preferences_notification_battery_optimization_off">未允许。系统可能会为节省电量而停止后台生成</string>
+  <string name="notification_channel_autonomous_run_recovery">自主任务恢复</string>
+  <string name="notification_agent_run_interrupted_title">有一个自主任务被中断</string>
+  <string name="notification_agent_run_interrupted_title_plural">有 %1$d 个自主任务被中断</string>
+  <string name="notification_agent_run_interrupted_text">应用在任务运行中被系统结束（%1$s）。如果反复出现，请检查电池白名单与前台服务设置。</string>
 </resources>

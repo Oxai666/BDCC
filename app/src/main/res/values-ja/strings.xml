@@ -2082,4 +2082,8 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="setting_page_preferences_notification_battery_optimization">バッテリー最適化を無視</string>
   <string name="setting_page_preferences_notification_battery_optimization_on">許可済み。バックグラウンドでの生成がシステムによって停止されにくくなります</string>
   <string name="setting_page_preferences_notification_battery_optimization_off">許可されていません。バッテリーを節約するため、バックグラウンドでの生成が停止される場合があります</string>
+  <string name="notification_channel_autonomous_run_recovery">Autonomous run recovery</string>
+  <string name="notification_agent_run_interrupted_title">An autonomous run was interrupted</string>
+  <string name="notification_agent_run_interrupted_title_plural">%1$d autonomous runs were interrupted</string>
+  <string name="notification_agent_run_interrupted_text">The app was killed while runs were active (%1$s). If this keeps happening, check battery whitelisting and foreground-service settings.</string>
 </resources>

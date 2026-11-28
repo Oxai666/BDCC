@@ -510,9 +510,6 @@ class RouteActivity : ComponentActivity() {
                                 me.rerere.rikkahub.ui.pages.setting.termux.SettingTermuxPage()
                             }
 
-                            entry<Screen.SettingSubAgents> {
-                                me.rerere.rikkahub.ui.pages.setting.SettingSubAgentsPage()
-                            }
 
                             entry<Screen.SettingSearch> {
                                 SettingSearchPage()
@@ -776,6 +773,10 @@ sealed interface Screen : NavKey {
     /** Termux 控制台：超时、输出上限、默认工作目录、验证 */
     @Serializable
     data object SettingTermux : Screen
+
+    /** 子代理配置：命名 profile、默认工作区、前台回执 */
+    @Serializable
+    data object SettingSubAgents : Screen
 
     @Serializable
     data object SettingSearch : Screen

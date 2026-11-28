@@ -8,6 +8,10 @@ data class TokenUsage(
     val completionTokens: Int = 0,
     val cachedTokens: Int = 0,
     val totalTokens: Int = 0,
+    // Provider-reported generation cost in USD (OpenRouter `usage.cost`).
+    // Null when the provider doesn't report it. Nullable + defaulted so
+    // older persisted messages still decode.
+    val cost: Double? = null,
 )
 
 /**

@@ -86,6 +86,14 @@ data class Settings(
     val webServerLocalhostOnly: Boolean = false,
     val backupReminderConfig: BackupReminderConfig = BackupReminderConfig(),
     val sponsorAlertDismissedAt: Int = 0,
+    /** 命名子代理配置：subagent_dispatch 按名分发，默认空列表。 */
+    val subAgents: List<me.rerere.rikkahub.subagent.SubAgentProfile> = emptyList(),
+
+    /** 子代理默认工作区；null = 跟随父助手 */
+    val subAgentDefaultWorkspaceId: Uuid? = null,
+
+    /** 子代理结果要不要推一条前台回执 */
+    val subAgentForegroundReceipt: Boolean = false,
 ) {
     companion object {
         // 构造一个用于初始化的settings, 但它不能用于保存，防止使用初始值存储
@@ -204,12 +212,4 @@ data class BackupReminderConfig(
     val enabled: Boolean = false,
     val intervalDays: Int = 7,
     val lastBackupTime: Long = 0L,
-    /** 命名子代理配置：subagent_dispatch 按名分发，默认空列表。 */
-    val subAgents: List<me.rerere.rikkahub.subagent.SubAgentProfile> = emptyList(),
-
-    /** 子代理默认工作区；null = 跟随父助手 */
-    val subAgentDefaultWorkspaceId: Uuid? = null,
-
-    /** 子代理结果要不要推一条前台回执 */
-    val subAgentForegroundReceipt: Boolean = false,
 )

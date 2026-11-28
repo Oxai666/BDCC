@@ -295,16 +295,19 @@ class SubAgentEngine(
         // `Uuid.parse(workspaceIdOverride)` 把它吞成 null ⇒ 子代理会话丢工作区绑定，
         // createWorkspaceToolsIfReady 直接返回空集 ⇒ 模型「无法完成就只回一段说明」。
         // 这里同步解析：唯一名字命中就地改写为 uuid；解析不了同步 Reject 并列出候选，
-        // 父模型立刻能看到错误换个 id 重试（对照 agent 参数的未知名处理）。
+        // workspaceId 只认 UUID。上游还支持按名字解析（resolveWorkspaceId），
+        // 但 BDCC 的 WorkspaceRepository 没有那个方法——加一个要走一次全表扫描，
+        // 而这里传的本来就是 id，先只校验格式，不认名字。
         val cleaned = validated.workspaceId
             ?.takeIf { it.isNotBlank() }
-            ?.takeIf { runCatching { Uuid.parse(it) }.isFailure }
             ?.let { raw ->
-                workspaceRepository.resolveWorkspaceId(raw)?.let { validated.copy(workspaceId = it) }
-                    ?: return@withContext DispatchResult.Reject(
+                if (runCatching { Uuid.parse(raw) }.isFailure) {
+                    return@withContext DispatchResult.Reject(
                         "unknown_workspace",
-                        "unknown workspace id or name: $raw. known: ${workspaceRepository.describeWorkspaces()}",
+                        "workspaceId must be a UUID, got: $raw",
                     )
+                }
+                validated
             }
             ?: validated
 
