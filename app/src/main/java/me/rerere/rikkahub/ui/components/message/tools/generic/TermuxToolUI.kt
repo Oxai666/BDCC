@@ -14,7 +14,6 @@ import me.rerere.hugeicons.stroke.PlayCircle
 import me.rerere.hugeicons.stroke.PlayCircle02
 import me.rerere.hugeicons.stroke.StopCircle
 import me.rerere.rikkahub.R
-import me.rerere.rikkahub.ui.components.message.tools.ToolIconColor
 import me.rerere.rikkahub.ui.components.message.tools.ToolUIContext
 import me.rerere.rikkahub.ui.components.message.tools.ToolUIRenderer
 import me.rerere.rikkahub.ui.components.message.tools.getStringContent
@@ -40,12 +39,6 @@ object TermuxToolUI : ToolUIRenderer {
             "termux_session_kill" -> HugeIcons.StopCircle
             "termux_run_command" -> HugeIcons.PlayCircle02
             else -> HugeIcons.ComputerTerminal01
-        }
-
-    override fun iconColorKey(context: ToolUIContext): ToolIconColor =
-        when (context.tool.toolName) {
-            "termux_session_kill" -> ToolIconColor.RED
-            else -> ToolIconColor.PURPLE
         }
 
     @Composable

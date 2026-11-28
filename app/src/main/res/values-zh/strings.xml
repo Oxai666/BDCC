@@ -1458,6 +1458,8 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
 <string name="setting_termux_status_verify">allow-external-apps</string>
 <string name="setting_termux_status_verify_ok">本次会话已验证通过</string>
 <string name="setting_termux_status_verify_unknown">尚未验证 — 点击运行冒烟测试</string>
+  <string name="assistant_page_local_tools_termux_title">Termux</string>
+  <string name="assistant_page_local_tools_termux_desc">在 Termux 里执行 shell 命令，并维护 tmux 持久会话。需要装 Termux、开启 allow-external-apps，并授予 RUN_COMMAND 权限。</string>
 <string name="setting_termux_title">Termux</string>
 <string name="setting_termux_toast_permission_granted">权限已授予</string>
 <string name="setting_termux_turn_budget">每轮对话时间预算（所有工具）</string>

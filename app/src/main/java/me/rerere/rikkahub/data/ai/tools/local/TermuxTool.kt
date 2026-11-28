@@ -141,6 +141,25 @@ internal object TermuxIntegration {
     }
 }
 
+/**
+ * 把命令包成「彻底脱离」的形式：nohup、流全部重定向、立刻返回子进程 PID。
+ *
+ * 为什么需要：background=true 的命令如果不脱离，子进程会继承 stdout/stderr
+ * 管道。调用方按「读到 EOF 就结束」来判断命令完成，而一个常驻进程永远不关
+ * 那个管道，结果就是死死等到超时。nohup + 重定向 + 立即 echo PID 把这条
+ * 继承链切断。
+ *
+ * 本地 Termux 和 SSH 用的是同一套包装（SshCommandPrep 里那份），这里
+ * 是 Termux 侧自己的副本——BDCC 没有 SSH 层，没必要为两行代码把整条
+ * SSH 链拖进来。
+ */
+internal fun wrapDetachedCommand(command: String): String =
+    "nohup sh -c ${shellSingleQuote(command)} >/dev/null 2>&1 </dev/null & echo \"rikkahub_bg_pid=\$!\""
+
+/** POSIX 单引号转义：把整条命令变成一个 shell 字面量。 */
+private fun shellSingleQuote(value: String): String =
+    "'" + value.replace("'", "'\"'\"'") + "'"
+
 internal sealed class CaptureResult {
     data class Success(
         val stdout: String,

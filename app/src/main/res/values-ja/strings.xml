@@ -1425,6 +1425,8 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
 <string name="assistant_page_local_tools_termux_verify_unexpected">Termux replied but with unexpected output: %1$s</string>
 <string name="setting_page_termux">Termux</string>
 <string name="setting_page_termux_desc">Shell commands, timeouts, and Termux integration.</string>
+  <string name="assistant_page_local_tools_termux_title">Termux</string>
+  <string name="assistant_page_local_tools_termux_desc">Run shell commands inside Termux, plus persistent tmux sessions. Requires Termux installed, allow-external-apps enabled, and the RUN_COMMAND permission granted.</string>
 <string name="setting_termux_title">Termux</string>
 <string name="setting_termux_section_status">Status</string>
 <string name="setting_termux_status_app">Termux app</string>

@@ -53,19 +53,7 @@ object PermissionHelper {
     fun batteryOptimizationsListIntent(): Intent =
         Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
 
-    fun hasAccessibilityService(ctx: Context): Boolean =
-        AccessibilityServiceHandle.isEnabledInSettings(ctx)
 
-    fun accessibilitySettingsIntent(): Intent =
-        Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-
-    fun hasNotificationListener(ctx: Context): Boolean =
-        NotificationListenerHandle.isEnabledInSettings(ctx)
-
-    fun notificationListenerSettingsIntent(): Intent =
-        Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     /**
      * "All files access" — gates File.listFiles() on shared storage paths like
