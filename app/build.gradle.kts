@@ -75,7 +75,16 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            // 没有正式签名（local.properties 里没配 storeFile）时退回 debug 签名。
+            //
+            // 目的是让 fork / CI 也能出 release 包——debug 包没开 R8、
+            // 带调试信息、Compose 跑在未优化路径上，明显比 release 卡。
+            // 自己用完全够了；要发版再去配 storeFile。
+            signingConfig = if (signingConfigs.getByName("release").storeFile != null) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             optimization {
                 enable = true
             }

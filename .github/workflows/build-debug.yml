@@ -1,10 +1,13 @@
-name: Build Debug
+name: Build
 
-# 快速出包验证用。
+# 出包用。
 #
-# 仓库里已有的 daily-build.yml / release.yml 都要签名 secrets
-# （KEY_BASE64 / SIGNING_CONFIG / GOOGLE_SERVICES_JSON），fork 上不一定配了。
-# 这个只跑 assembleGithubDebug，零 secret，产物挂 artifact。
+# 出的是 **release** 而不是 debug：debug 包没开 R8、带调试信息、
+# Compose 跑在未优化路径上，明显比 release 卡。自己装来用应该用 release。
+#
+# 不需要签名的 secrets——app/build.gradle.kts 里加了一条兜底：
+# local.properties 没配 storeFile 时，release 退回用 debug 签名。
+# 这样 fork 和 CI 都能直接出可安装的 release 包。
 
 on:
   push:
@@ -78,17 +81,17 @@ jobs:
           printf '%s' '{"project_info":{"project_number":"0","project_id":"bdcc-debug","storage_bucket":"bdcc-debug.appspot.com"},"client":[{"client_info":{"mobilesdk_app_id":"1:0:android:0000000000000000","android_client_info":{"package_name":"me.rerere.rikkahub"}},"oauth_client":[],"api_key":[{"current_key":"AIzaSyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}],"services":{"appinvite_service":{"other_platform_oauth_client":[]}}},{"client_info":{"mobilesdk_app_id":"1:0:android:1111111111111111","android_client_info":{"package_name":"me.rerere.rikkahub.debug"}},"oauth_client":[],"api_key":[{"current_key":"AIzaSyBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"}],"services":{"appinvite_service":{"other_platform_oauth_client":[]}}}]}' > app/google-services.json
           python3 -c "import json;json.load(open('app/google-services.json'));print('google-services.json ok')"
 
-      - name: Build debug APK
+      - name: Build release APK
         run: |
           set -o pipefail
-          ./gradlew assembleGithubDebug --stacktrace --no-daemon 2>&1 | tee build.log
+          ./gradlew assembleGithubRelease --stacktrace --no-daemon 2>&1 | tee build.log
 
       - name: Upload APK
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: bdcc-debug-${{ github.sha }}
-          path: app/build/outputs/apk/github/debug/*.apk
+          name: bdcc-release-${{ github.sha }}
+          path: app/build/outputs/apk/github/release/*.apk
           if-no-files-found: warn
           retention-days: 14
 
