@@ -55,6 +55,9 @@ data class Conversation(
 
     /** 本次会话的工具步数上限；null = 用全局值 */
     val maxToolStepsOverride: Int? = null,
+
+    /** 这条会话是不是子代理跑的。UI 用它把子代理会话藏起来。 */
+    val isSubAgentRun: Boolean = false,
 ) {
     val files: List<Uri>
         get() = messageNodes
