@@ -21,6 +21,10 @@
     tools:ignore="ProtectedPermissions" />
   <uses-permission android:name="android.permission.READ_CALENDAR" />
   <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+  <!-- Termux：调用 RunCommandService 需要这个自定义权限。
+       声明了还不够——用户那边还要在 ~/.termux/termux.properties 里
+       打开 allow-external-apps=true，否则 Termux 会静默拒绝。 -->
+  <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
   <!-- Shizuku：通过它拿 shell UID，不需要 root -->
   <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
 

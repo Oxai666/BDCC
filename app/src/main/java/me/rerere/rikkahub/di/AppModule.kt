@@ -39,6 +39,9 @@ val appModule = module {
 
     single {
         LocalTools(get(), get(), get(), get(), get(), get())
+        // Termux 的超时/上限/默认工作目录。构造时会接上持久化，
+        // 所以越早注册越好——工具第一次调用就要读它。
+        single { me.rerere.rikkahub.data.preferences.TermuxPreferences(get()) }
     }
 
     single {

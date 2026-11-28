@@ -1405,6 +1405,82 @@
   <string name="setting_shizuku_section_help">Setup help</string>
   <string name="setting_shizuku_help_title">Configure Shizuku</string>
   <string name="setting_shizuku_help_body">Install Shizuku from its GitHub releases, then start the service: on a rooted device start it from the Shizuku app; on Android 11+ pair over wireless debugging (Developer options → Wireless debugging → Pair using pairing code, then run the command Shizuku shows). Once the service runs, tap Permission above to grant this app access.</string>
+<string name="assistant_page_local_tools_termux_title">Termux integration</string>
+<string name="assistant_page_local_tools_termux_status_not_installed">Termux not installed - install from github.com/termux/termux-app/releases</string>
+<string name="assistant_page_local_tools_termux_status_no_permission">Toggle on to grant the RUN_COMMAND permission</string>
+<string name="assistant_page_local_tools_termux_status_untested">Almost ready. Open Termux and run: mkdir -p ~/.termux &amp;&amp; echo \'allow-external-apps=true\' &gt;&gt; ~/.termux/termux.properties — then force-stop Termux and reopen. Tap to verify.</string>
+<string name="assistant_page_local_tools_termux_status_ok">Connected - commands run with captured output</string>
+<string name="assistant_page_local_tools_termux_verify">tap to verify</string>
+<string name="assistant_page_local_tools_termux_verifying">Verifying integration…</string>
+<string name="assistant_page_local_tools_termux_verify_ok">Termux integration verified.</string>
+<string name="assistant_page_local_tools_termux_verify_props_missing">Termux did not respond. Open Termux and run: mkdir -p ~/.termux &amp;&amp; echo \'allow-external-apps=true\' &gt;&gt; ~/.termux/termux.properties — then force-stop Termux and reopen it.</string>
+<string name="assistant_page_local_tools_termux_postgrant_title">One more step for Termux</string>
+<string name="assistant_page_local_tools_termux_postgrant_message">RUN_COMMAND permission is granted. Termux still needs `allow-external-apps=true` in `~/.termux/termux.properties` before the assistant can run commands.\n\nOpen Termux and paste the command below, then force-stop Termux from app info and reopen it.\n\nThe row will turn green after you tap Verify.</string>
+<string name="assistant_page_local_tools_termux_postgrant_command">mkdir -p ~/.termux &amp;&amp; echo \'allow-external-apps=true\' &gt;&gt; ~/.termux/termux.properties</string>
+<string name="assistant_page_local_tools_termux_postgrant_copy">Copy command</string>
+<string name="assistant_page_local_tools_termux_postgrant_copied">Command copied — paste it into Termux.</string>
+<string name="assistant_page_local_tools_termux_verify_no_permission">RUN_COMMAND permission not granted. Toggle Termux off then on to retry the system prompt.</string>
+<string name="assistant_page_local_tools_termux_verify_unexpected">Termux replied but with unexpected output: %1$s</string>
+<string name="setting_page_termux">Termux</string>
+<string name="setting_page_termux_desc">Shell commands, timeouts, and Termux integration.</string>
+<string name="setting_termux_title">Termux</string>
+<string name="setting_termux_section_status">Status</string>
+<string name="setting_termux_status_app">Termux app</string>
+<string name="setting_termux_status_app_installed">Installed — tap to open</string>
+<string name="setting_termux_status_app_missing">Not installed — tap to download</string>
+<string name="setting_termux_status_open">Open Termux</string>
+<string name="setting_termux_status_open_desc">Launch the Termux app</string>
+<string name="setting_termux_status_permission">RUN_COMMAND permission</string>
+<string name="setting_termux_status_permission_granted">Granted — tap to re-request</string>
+<string name="setting_termux_toast_permission_granted">Permission granted</string>
+<string name="setting_termux_status_permission_missing">Not granted — tap to request</string>
+<string name="setting_termux_status_verify">allow-external-apps</string>
+<string name="setting_termux_status_verify_ok">Verified OK in this session</string>
+<string name="setting_termux_status_verify_unknown">Not yet verified — tap to run smoke test</string>
+<string name="setting_termux_verify_ok">Termux verified OK.</string>
+<string name="setting_termux_verify_not_installed">Termux is not installed.</string>
+<string name="setting_termux_verify_no_permission">RUN_COMMAND permission not granted.</string>
+<string name="setting_termux_verify_allow_external_apps">Timed out — allow-external-apps=true may not be set in ~/.termux/termux.properties.</string>
+<string name="setting_termux_verify_unexpected_output">Unexpected output from smoke test.</string>
+<string name="setting_termux_verify_other_error">Verify failed: %s</string>
+<string name="setting_termux_section_timeouts">Timeouts</string>
+<string name="setting_termux_command_timeout">Default command timeout</string>
+<string name="setting_termux_command_timeout_desc">How long to wait for a background shell command to return output. Range 5 s to 600 s.</string>
+<string name="setting_termux_turn_budget">Per-turn wall-clock budget (all tools)</string>
+<string name="setting_termux_turn_budget_desc">Hard cap on the total time any single user turn can spend executing tools. Range 1 min to 60 min.</string>
+<string name="setting_termux_verify_timeout">Verify smoke-test timeout</string>
+<string name="setting_termux_verify_timeout_desc">Timeout for the allow-external-apps echo smoke test. Range 3 s to 30 s.</string>
+<string name="setting_termux_unit_seconds">seconds</string>
+<string name="setting_termux_unit_minutes">minutes</string>
+<string name="setting_termux_unit_steps">steps</string>
+<string name="setting_termux_max_tool_steps">Tool steps per turn</string>
+<string name="setting_termux_max_tool_steps_desc">How many tool calls one reply may chain before it is force-ended. Raise this for long install or build tasks. Range 1 to 500; the turn time budget above still applies.</string>
+<string name="setting_termux_unit_bytes">bytes</string>
+<string name="setting_termux_section_defaults">Defaults &amp; limits</string>
+<string name="setting_termux_working_dir">Default working directory</string>
+<string name="setting_termux_max_stdout">Stdout capture cap</string>
+<string name="setting_termux_max_stdout_desc">Max bytes of stdout returned to the AI per command. Range 1 000 to 64 000.</string>
+<string name="setting_termux_max_stderr">Stderr capture cap</string>
+<string name="setting_termux_max_stderr_desc">Max bytes of stderr returned to the AI per command. Range 500 to 16 000.</string>
+<string name="setting_termux_apt_wrap">Auto-wrap apt/dpkg as noninteractive</string>
+<string name="setting_termux_apt_wrap_desc">Prepend DEBIAN_FRONTEND=noninteractive so apt upgrades do not hang waiting for interactive prompts.</string>
+<string name="setting_termux_section_help">Setup help</string>
+<string name="setting_termux_help_allow_external_apps_title">How to enable allow-external-apps</string>
+<string name="setting_termux_help_allow_external_apps_body">Tap Copy to copy the two lines below, then paste them in Termux to run:\n\n  mkdir -p ~/.termux\n  echo \'allow-external-apps=true\' >> ~/.termux/termux.properties\n\nThen force-stop Termux from Android App Info and reopen it. After that, tap the verify row above to confirm.</string>
+<string name="setting_termux_help_copy_commands">Copy setup commands</string>
+<string name="setting_termux_toast_commands_copied">Setup commands copied. Paste them in Termux to run.</string>
+<string name="setting_termux_toast_permission_granted_copied">Permission granted. Setup commands copied — paste them in Termux to run.</string>
+<string name="tool_ui_termux_start">Start terminal session</string>
+<string name="tool_ui_termux_start_with_id">Terminal session: %s</string>
+<string name="tool_ui_termux_send">Send to terminal</string>
+<string name="tool_ui_termux_send_with_id">Send to session %s</string>
+<string name="tool_ui_termux_read">Read terminal</string>
+<string name="tool_ui_termux_read_with_id">Read session %s</string>
+<string name="tool_ui_termux_list">List terminal sessions</string>
+<string name="tool_ui_termux_kill">Kill terminal session</string>
+<string name="tool_ui_termux_kill_with_id">Kill session %s</string>
+<string name="tool_ui_termux_run">Run command</string>
+<string name="tool_ui_termux_run_with_pid">Command (PID %s)</string>
   <string name="assistant_page_local_tools_chart_display_desc">السماح للذكاء الاصطناعي بعرض المخططات الخطية والشريطية والمبعثرة</string>
   <string name="chat_message_tool_chart_display">عرض المخطط</string>
   <string name="chat_message_tool_chart_display_with_title">عرض المخطط: %1$s</string>

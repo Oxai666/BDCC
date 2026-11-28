@@ -63,4 +63,14 @@ sealed class LocalToolOption {
     @Serializable
     @SerialName("shizuku")
     data object Shizuku : LocalToolOption()
+
+    /**
+     * Termux：一次性命令 + tmux 持久会话。
+     *
+     * 需要装 Termux、允许外部应用调用（allow-external-apps=true），
+     * 并且在本应用的权限页里授予 RUN_COMMAND。
+     */
+    @Serializable
+    @SerialName("termux")
+    data object Termux : LocalToolOption()
 }

@@ -41,6 +41,19 @@ class LocalTools(
     // Shizuku 那一组共 9 个工具，都只需要一个 Context。
     // 用 lazy 是为了避免每次 getTools 都重新构造一遍 Tool 对象
     // （每个 Tool 都会 build 一遍 JSON schema）。
+    // Termux：一次性命令一个，tmux 会话五个（开始/发送/读取/关闭/列表）。
+    // 后五个要一起给——模型拿到 start 却没法 send/read 就等于废了。
+    private val termuxTools by lazy {
+        listOf(
+            termuxRunCommandTool(context),
+            termuxSessionStartTool(context),
+            termuxSessionSendTool(context),
+            termuxSessionReadTool(context),
+            termuxSessionKillTool(context),
+            termuxSessionListTool(context),
+        )
+    }
+
     private val shizukuTools by lazy {
         listOf(
             shizukuExecTool(context),
@@ -103,6 +116,9 @@ class LocalTools(
         }
         if (options.contains(LocalToolOption.Shizuku)) {
             tools.addAll(shizukuTools)
+        }
+        if (options.contains(LocalToolOption.Termux)) {
+            tools.addAll(termuxTools)
         }
         // 不支持的渠道和系统版本上，之前在别处开过（比如导入的备份）也不提供
         if (options.contains(LocalToolOption.PhoneUse) && PhoneUseManager.isSupported) {

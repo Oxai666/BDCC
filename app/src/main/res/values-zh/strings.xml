@@ -1412,6 +1412,82 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="setting_shizuku_section_help">设置帮助</string>
   <string name="setting_shizuku_help_title">配置 Shizuku</string>
   <string name="setting_shizuku_help_body">从 GitHub releases 安装 Shizuku，然后启动服务：已 root 设备从 Shizuku 应用启动；Android 11+ 用无线调试配对（开发者选项 → 无线调试 → 使用配对码配对，然后运行 Shizuku 显示的启动命令）。服务运行后，点击上方「权限」授予本应用访问权限。</string>
+<string name="assistant_page_local_tools_termux_postgrant_command">mkdir -p ~/.termux &amp;&amp; echo \'allow-external-apps=true\' >> ~/.termux/termux.properties</string>
+<string name="assistant_page_local_tools_termux_postgrant_copied">命令已复制 — 将其粘贴到 Termux 中。</string>
+<string name="assistant_page_local_tools_termux_postgrant_copy">复制命令</string>
+<string name="assistant_page_local_tools_termux_postgrant_message">RUN_COMMAND 权限已授予。在助手能运行命令之前，Termux 还需要在 `~/.termux/termux.properties` 中设置 `allow-external-apps=true`。\n\n打开 Termux 并粘贴下面的命令，然后从应用信息中强制停止 Termux 并重新打开。\n\n点击“验证”后，此行会变为绿色。</string>
+<string name="assistant_page_local_tools_termux_postgrant_title">Termux 还差一步</string>
+<string name="assistant_page_local_tools_termux_status_no_permission">打开开关以授予 RUN_COMMAND 权限</string>
+<string name="assistant_page_local_tools_termux_status_not_installed">未安装 Termux - 从 github.com/termux/termux-app/releases 安装</string>
+<string name="assistant_page_local_tools_termux_status_ok">已连接 - 命令运行并捕获输出</string>
+<string name="assistant_page_local_tools_termux_status_untested">即将就绪。打开 Termux 并运行：mkdir -p ~/.termux &amp;&amp; echo \'allow-external-apps=true\' >> ~/.termux/termux.properties — 然后强制停止 Termux 并重新打开。点击验证。</string>
+<string name="assistant_page_local_tools_termux_title">Termux 集成</string>
+<string name="assistant_page_local_tools_termux_verify">点击验证</string>
+<string name="assistant_page_local_tools_termux_verify_no_permission">未授予 RUN_COMMAND 权限。将 Termux 开关关闭再打开以重试系统提示。</string>
+<string name="assistant_page_local_tools_termux_verify_ok">Termux 集成已验证。</string>
+<string name="assistant_page_local_tools_termux_verify_props_missing">Termux 未响应。打开 Termux 并运行：mkdir -p ~/.termux &amp;&amp; echo \'allow-external-apps=true\' >> ~/.termux/termux.properties — 然后强制停止 Termux 并重新打开。</string>
+<string name="assistant_page_local_tools_termux_verify_unexpected">Termux 已回复，但输出异常：%1$s</string>
+<string name="assistant_page_local_tools_termux_verifying">正在验证集成…</string>
+<string name="setting_page_termux">Termux</string>
+<string name="setting_page_termux_desc">Shell 命令、超时设置和 Termux 集成。</string>
+<string name="setting_termux_apt_wrap">自动将 apt/dpkg 设为非交互模式</string>
+<string name="setting_termux_apt_wrap_desc">自动添加 DEBIAN_FRONTEND=noninteractive，防止 apt 升级因等待交互提示而卡住。</string>
+<string name="setting_termux_command_timeout">默认命令超时</string>
+<string name="setting_termux_command_timeout_desc">等待后台 Shell 命令返回输出的最长时间。范围 5 秒至 600 秒。</string>
+<string name="setting_termux_help_allow_external_apps_body">点「复制」把下面两行拷走，到 Termux 里粘贴运行：\n\n  mkdir -p ~/.termux\n  echo \'allow-external-apps=true\' >> ~/.termux/termux.properties\n\n然后去 Android 应用信息里强制停止 Termux 再重新打开，回来点上面的验证行确认。</string>
+<string name="setting_termux_help_copy_commands">复制设置命令</string>
+<string name="setting_termux_toast_commands_copied">设置命令已复制，到 Termux 里粘贴运行。</string>
+<string name="setting_termux_toast_permission_granted_copied">权限已授予，设置命令已复制，到 Termux 里粘贴运行。</string>
+<string name="setting_termux_help_allow_external_apps_title">如何启用 allow-external-apps</string>
+<string name="setting_termux_max_stderr">标准错误捕获上限</string>
+<string name="setting_termux_max_stderr_desc">每次命令返回给 AI 的 stderr 最大字节数。范围 500 至 16,000。</string>
+<string name="setting_termux_max_stdout">标准输出捕获上限</string>
+<string name="setting_termux_max_stdout_desc">每次命令返回给 AI 的 stdout 最大字节数。范围 1,000 至 64,000。</string>
+<string name="setting_termux_section_defaults">默认值和限制</string>
+<string name="setting_termux_section_help">设置帮助</string>
+<string name="setting_termux_section_status">状态</string>
+<string name="setting_termux_section_timeouts">超时</string>
+<string name="setting_termux_status_app">Termux 应用</string>
+<string name="setting_termux_status_app_installed">已安装 — 点击打开</string>
+<string name="setting_termux_status_app_missing">未安装 — 点击下载</string>
+<string name="setting_termux_status_open">打开 Termux</string>
+<string name="setting_termux_status_open_desc">启动 Termux 应用</string>
+<string name="setting_termux_status_permission">RUN_COMMAND 权限</string>
+<string name="setting_termux_status_permission_granted">已授予 — 点击重新请求</string>
+<string name="setting_termux_status_permission_missing">未授予 — 点击请求</string>
+<string name="setting_termux_status_verify">allow-external-apps</string>
+<string name="setting_termux_status_verify_ok">本次会话已验证通过</string>
+<string name="setting_termux_status_verify_unknown">尚未验证 — 点击运行冒烟测试</string>
+<string name="setting_termux_title">Termux</string>
+<string name="setting_termux_toast_permission_granted">权限已授予</string>
+<string name="setting_termux_turn_budget">每轮对话时间预算（所有工具）</string>
+<string name="setting_termux_turn_budget_desc">单次用户对话可执行工具的总时间硬性上限。范围 1 分钟至 60 分钟。</string>
+<string name="setting_termux_unit_bytes">字节</string>
+<string name="setting_termux_unit_minutes">分钟</string>
+<string name="setting_termux_unit_seconds">秒</string>
+<string name="setting_termux_verify_allow_external_apps">超时 — 可能未在 ~/.termux/termux.properties 中设置 allow-external-apps=true。</string>
+<string name="setting_termux_verify_no_permission">未授予 RUN_COMMAND 权限。</string>
+<string name="setting_termux_verify_not_installed">未安装 Termux。</string>
+<string name="setting_termux_verify_ok">Termux 验证通过。</string>
+<string name="setting_termux_verify_other_error">验证失败：%s</string>
+<string name="setting_termux_verify_timeout">验证冒烟测试超时</string>
+<string name="setting_termux_verify_timeout_desc">allow-external-apps 回显冒烟测试的超时时间。范围 3 秒至 30 秒。</string>
+<string name="setting_termux_verify_unexpected_output">冒烟测试输出异常。</string>
+<string name="setting_termux_working_dir">默认工作目录</string>
+<string name="setting_termux_max_tool_steps">每轮工具步数上限</string>
+<string name="setting_termux_max_tool_steps_desc">一条回复最多可串联多少次工具调用，超过即强制结束。长安装或构建任务可调高。范围 1 到 500；上方轮次时间预算仍然生效。</string>
+<string name="setting_termux_unit_steps">步</string>
+<string name="tool_ui_termux_start">启动终端会话</string>
+<string name="tool_ui_termux_start_with_id">终端会话：%s</string>
+<string name="tool_ui_termux_send">发送到终端</string>
+<string name="tool_ui_termux_send_with_id">发送到会话 %s</string>
+<string name="tool_ui_termux_read">读取终端</string>
+<string name="tool_ui_termux_read_with_id">读取会话 %s</string>
+<string name="tool_ui_termux_list">终端会话列表</string>
+<string name="tool_ui_termux_kill">终止终端会话</string>
+<string name="tool_ui_termux_kill_with_id">终止会话 %s</string>
+<string name="tool_ui_termux_run">运行命令</string>
+<string name="tool_ui_termux_run_with_pid">命令（PID %s）</string>
   <string name="assistant_page_local_tools_chart_display_desc">让 AI 显示折线图、柱状图和散点图</string>
   <string name="chat_message_tool_chart_display">显示图表</string>
   <string name="chat_message_tool_chart_display_with_title">显示图表：%1$s</string>

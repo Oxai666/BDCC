@@ -44,6 +44,7 @@ val viewModelModule = module {
         )
     }
     viewModelOf(::ChatDrawerVM)
+    viewModelOf(::me.rerere.rikkahub.ui.pages.setting.termux.SettingTermuxViewModel)
     viewModelOf(::SettingVM)
     viewModelOf(::DebugVM)
     viewModelOf(::HistoryVM)

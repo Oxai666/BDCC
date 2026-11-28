@@ -506,6 +506,10 @@ class RouteActivity : ComponentActivity() {
                                 me.rerere.rikkahub.ui.pages.setting.shizuku.SettingShizukuPage()
                             }
 
+                            entry<Screen.SettingTermux> {
+                                me.rerere.rikkahub.ui.pages.setting.termux.SettingTermuxPage()
+                            }
+
                             entry<Screen.SettingSearch> {
                                 SettingSearchPage()
                             }
@@ -772,6 +776,9 @@ sealed interface Screen : NavKey {
 
     /** Shizuku 控制台：安装状态、授权、启动服务 */
     data object SettingShizuku : Screen
+
+    /** Termux 控制台：超时、输出上限、默认工作目录、验证 */
+    data object SettingTermux : Screen
 
     @Serializable
     data object SettingSearch : Screen
