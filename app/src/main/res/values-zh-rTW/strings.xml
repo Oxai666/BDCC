@@ -1454,9 +1454,6 @@
   <string name="assistant_page_local_tools_termux_desc">在 Termux 里执行 shell 命令，并维护 tmux 持久会话。需要装 Termux、开启 allow-external-apps，并授予 RUN_COMMAND 权限。</string>
 <string name="setting_termux_title">Termux</string>
 <string name="setting_termux_toast_permission_granted">权限已授予</string>
-  <string name="setting_termux_status_root_grant">用 root 直接授权</string>
-  <string name="setting_termux_status_root_grant_desc">系统不放授权框时用这个：直接执行 pm grant。</string>
-  <string name="setting_termux_toast_root_granted">已通过 root 授予 RUN_COMMAND 权限。</string>
 <string name="setting_termux_turn_budget">每轮对话时间预算（所有工具）</string>
 <string name="setting_termux_turn_budget_desc">单次用户对话可执行工具的总时间硬性上限。范围 1 分钟至 60 分钟。</string>
 <string name="setting_termux_unit_bytes">字节</string>

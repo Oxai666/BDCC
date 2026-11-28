@@ -1436,9 +1436,6 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
 <string name="setting_termux_status_permission">RUN_COMMAND permission</string>
 <string name="setting_termux_status_permission_granted">Granted — tap to re-request</string>
 <string name="setting_termux_toast_permission_granted">Permission granted</string>
-  <string name="setting_termux_status_root_grant">Grant via root</string>
-  <string name="setting_termux_status_root_grant_desc">Use this when the system refuses to show the permission dialog: runs pm grant directly.</string>
-  <string name="setting_termux_toast_root_granted">RUN_COMMAND permission granted via root.</string>
 <string name="setting_termux_status_permission_missing">Not granted — tap to request</string>
 <string name="setting_termux_status_verify">allow-external-apps</string>
 <string name="setting_termux_status_verify_ok">Verified OK in this session</string>
