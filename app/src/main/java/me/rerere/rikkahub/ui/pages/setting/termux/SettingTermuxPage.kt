@@ -243,6 +243,45 @@ fun SettingTermuxPage(vm: SettingTermuxViewModel = koinViewModel()) {
                         )
                     },
                 )
+                // 系统不弹框时的兜底。
+                //
+                // Android 对「第三方应用声明的 dangerous 权限」有个坑：
+                // 用户一旦点过一次「拒绝」，requestPermissions 就再也不弹框，
+                // 永远立刻回调 denied。表现就是点一百次也没反应，
+                // 状态一直卡在「未授予」。
+                //
+                // 有 root 的话直接 pm grant，绕过整个弹框流程。
+                if (!hasPermission &&
+                    com.yukisoffd.lyracode.root.RootShell.resolveCommand() != null
+                ) {
+                    item(
+                        onClick = {
+                            scope.launch {
+                                val pkg = ctx.packageName
+                                val result = com.yukisoffd.lyracode.root.RootShell.exec(
+                                    "pm grant $pkg com.termux.permission.RUN_COMMAND",
+                                    timeoutMs = 20_000L,
+                                )
+                                integrationState = TermuxIntegration.state(ctx)
+                                val msg = if (result.ok) {
+                                    resources.getString(R.string.setting_termux_toast_root_granted)
+                                } else {
+                                    listOf(result.stderr, result.stdout)
+                                        .map { it.trim() }
+                                        .firstOrNull { it.isNotBlank() }
+                                        ?: "pm grant 失败（exit ${result.exitCode}）"
+                                }
+                                toaster.show(
+                                    msg,
+                                    type = if (result.ok) ToastType.Success else ToastType.Error,
+                                )
+                            }
+                        },
+                        headlineContent = { Text(stringResource(R.string.setting_termux_status_root_grant)) },
+                        supportingContent = { Text(stringResource(R.string.setting_termux_status_root_grant_desc)) },
+                        leadingContent = { StatusDot(color = StatusColor.Orange) },
+                    )
+                }
                 item(
                     onClick = {
                         // Always-tappable: fire the launch Intent to com.termux.
