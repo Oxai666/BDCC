@@ -1369,6 +1369,8 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="skills_page_search_placeholder">スキルを検索</string>
   <string name="skills_page_search_no_result">一致するスキルがありません</string>
   <string name="assistant_page_local_tools_chart_display_title">チャート表示</string>
+  <string name="assistant_page_local_tools_root_shell_title">Root shell</string>
+  <string name="assistant_page_local_tools_root_shell_desc">Run shell commands as root via su. Requires a rooted device (Magisk / KernelSU / APatch). Every call asks for approval.</string>
   <string name="assistant_page_local_tools_chart_display_desc">AIに折れ線グラフ、棒グラフ、散布図を表示させる</string>
   <string name="chat_message_tool_chart_display">グラフを表示</string>
   <string name="chat_message_tool_chart_display_with_title">グラフを表示: %1$s</string>

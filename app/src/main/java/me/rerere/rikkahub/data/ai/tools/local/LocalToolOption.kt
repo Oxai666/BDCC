@@ -40,4 +40,14 @@ sealed class LocalToolOption {
     @Serializable
     @SerialName("phone_use")
     data object PhoneUse : LocalToolOption()
+
+    /**
+     * root_shell：以 root 身份执行命令。
+     *
+     * 默认关着。开了之后模型能看到这个工具，能不能真跑还取决于设备有没有
+     * su、以及用户有没有在授权弹窗里点同意。
+     */
+    @Serializable
+    @SerialName("root")
+    data object Root : LocalToolOption()
 }

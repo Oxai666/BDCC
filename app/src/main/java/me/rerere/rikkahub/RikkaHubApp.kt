@@ -62,6 +62,11 @@ const val MEMORY_DREAM_NOTIFICATION_CHANNEL_ID = "memory_dream"
 class RikkaHubApp : Application() {
     override fun onCreate() {
         super.onCreate()
+
+        // root_shell 的 su 写法配置（默认 "su"，KernelSU/APatch 用户可以改成
+        // "su -mm" 之类）。不 init 也不会崩——RootPreferences.suCommand 会
+        // 回退到默认值，但那样用户改的配置就存不下来。
+        me.rerere.rikkahub.data.root.RootPreferences.init(this)
         // Restore files and settings before eager Koin singletons or workers can access them.
         try {
             val restored = runBlocking(Dispatchers.IO) {

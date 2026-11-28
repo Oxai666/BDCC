@@ -1372,6 +1372,8 @@
   <string name="skills_page_search_placeholder">Skills suchen</string>
   <string name="skills_page_search_no_result">Keine passenden Skills</string>
   <string name="assistant_page_local_tools_chart_display_title">Diagrammanzeige</string>
+  <string name="assistant_page_local_tools_root_shell_title">Root shell</string>
+  <string name="assistant_page_local_tools_root_shell_desc">Run shell commands as root via su. Requires a rooted device (Magisk / KernelSU / APatch). Every call asks for approval.</string>
   <string name="assistant_page_local_tools_chart_display_desc">Lass die KI Linien-, Balken- und Streudiagramme anzeigen</string>
   <string name="chat_message_tool_chart_display">Diagramm anzeigen</string>
   <string name="chat_message_tool_chart_display_with_title">Diagramm anzeigen: %1$s</string>

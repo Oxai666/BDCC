@@ -1367,6 +1367,8 @@
   <string name="skills_page_search_placeholder">البحث في المهارات</string>
   <string name="skills_page_search_no_result">لا توجد مهارات مطابقة</string>
   <string name="assistant_page_local_tools_chart_display_title">عرض الرسم البياني</string>
+  <string name="assistant_page_local_tools_root_shell_title">Root shell</string>
+  <string name="assistant_page_local_tools_root_shell_desc">Run shell commands as root via su. Requires a rooted device (Magisk / KernelSU / APatch). Every call asks for approval.</string>
   <string name="assistant_page_local_tools_chart_display_desc">السماح للذكاء الاصطناعي بعرض المخططات الخطية والشريطية والمبعثرة</string>
   <string name="chat_message_tool_chart_display">عرض المخطط</string>
   <string name="chat_message_tool_chart_display_with_title">عرض المخطط: %1$s</string>
