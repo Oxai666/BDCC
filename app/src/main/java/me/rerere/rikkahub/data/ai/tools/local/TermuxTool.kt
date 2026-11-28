@@ -114,7 +114,17 @@ internal object TermuxIntegration {
     suspend fun verify(ctx: Context, timeoutMs: Long = TermuxRuntime.verifyTimeoutMs): VerifyResult {
         val s = state(ctx)
         if (s == State.NOT_INSTALLED) return VerifyResult.NotInstalled
-        if (s == State.NO_PERMISSION) return VerifyResult.NoPermission
+        // ⚠ 这里刻意**不**提前因为 NO_PERMISSION 返回。
+        //
+        // checkSelfPermission 对「别的应用声明的自定义权限」判断不一定准，
+        // 而且它跟「intent 能不能送达 Termux」是两回事。先拦一道的结果是
+        // 用户永远看不到真正的错误——点验证就是一句「未授予」，
+        // 到底是被权限拦了、被 allow-external-apps 拦了、还是服务没起来，
+        // 一律不知道。
+        //
+        // 所以直接发，让 Termux 自己说。真被权限拦的话，
+        // runCommandCapture 会拿到 Denied，结果一样是 NoPermission，
+        // 但至少那条路径是系统实际给的，不是我们猜的。
         val result = runCommandCapture(
             ctx = ctx,
             executable = "$TERMUX_BIN_DIR/bash",
