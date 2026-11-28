@@ -61,6 +61,7 @@ jsch = "2.28.8"
 bouncycastle = "1.86"
 apache-sshd = "2.20.1"
 diffutils = "4.18"
+shizuku = "13.1.5"
 snakeyaml = "2.7"
 
 [libraries]
@@ -147,6 +148,11 @@ commons-text = { module = "org.apache.commons:commons-text", version.ref = "comm
 modelcontextprotocol-kotlin-sdk = { module = "com.github.rikkahub.mcp-kotlin-sdk:kotlin-sdk-client", version.ref = "mcp" }
 pebble = { module = "io.pebbletemplates:pebble", version.ref = "pebble" }
 diffutils = { module = "io.github.java-diff-utils:java-diff-utils", version.ref = "diffutils" }
+# Shizuku: shell-UID 权限，不需要 root。
+# 13.1.5 里 Shizuku.newProcess 是 private，所以 shizuku_exec 走
+# bindUserService + 自有的 AIDL 服务（IShizukuUserService.aidl）。
+shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
+shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }
 snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
 androidx-browser = { group = "androidx.browser", name = "browser", version.ref = "browser" }
 floatingx-app = { group = "io.github.petterpx", name = "floatingx-app", version.ref = "floatingx" }

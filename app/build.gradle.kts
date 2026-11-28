@@ -109,6 +109,9 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        // Shizuku 的 user service 走 AIDL（IShizukuUserService.aidl）。
+        // 不开这个，src/main/aidl 下的接口不会被生成。
+        aidl = true
     }
     sourceSets {
         getByName("androidTest").assets.srcDirs("$projectDir/schemas")
@@ -191,6 +194,8 @@ configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configu
 }
 
 dependencies {
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
     implementation(libs.quickjs)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

@@ -50,4 +50,17 @@ sealed class LocalToolOption {
     @Serializable
     @SerialName("root")
     data object Root : LocalToolOption()
+
+    /**
+     * shizuku_exec 加上一批应用管理工具。
+     *
+     * 走 Shizuku 拿到 shell UID（等同 `adb shell`），不需要 root。
+     * 一组是通用的：exec / 强制停止 / 禁用 / 启用 / 卸载，
+     * 另一组是 appops 和 settings 的读写。
+     *
+     * 需要装 Shizuku 应用并在设置页授权。
+     */
+    @Serializable
+    @SerialName("shizuku")
+    data object Shizuku : LocalToolOption()
 }

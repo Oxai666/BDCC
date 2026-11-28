@@ -21,6 +21,8 @@
     tools:ignore="ProtectedPermissions" />
   <uses-permission android:name="android.permission.READ_CALENDAR" />
   <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+  <!-- Shizuku：通过它拿 shell UID，不需要 root -->
+  <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
 
   <uses-feature
     android:name="android.hardware.camera"
@@ -30,6 +32,10 @@
     android:required="false" />
 
   <queries>
+    <!-- Android 11+ 包可见性：不加这条 ShizukuManager.isInstalled
+         看不见 Shizuku 应用，除非上 QUERY_ALL_PACKAGES。
+         这里只点名这一个包，比要全量权限干净。 -->
+    <package android:name="moe.shizuku.privileged.api" />
     <intent>
       <action android:name="android.intent.action.TTS_SERVICE" />
     </intent>
@@ -149,6 +155,15 @@
         android:value="local web server for LLM chat UI" />
     </service>
 
+    <!-- Shizuku 官方要求的 provider：Shizuku 应用把 binder 交回来时走它。
+         声明跟 Shizuku-API demo 的 manifest 一致，别改 authorities 的格式。 -->
+    <provider
+      android:name="rikka.shizuku.ShizukuProvider"
+      android:authorities="${applicationId}.shizuku"
+      android:enabled="true"
+      android:exported="true"
+      android:multiprocess="false"
+      android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
     <provider
       android:name="androidx.core.content.FileProvider"
       android:authorities="${applicationId}.fileprovider"

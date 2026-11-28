@@ -502,6 +502,10 @@ class RouteActivity : ComponentActivity() {
                                 SettingRootPage()
                             }
 
+                            entry<Screen.SettingShizuku> {
+                                me.rerere.rikkahub.ui.pages.setting.shizuku.SettingShizukuPage()
+                            }
+
                             entry<Screen.SettingSearch> {
                                 SettingSearchPage()
                             }
@@ -765,6 +769,9 @@ sealed interface Screen : NavKey {
 
     /** Root 控制台：su 命令配置、探测状态、测试按钮 */
     data object SettingRoot : Screen
+
+    /** Shizuku 控制台：安装状态、授权、启动服务 */
+    data object SettingShizuku : Screen
 
     @Serializable
     data object SettingSearch : Screen

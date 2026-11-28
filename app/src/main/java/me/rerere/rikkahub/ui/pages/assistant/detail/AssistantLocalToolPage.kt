@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.rerere.ui.toast.ToastType
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Bash
+import me.rerere.hugeicons.stroke.Key01
 import me.rerere.hugeicons.stroke.Calendar03
 import me.rerere.hugeicons.stroke.ChartLineData01
 import me.rerere.hugeicons.stroke.ClipboardPaste
@@ -284,6 +285,12 @@ private fun AssistantLocalToolContent(
                 icon = HugeIcons.Bash,
                 title = R.string.assistant_page_local_tools_root_shell_title,
                 description = R.string.assistant_page_local_tools_root_shell_desc,
+            )
+            toolItem(
+                option = LocalToolOption.Shizuku,
+                icon = HugeIcons.Key01,
+                title = R.string.assistant_page_local_tools_shizuku_title,
+                description = R.string.assistant_page_local_tools_shizuku_desc,
             )
             // 只有 github 渠道的 Android 11 及以上才有
             if (PhoneUseManager.isSupported) {
