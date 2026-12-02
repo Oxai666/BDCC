@@ -170,8 +170,8 @@ fun AssistantExtensionsPage(id: String) {
                                 onToggle = { name, checked ->
                                     vm.setSkillsEnabled(listOf(name), checked)
                                 },
-                                onBulkToggle = { names, checked ->
-                                    vm.setSkillsEnabled(names, checked)
+                                onBulkToggle = { category, checked ->
+                                    vm.setCategorySkillsEnabled(category, checked)
                                 },
                                 onManage = { navController.navigate(Screen.Skills) },
                             )

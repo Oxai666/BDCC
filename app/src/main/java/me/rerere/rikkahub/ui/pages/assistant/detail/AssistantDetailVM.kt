@@ -170,6 +170,38 @@ class AssistantDetailVM(
      * 调用方持有的 assistant 是上一帧的快照，连续调用会互相覆盖，
      * 表现就是「点全选只勾上一个」。
      */
+    /**
+     * 整组开关：按分类名自己去技能表里查，不依赖调用方传进来的列表。
+     *
+     * UI 那边曾经出现「点全选只勾一个」——传进来的名字集合被截断或错位，
+     * 这里直接以 SkillManager 的分类归属为准，绕开那一层。
+     */
+    fun setCategorySkillsEnabled(category: String, enabled: Boolean) {
+        viewModelScope.launch {
+            val key = category.lowercase()
+            val names = skillManager.listSkills()
+                .filter { skill ->
+                    val c = skill.category?.lowercase()?.takeIf { it.isNotBlank() } ?: "other"
+                    c == key
+                }
+                .map { it.name }
+            if (names.isEmpty()) return@launch
+            settingsStore.update { settings ->
+                settings.copy(
+                    assistants = settings.assistants.map { current ->
+                        if (current.id.toString() != id) {
+                            current
+                        } else {
+                            val next = if (enabled) current.enabledSkills + names
+                            else current.enabledSkills - names.toSet()
+                            current.copy(enabledSkills = next)
+                        }
+                    }
+                )
+            }
+        }
+    }
+
     fun setSkillsEnabled(names: Collection<String>, enabled: Boolean) {
         if (names.isEmpty()) return
         viewModelScope.launch {

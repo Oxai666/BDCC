@@ -119,7 +119,7 @@ fun SkillsContent(
      * 批量开关。不能靠循环调 [onToggle]：那个回调每次基于调用方持有的旧快照算新集合，
      * 连调 N 次只有最后一次生效，结果就是「点全选只勾上最后一个」。
      */
-    onBulkToggle: ((List<String>, Boolean) -> Unit)? = null,
+    onBulkToggle: ((category: String, enabled: Boolean) -> Unit)? = null,
 ) {
     val grouped = remember(skills) { groupSkillsByCategory(skills) }
     // 默认全部收起：几十个技能全展开要滑很久才找得到想要的
@@ -171,7 +171,8 @@ fun SkillsContent(
                             val names = items.map { it.name }
                             val allOn = names.all { enabledSkills.contains(it) }
                             if (onBulkToggle != null) {
-                                onBulkToggle(names, !allOn)
+                                // 只传分类，让 VM 自己去查这一组有哪些技能
+                                onBulkToggle(key, !allOn)
                             } else {
                                 names.forEach { onToggle(it, !allOn) }
                             }
