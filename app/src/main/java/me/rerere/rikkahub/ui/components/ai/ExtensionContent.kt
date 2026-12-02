@@ -1,5 +1,6 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableStateMapOf
@@ -8,7 +9,6 @@ import me.rerere.hugeicons.stroke.ArrowDown01
 import me.rerere.hugeicons.stroke.ArrowRight01
 import me.rerere.rikkahub.data.skills.groupSkillsByCategory
 import me.rerere.rikkahub.data.skills.skillCategoryLabel
-import me.rerere.rikkahub.ui.components.ui.cardGroupItemShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -199,7 +199,7 @@ fun SkillsContent(
                         description = description,
                         checked = enabledSkills.contains(skill.name),
                         onCheckedChange = { checked -> onToggle(skill.name, checked) },
-                        shapes = cardGroupItemShape(index, items.size),
+                        shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
                         colors = colors,
                         descriptionMaxLines = 3,
                     )
