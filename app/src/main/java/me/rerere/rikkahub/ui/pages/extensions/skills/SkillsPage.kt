@@ -1,5 +1,10 @@
 package me.rerere.rikkahub.ui.pages.extensions.skills
 
+import androidx.compose.foundation.clickable
+import me.rerere.hugeicons.stroke.ArrowDown01
+import me.rerere.hugeicons.stroke.ArrowRight01
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.annotation.StringRes
 import androidx.activity.result.contract.ActivityResultContracts
@@ -114,6 +119,8 @@ fun SkillsPage() {
         }
     }
     val groupedSkills = remember(filteredSkills) { groupSkillsByCategory(filteredSkills) }
+    // 默认全部收起：几十个技能全展开要滑很久
+    val expandedCategories = remember { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
     val fileImportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -208,20 +215,42 @@ fun SkillsPage() {
             }
 
             groupedSkills.forEach { (category, groupSkills) ->
+                val isOpen = expandedCategories[category] == true
                 item(key = "category_$category") {
-                    Text(
-                        text = skillCategoryLabel(category),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(top = 8.dp, start = 4.dp),
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { expandedCategories[category] = !isOpen }
+                            .padding(top = 8.dp, start = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = if (isOpen) HugeIcons.ArrowDown01 else HugeIcons.ArrowRight01,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            text = skillCategoryLabel(category),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            text = groupSkills.size.toString(),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
-                items(groupSkills, key = { it.skillDir.absolutePath }) { skill ->
-                    SkillCard(
-                        skill = skill,
-                        onClick = { navController.navigate(Screen.SkillDetail(skill.name)) },
-                        onDelete = { deleteTarget = skill },
-                    )
+                if (isOpen) {
+                    items(groupSkills, key = { it.skillDir.absolutePath }) { skill ->
+                        SkillCard(
+                            skill = skill,
+                            onClick = { navController.navigate(Screen.SkillDetail(skill.name)) },
+                            onDelete = { deleteTarget = skill },
+                        )
+                    }
                 }
             }
 
@@ -532,6 +561,10 @@ private fun AddSkillDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.skills_page_add_title)) },
         text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
             OutlinedTextField(
                 value = content,
                 onValueChange = { content = it },
@@ -592,6 +625,7 @@ private fun AddSkillDialog(
                         )
                     }
                 }
+            }
             }
         },
         confirmButton = {

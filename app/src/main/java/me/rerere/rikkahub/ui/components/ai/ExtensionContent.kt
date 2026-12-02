@@ -1,5 +1,14 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
+import me.rerere.hugeicons.stroke.ArrowDown01
+import me.rerere.hugeicons.stroke.ArrowRight01
+import me.rerere.rikkahub.data.skills.groupSkillsByCategory
+import me.rerere.rikkahub.data.skills.skillCategoryLabel
+import me.rerere.rikkahub.ui.components.ui.cardGroupItemShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -106,22 +115,100 @@ fun SkillsContent(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     colors: ListItemColors = ListItemDefaults.segmentedColors(),
     onManage: (() -> Unit)? = null,
+    /**
+     * 批量开关。不能靠循环调 [onToggle]：那个回调每次基于调用方持有的旧快照算新集合，
+     * 连调 N 次只有最后一次生效，结果就是「点全选只勾上最后一个」。
+     */
+    onBulkToggle: ((List<String>, Boolean) -> Unit)? = null,
 ) {
-    ExtensionList(
-        items = skills,
-        modifier = modifier,
+    val grouped = remember(skills) { groupSkillsByCategory(skills) }
+    // 默认全部收起：几十个技能全展开要滑很久才找得到想要的
+    val expanded = remember { mutableStateMapOf<String, Boolean>() }
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
         contentPadding = contentPadding,
-        onManage = onManage,
-        key = { it.skillDir.absolutePath },
-    ) { skill, shapes ->
-        ExtensionListItem(
-            title = skill.name,
-            description = skill.description,
-            checked = enabledSkills.contains(skill.name),
-            onCheckedChange = { checked -> onToggle(skill.name, checked) },
-            shapes = shapes,
-            colors = colors,
-        )
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        grouped.forEach { (key, items) ->
+            if (items.isEmpty()) return@forEach
+            val label = skillCategoryLabel(key)
+            val enabledInGroup = items.count { enabledSkills.contains(it.name) }
+            val isOpen = expanded[key] == true
+
+            item(key = "header-" + key) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { expanded[key] = !isOpen }
+                        .padding(top = 12.dp, bottom = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = if (isOpen) HugeIcons.ArrowDown01 else HugeIcons.ArrowRight01,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            text = if (enabledInGroup > 0) enabledInGroup.toString() + "/" + items.size else items.size.toString(),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    TextButton(
+                        onClick = {
+                            val names = items.map { it.name }
+                            val allOn = names.all { enabledSkills.contains(it) }
+                            if (onBulkToggle != null) {
+                                onBulkToggle(names, !allOn)
+                            } else {
+                                names.forEach { onToggle(it, !allOn) }
+                            }
+                        }
+                    ) {
+                        Text(
+                            text = if (items.all { enabledSkills.contains(it.name) }) "全不选" else "全选",
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    }
+                }
+            }
+
+            if (isOpen) {
+                itemsIndexed(items, key = { _, skill -> skill.skillDir.absolutePath }) { index, skill ->
+                    val title = skill.title?.takeIf { it.isNotBlank() } ?: skill.name
+                    // 主标题用中文名，英文标识符缩成小字——排查问题时还要靠它
+                    val description = if (skill.description.isNotBlank()) {
+                        skill.name + "   " + skill.description
+                    } else {
+                        skill.name
+                    }
+                    ExtensionListItem(
+                        title = title,
+                        description = description,
+                        checked = enabledSkills.contains(skill.name),
+                        onCheckedChange = { checked -> onToggle(skill.name, checked) },
+                        shapes = cardGroupItemShape(index, items.size),
+                        colors = colors,
+                        descriptionMaxLines = 3,
+                    )
+                }
+            }
+        }
+        if (onManage != null) {
+            item { ManageButton(onClick = onManage) }
+        }
     }
 }
 

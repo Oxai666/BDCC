@@ -172,6 +172,12 @@ fun AssistantExtensionsPage(id: String) {
                                     else assistant.enabledSkills - name
                                     vm.update(assistant.copy(enabledSkills = newSkills))
                                 },
+                                onBulkToggle = { names, checked ->
+                                    // 一次算完整集合再提交，循环调 onToggle 会互相覆盖
+                                    val newSkills = if (checked) assistant.enabledSkills + names
+                                    else assistant.enabledSkills - names.toSet()
+                                    vm.update(assistant.copy(enabledSkills = newSkills))
+                                },
                                 onManage = { navController.navigate(Screen.Skills) },
                             )
                         }
