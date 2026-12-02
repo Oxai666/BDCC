@@ -237,6 +237,8 @@ class ChatService(
     }
 
     private fun onSessionGenerationFinished(session: ConversationSession, cause: Throwable?) {
+        // 记下这一轮是不是被打断的（喊停 / 出错 / 断联），续写按钮据此显示
+        session.lastRunInterrupted = cause != null
         // 取消只来自停止（已自行暂停）或删除，这里再暂停会盖掉停止后用户发送时恢复的队列
         if (cause != null && cause !is CancellationException) session.inbox.pause()
         if (session.state.value.isAwaitingToolApproval) {
@@ -457,6 +459,39 @@ class ChatService(
         }
     }
 
+    /**
+     * 续写被打断的那一轮。
+     *
+     * 跟 [sendMessage] 的区别只有一条：**不追加用户消息**。
+     * 直接把现有历史再喂一遍给模型，让它接着上一条 assistant 消息往下写。
+     *
+     * 只有 [canContinue] 为 true（上一轮被打断）时才该调用；
+     * 正常结束的回合再续就是硬凑，所以 UI 也不显示按钮。
+     */
+    fun continueGeneration(conversationId: Uuid) {
+        val session = sessionManager.getOrCreate(conversationId)
+        synchronized(session) {
+            // 正在跑就别插队
+            if (session.getJob() != null) return
+            // 没有历史就没得续
+            if (session.state.value.currentMessages.isEmpty()) return
+            session.lastRunInterrupted = false
+            if (session.inbox.state.value.messages.isEmpty()) {
+                session.inbox.resume()
+            }
+            session.inbox.enqueue(emptyList(), answer = true, allowEmpty = true)
+            dispatchInbox(conversationId)
+        }
+    }
+
+    /** 当前这个会话能不能续写。UI 用它决定显示不显示按钮。 */
+    fun canContinue(conversationId: Uuid): Boolean {
+        val session = sessionManager.get(conversationId) ?: return false
+        return session.lastRunInterrupted &&
+            !session.isGenerating &&
+            session.state.value.currentMessages.isNotEmpty()
+    }
+
     /** Enqueue immediately; the result belongs to this item even after edits or later turns. */
     fun enqueueVoiceMessage(conversationId: Uuid, text: String): Deferred<String?> {
         val session = sessionManager.getOrCreate(conversationId)
@@ -520,14 +555,19 @@ class ChatService(
                 // 等待中的通知存成用户消息之前的节点：写进回复的话，重新生成时就丢了。
                 // 不回复时留在收件箱，这一轮结束后单独开一轮
                 val notices = if (queued.answer) session.inbox.takeNotices() else emptyList()
+                // 续写：parts 为空表示这一轮不追加用户消息，
+                // 直接把现有历史再喂一遍，让模型接着上一条 assistant 往下写
+                val userNode = if (queued.parts.isEmpty()) null else UIMessage(
+                    role = MessageRole.USER,
+                    parts = processedContent,
+                ).toMessageNode()
                 session.update {
                     it.copy(
                         messageNodes = it.messageNodes +
-                            listOfNotNull(notices.takeIf { n -> n.isNotEmpty() }?.toNoticeNode()) +
-                            UIMessage(
-                                role = MessageRole.USER,
-                                parts = processedContent,
-                            ).toMessageNode(),
+                            listOfNotNull(
+                                notices.takeIf { n -> n.isNotEmpty() }?.toNoticeNode(),
+                                userNode,
+                            ),
                     )
                 }
                 session.flush()

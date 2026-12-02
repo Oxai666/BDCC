@@ -72,6 +72,16 @@ class ConversationSession(
     val inbox = ConversationInbox()
 
     /**
+     * 上一轮是不是被打断的（用户喊停 / 出错 / 断联）。
+     *
+     * 「续写」按钮靠它决定显示不显示：只有被打断的回合才谈得上"接着说"，
+     * 正常结束的回合再续就是硬凑。存在内存里，进程重启后清零。
+     */
+    @Volatile
+    var lastRunInterrupted: Boolean = false
+        internal set
+
+    /**
      * 页面切换和 SSE 重连只加载一次。[load] 返回 null 表示数据库里没有这个会话，改用 [create] 新建。
      * 加载完成前会话不接受修改，所以不会出现加载结果覆盖新内容的情况。
      */

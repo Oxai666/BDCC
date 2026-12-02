@@ -89,6 +89,16 @@ class ChatVM(
     // 聊天输入状态 - 保存在 ViewModel 中避免 TransactionTooLargeException
     val inputState = ChatInputState()
 
+    private val _canContinue = kotlinx.coroutines.flow.MutableStateFlow(false)
+
+    /** 上一轮被打断时可用：让模型接着上一条回复往下写，不追加用户消息 */
+    val canContinue: StateFlow<Boolean> = _canContinue
+
+    fun continueGeneration() {
+        chatService.continueGeneration(_conversationId)
+        _canContinue.value = false
+    }
+
     // 草稿恢复完成前不保存，否则空输入框会覆盖掉磁盘上的草稿；值为是否恢复出了草稿
     private val draftRestored = CompletableDeferred<Boolean>()
     private var savedDraft = ChatDraft()
@@ -143,7 +153,15 @@ class ChatVM(
 
         // 记住对话ID, 方便下次启动恢复
         context.writeStringPreference("lastConversationId", _conversationId.toString())
+
+        // 每轮生成结束后刷新「续写」按钮的可用状态
+        viewModelScope.launch {
+            conversationJob.collect {
+                _canContinue.value = chatService.canContinue(_conversationId)
+            }
+        }
     }
+
 
     override fun onCleared() {
         voiceSession.stop()

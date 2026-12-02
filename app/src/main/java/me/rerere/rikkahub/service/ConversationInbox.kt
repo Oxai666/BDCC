@@ -74,9 +74,20 @@ class ConversationInbox {
     private val mutableState = MutableStateFlow(InboxState())
     val state = mutableState.asStateFlow()
 
+    /**
+     * @param allowEmpty 允许入队一条**空内容**的消息。
+     *
+     * 正常发消息时空内容是没意义的，所以默认拒掉。但「续写」需要的恰恰是一条
+     * 不携带用户输入的消息——它的作用只是触发一次生成，让模型接着上一句往下写。
+     */
     @Synchronized
-    fun enqueue(parts: List<UIMessagePart>, answer: Boolean = true, reply: CompletableDeferred<String?>? = null) {
-        if (parts.isEmptyInputMessage()) {
+    fun enqueue(
+        parts: List<UIMessagePart>,
+        answer: Boolean = true,
+        reply: CompletableDeferred<String?>? = null,
+        allowEmpty: Boolean = false,
+    ) {
+        if (!allowEmpty && parts.isEmptyInputMessage()) {
             reply?.complete(null)
             return
         }
