@@ -258,6 +258,8 @@ class SkillManager(
             name = name,
             description = description,
             compatibility = frontmatter["compatibility"],
+            title = frontmatter["title"]?.takeIf { it.isNotBlank() },
+            category = frontmatter["category"]?.takeIf { it.isNotBlank() },
             skillDir = skillDir,
             builtin = builtin,
         )
@@ -283,6 +285,19 @@ data class SkillMetadata(
     val name: String,
     val description: String,
     val compatibility: String? = null,
+    /**
+     * 中文显示名，来自 frontmatter 的 `title:`。
+     *
+     * `name` 是标识符——目录名、enabledSkills 里存的值、工具调用时传的参数全用它，
+     * 改成中文会让已保存的配置全部失效，所以中文名单独放一个字段，只用于显示。
+     * 为空时界面回退到 `name`。
+     */
+    val title: String? = null,
+    /**
+     * 技能分类，来自 frontmatter 的 `category:`，用来在列表里分组。
+     * 为空时归到「其他」——老的自建技能没写这个键，不应该因为缺字段就消失。
+     */
+    val category: String? = null,
     val skillDir: File,
     /** 内置技能，来自 assets 解压，只读 */
     val builtin: Boolean = false,

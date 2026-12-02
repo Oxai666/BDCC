@@ -1,5 +1,7 @@
 ---
 name: skill-creator
+title: 技能创作
+category: original
 description: >-
   Create new Agent Skills or update existing ones. Use when the user wants to make a skill,
   turn a workflow, prompt, or set of instructions into a reusable skill, or improve a skill in /skills.

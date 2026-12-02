@@ -65,6 +65,8 @@ import me.rerere.hugeicons.stroke.Search01
 import me.rerere.rikkahub.data.skills.InvalidSkillDir
 import me.rerere.rikkahub.data.skills.InvalidSkillReason
 import me.rerere.rikkahub.data.skills.SkillMetadata
+import me.rerere.rikkahub.data.skills.groupSkillsByCategory
+import me.rerere.rikkahub.data.skills.skillCategoryLabel
 import me.rerere.rikkahub.data.skills.SkillValidationError
 import me.rerere.rikkahub.data.skills.SkillValidationException
 import me.rerere.rikkahub.data.skills.SkillValidator
@@ -111,6 +113,7 @@ fun SkillsPage() {
             }
         }
     }
+    val groupedSkills = remember(filteredSkills) { groupSkillsByCategory(filteredSkills) }
     val fileImportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -204,12 +207,22 @@ fun SkillsPage() {
                 }
             }
 
-            items(filteredSkills, key = { it.skillDir.absolutePath }) { skill ->
-                SkillCard(
-                    skill = skill,
-                    onClick = { navController.navigate(Screen.SkillDetail(skill.name)) },
-                    onDelete = { deleteTarget = skill },
-                )
+            groupedSkills.forEach { (category, groupSkills) ->
+                item(key = "category_$category") {
+                    Text(
+                        text = skillCategoryLabel(category),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 8.dp, start = 4.dp),
+                    )
+                }
+                items(groupSkills, key = { it.skillDir.absolutePath }) { skill ->
+                    SkillCard(
+                        skill = skill,
+                        onClick = { navController.navigate(Screen.SkillDetail(skill.name)) },
+                        onDelete = { deleteTarget = skill },
+                    )
+                }
             }
 
             // 空目录、缺少 SKILL.md 等无法识别的目录不会出现在技能列表里，单独列出供清理
