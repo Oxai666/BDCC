@@ -171,6 +171,25 @@ class AssistantDetailVM(
      * 表现就是「点全选只勾上一个」。
      */
     /**
+     * 直接把启用集合换成 [target]。
+     *
+     * 用覆盖而不是增删：点全选时一次写入完整集合，后续任何一次重复写入都是同样的值，
+     * 不会出现「全亮一下又退回一个」的半途状态。
+     */
+    fun replaceEnabledSkills(target: Set<String>) {
+        viewModelScope.launch {
+            settingsStore.update { settings ->
+                settings.copy(
+                    assistants = settings.assistants.map { current ->
+                        if (current.id != assistantId) current
+                        else current.copy(enabledSkills = target)
+                    }
+                )
+            }
+        }
+    }
+
+    /**
      * 整组开关：按分类名自己去技能表里查，不依赖调用方传进来的列表。
      *
      * UI 那边曾经出现「点全选只勾一个」——传进来的名字集合被截断或错位，
