@@ -60,6 +60,7 @@ internal fun rememberChatAttachmentPickerActions(
     val toaster = LocalToaster.current
     val filesManager: FilesManager = koinInject()
     val workspaceRepository: WorkspaceRepository = koinInject()
+    val scope = rememberCoroutineScope()
     val cameraPermission = rememberPermissionState(PermissionCamera)
     PermissionManager(permissionState = cameraPermission)
 
@@ -214,7 +215,6 @@ internal fun rememberChatAttachmentPickerActions(
             }
         }
 
-    val scope = rememberCoroutineScope()
     var showSketch by remember { mutableStateOf(false) }
     if (showSketch) {
         SketchDialog(
