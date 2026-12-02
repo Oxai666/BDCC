@@ -377,13 +377,19 @@ class ChatVM(
         // 发新消息即视为放弃续写，按钮立刻消失
         _canContinue.value = false
 
-        // 读不了的文件（压缩包 / 二进制）在发送这一刻才附上沙箱路径提示。
-        // 附件本来就在 filesDir/upload，bind mount 挂在 /upload，不需要复制。
-        // 放在上传时生成会让「选了又取消」的提示残留，发送键一直亮。
-        val hints = content.filterIsInstance<UIMessagePart.Document>()
+        // 读不了的文件（压缩包 / 二进制）在发送这一刻才复制进工作区文件区，
+        // 并附上沙箱路径提示。选文件时不复制：没发送就多占两份磁盘。
+        val binaries = content.filterIsInstance<UIMessagePart.Document>()
             .filter { !me.rerere.rikkahub.utils.isInlineReadableFile(it.fileName, it.mime) }
-            .mapNotNull { doc ->
-                me.rerere.rikkahub.utils.attachmentHintFor(doc.fileName, doc.mime, "/upload/${doc.fileName}")
+        if (binaries.isEmpty()) {
+            chatService.sendMessage(_conversationId, content, answer)
+            return
+        }
+        viewModelScope.launch {
+            val workspaceId = assistant.value.workspaceId
+            val hints = binaries.mapNotNull { doc ->
+                val sandboxPath = copyAttachmentToWorkspace(workspaceId, doc)
+                me.rerere.rikkahub.utils.attachmentHintFor(doc.fileName, doc.mime, sandboxPath)
                     ?.let { hint ->
                         UIMessagePart.Text(
                             text = hint,
@@ -393,7 +399,35 @@ class ChatVM(
                         )
                     }
             }
-        chatService.sendMessage(_conversationId, content + hints, answer)
+            chatService.sendMessage(_conversationId, content + hints, answer)
+        }
+    }
+
+    /**
+     * 把二进制附件复制进工作区文件区的 upload/ 目录，返回沙箱内路径
+     * （/workspace/upload/<name>）。没有绑定工作区时退回 /upload/<name>。
+     */
+    private suspend fun copyAttachmentToWorkspace(
+        workspaceId: Uuid?,
+        doc: UIMessagePart.Document,
+    ): String {
+        val fallback = "/upload/${doc.fileName}"
+        if (workspaceId == null) return fallback
+        val sourcePath = android.net.Uri.parse(doc.url).path ?: return fallback
+        val source = java.io.File(sourcePath)
+        if (!source.isFile) return fallback
+        return runCatching {
+            val repo = org.koin.java.KoinJavaComponent.getKoin()
+                .get<me.rerere.rikkahub.data.repository.WorkspaceRepository>()
+            val entry = repo.importFile(
+                id = workspaceId.toString(),
+                area = me.rerere.workspace.WorkspaceStorageArea.FILES,
+                destinationPath = "upload",
+                fileName = doc.fileName,
+                inputStream = source.inputStream(),
+            )
+            "/workspace/${entry.path}"
+        }.getOrElse { fallback }
     }
 
     fun handleMessageEdit(parts: List<UIMessagePart>, messageId: Uuid) {
