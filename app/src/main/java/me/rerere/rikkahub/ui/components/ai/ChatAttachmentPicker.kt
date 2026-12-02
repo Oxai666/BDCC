@@ -2,11 +2,8 @@ package me.rerere.rikkahub.ui.components.ai
 
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import me.rerere.rikkahub.data.datastore.getCurrentAssistant
-import me.rerere.rikkahub.data.repository.WorkspaceRepository
 import me.rerere.rikkahub.utils.attachmentHintFor
 import me.rerere.rikkahub.utils.isInlineReadableFile
-import me.rerere.workspace.WorkspaceStorageArea
 import android.net.Uri
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -59,7 +56,6 @@ internal fun rememberChatAttachmentPickerActions(
     val resources = LocalResources.current
     val toaster = LocalToaster.current
     val filesManager: FilesManager = koinInject()
-    val workspaceRepository: WorkspaceRepository = koinInject()
     val scope = rememberCoroutineScope()
     val cameraPermission = rememberPermissionState(PermissionCamera)
     PermissionManager(permissionState = cameraPermission)
@@ -173,43 +169,25 @@ internal fun rememberChatAttachmentPickerActions(
                     inputState.addFiles(documents)
                     onAttachmentAdded()
 
-                    // 读不了的文件（压缩包 / 二进制）额外导入 Linux 沙箱，
-                    // 再给模型挂一条隐藏提示，写明沙箱里的绝对路径。
+                    // 读不了的文件（压缩包 / 二进制）只给模型挂一条隐藏提示。
+                    //
+                    // 不需要再复制进工作区：聊天附件本来就存在 filesDir/upload，
+                    // 而那个目录已经通过 bind mount 挂在沙箱的 /upload（见 RepositoryModule），
+                    // 再 importFile 一次等于同一份文件存两遍。
+                    //
                     // metadata.hidden = true 让 UI 不渲染，但请求时模型能看到。
-                    val workspaceId = setting.getCurrentAssistant().workspaceId
-                    scope.launch(Dispatchers.IO) {
-                        val hints = mutableListOf<UIMessagePart>()
-                        for (doc in documents) {
-                            if (isInlineReadableFile(doc.fileName, doc.mime)) continue
-                            var sandboxPath: String? = null
-                            if (workspaceId != null) {
-                                sandboxPath = runCatching {
-                                    context.contentResolver
-                                        .openInputStream(Uri.parse(doc.url))
-                                        ?.use { input ->
-                                            workspaceRepository.importFile(
-                                                id = workspaceId.toString(),
-                                                area = WorkspaceStorageArea.FILES,
-                                                destinationPath = "upload",
-                                                fileName = doc.fileName,
-                                                inputStream = input,
-                                            )
-                                        }
-                                    "/workspace/upload/${doc.fileName}"
-                                }.getOrNull()
-                            }
-                            attachmentHintFor(doc.fileName, doc.mime, sandboxPath)?.let { hint ->
-                                hints += UIMessagePart.Text(
-                                    text = hint,
-                                    metadata = buildJsonObject { put("hidden", true) },
-                                )
-                            }
+                    val hints = mutableListOf<UIMessagePart>()
+                    for (doc in documents) {
+                        if (isInlineReadableFile(doc.fileName, doc.mime)) continue
+                        attachmentHintFor(doc.fileName, doc.mime, "/upload/${doc.fileName}")?.let { hint ->
+                            hints += UIMessagePart.Text(
+                                text = hint,
+                                metadata = buildJsonObject { put("hidden", true) },
+                            )
                         }
-                        if (hints.isNotEmpty()) {
-                            withContext(Dispatchers.Main) {
-                                inputState.messageContent = inputState.messageContent + hints
-                            }
-                        }
+                    }
+                    if (hints.isNotEmpty()) {
+                        inputState.messageContent = inputState.messageContent + hints
                     }
                 }
             }
