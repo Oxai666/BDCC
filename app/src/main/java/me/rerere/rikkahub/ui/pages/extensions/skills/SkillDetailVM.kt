@@ -59,7 +59,8 @@ class SkillDetailVM(
             val skill = skillManager.findSkill(skillName) ?: return@launch
             this@SkillDetailVM.skill = skill
             _meta.value = skill
-            _readOnly.value = skill.builtin
+            // 内置技能也允许改名称/分类与附属文件，只有「删除整个技能」仍然拦截
+            _readOnly.value = false
             val files = skill.skillDir.walkTopDown()
                 .filter { it.isFile }
                 .map { SkillFile(it.relativeTo(skill.skillDir).invariantSeparatorsPath, it.length()) }

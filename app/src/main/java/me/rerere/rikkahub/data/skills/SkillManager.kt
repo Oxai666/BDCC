@@ -156,7 +156,7 @@ class SkillManager(
     }
 
     fun saveSkillFile(skillName: String, relativePath: String, content: String): Boolean {
-        val skillDir = resolveSkillDir(skillName) ?: return false
+        val skillDir = resolveEditableSkillDir(skillName) ?: return false
         val target = SkillPaths.resolveSkillFile(skillDir, relativePath) ?: return false
         val parent = target.parentFile ?: return false
         // 先写同目录临时文件再 rename 覆盖，避免写到一半失败时损坏原文件；
@@ -226,13 +226,28 @@ class SkillManager(
     }
 
     fun deleteSkillFile(skillName: String, relativePath: String): Boolean {
-        val skillDir = resolveSkillDir(skillName) ?: return false
+        val skillDir = resolveEditableSkillDir(skillName) ?: return false
         val target = SkillPaths.resolveSkillFile(skillDir, relativePath) ?: return false
         return target.delete()
     }
 
     private fun resolveSkillDir(skillName: String): File? {
         return SkillPaths.resolveSkillDir(getSkillsDir(), skillName)
+    }
+
+    /**
+     * 编辑单个文件时用的目录解析：先找用户技能，再退回内置技能。
+     *
+     * 内置技能解压在 filesDir/builtin_skills，目录本身可写，所以改名称/分类、
+     * 加删附属文件都能落地；App 更新时会被重新解压覆盖，这是内置技能本来的语义。
+     * 新建技能不走这里——`saveSkill` 只认用户目录，不会覆盖内置技能。
+     */
+    private fun resolveEditableSkillDir(skillName: String): File? {
+        SkillPaths.resolveSkillDir(getSkillsDir(), skillName)
+            ?.takeIf { it.isDirectory }
+            ?.let { return it }
+        return SkillPaths.resolveSkillDir(getBuiltinSkillsDir(), skillName)
+            ?.takeIf { it.isDirectory }
     }
 
     private fun createTempSkillDir(skillsRoot: File, skillName: String, suffix: String): File? {

@@ -117,7 +117,7 @@ fun SkillDetailPage(skillName: String) {
         },
         floatingActionButton = {
             AnimatedVisibility(
-                visible = fabVisible && !readOnly,
+                visible = fabVisible,
                 enter = fadeIn() + scaleIn(),
                 exit = fadeOut() + scaleOut(),
             ) {
@@ -335,7 +335,7 @@ private fun FileItem(
     onDelete: () -> Unit,
 ) {
     // SKILL.md 是技能的入口文件，不能删
-    val deletable = !readOnly && skillFile.relativePath != "SKILL.md"
+    val deletable = skillFile.relativePath != "SKILL.md"
     Row(
         modifier = Modifier
             .fillMaxWidth()
