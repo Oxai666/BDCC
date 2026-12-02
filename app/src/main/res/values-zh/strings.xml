@@ -667,8 +667,6 @@
   <string name="setting_display_page_custom_font_not_imported">未导入自定义字体。支持 .ttf、.otf 和 .ttc 文件。</string>
   <string name="setting_display_page_custom_font_remove">移除自定义字体</string>
   <string name="setting_display_page_custom_font_title">自定义字体</string>
-  <string name="setting_display_page_enable_auto_scroll_desc">AI生成内容时自动滚动到底部</string>
-  <string name="setting_display_page_enable_auto_scroll_title">自动滚动</string>
   <string name="setting_display_page_enable_blur_effect_desc">在聊天输入栏启用模糊效果</string>
   <string name="setting_display_page_enable_blur_effect_title">启用模糊效果</string>
   <string name="setting_display_page_enable_latex_rendering_desc">使用 LaTeX 语法渲染数学表达式和公式</string>
@@ -2088,4 +2086,8 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="notification_agent_run_interrupted_title">有一个自主任务被中断</string>
   <string name="notification_agent_run_interrupted_title_plural">有 %1$d 个自主任务被中断</string>
   <string name="notification_agent_run_interrupted_text">应用在任务运行中被系统结束（%1$s）。如果反复出现，请检查电池白名单与前台服务设置。</string>
+  <string name="setting_display_page_chat_scroll_mode_title">发送后</string>
+  <string name="setting_display_page_chat_scroll_mode_desc">将你的消息固定在顶部，或跟随回复一起滚动</string>
+  <string name="setting_display_page_chat_scroll_mode_pin">置顶我的消息</string>
+  <string name="setting_display_page_chat_scroll_mode_follow">跟随回复</string>
 </resources>

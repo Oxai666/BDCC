@@ -663,8 +663,6 @@
   <string name="setting_display_page_custom_font_not_imported">Keine eigene Schriftart importiert. Unterstützt .ttf-, .otf- und .ttc-Dateien.</string>
   <string name="setting_display_page_custom_font_remove">Eigene Schriftart entfernen</string>
   <string name="setting_display_page_custom_font_title">Eigene Schriftart</string>
-  <string name="setting_display_page_enable_auto_scroll_desc">Scrollt automatisch nach unten, wenn die KI Inhalte generiert</string>
-  <string name="setting_display_page_enable_auto_scroll_title">Automatisches Scrollen</string>
   <string name="setting_display_page_enable_blur_effect_desc">Aktiviert den Weichzeichner-Effekt auf der Chat-Eingabeleiste</string>
   <string name="setting_display_page_enable_blur_effect_title">Weichzeichner-Effekt aktivieren</string>
   <string name="setting_display_page_enable_latex_rendering_desc">Stellt mathematische Ausdrücke und Formeln mit LaTeX-Syntax dar</string>
@@ -2084,4 +2082,8 @@
   <string name="notification_agent_run_interrupted_title">An autonomous run was interrupted</string>
   <string name="notification_agent_run_interrupted_title_plural">%1$d autonomous runs were interrupted</string>
   <string name="notification_agent_run_interrupted_text">The app was killed while runs were active (%1$s). If this keeps happening, check battery whitelisting and foreground-service settings.</string>
+  <string name="setting_display_page_chat_scroll_mode_title">Nach dem Senden</string>
+  <string name="setting_display_page_chat_scroll_mode_desc">Deine Nachricht oben halten oder mit der Antwort mitscrollen</string>
+  <string name="setting_display_page_chat_scroll_mode_pin">Meine Nachricht anheften</string>
+  <string name="setting_display_page_chat_scroll_mode_follow">Antwort folgen</string>
 </resources>
