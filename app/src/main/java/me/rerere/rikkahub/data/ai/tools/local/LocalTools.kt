@@ -19,6 +19,7 @@ class LocalTools(
     private val filesManager: FilesManager,
     private val subAgentEngine: me.rerere.rikkahub.subagent.SubAgentEngine,
     private val subAgentRegistry: me.rerere.rikkahub.subagent.SubAgentRegistry,
+    private val okHttpClient: okhttp3.OkHttpClient,
 ) {
     val javascriptTool by lazy { buildJavascriptTool() }
 
@@ -142,6 +143,13 @@ class LocalTools(
         // 依赖当前会话 id，不能缓存成 lazy 字段
         if (options.contains(LocalToolOption.HistorySearch)) {
             tools.add(historySearchTool(context, conversationId))
+        }
+        // 网页抓取：全局开关（设置 → 搜索）+ 助手级开关，两个都开才注册
+        if (settingsStore.settingsFlow.value.enableWebFetchTools &&
+            options.contains(LocalToolOption.WebFetch)
+        ) {
+            tools.add(webFetchTool(okHttpClient))
+            tools.add(webExtractTool(okHttpClient))
         }
         // 不支持的渠道和系统版本上，之前在别处开过（比如导入的备份）也不提供
         if (options.contains(LocalToolOption.PhoneUse) && PhoneUseManager.isSupported) {

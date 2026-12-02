@@ -60,6 +60,7 @@ val appModule = module {
             filesManager = get(),
             subAgentEngine = get(),
             subAgentRegistry = get(),
+            okHttpClient = get(),
         )
     }
 

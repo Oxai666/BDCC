@@ -94,4 +94,13 @@ sealed class LocalToolOption {
     @Serializable
     @SerialName("history_search")
     data object HistorySearch : LocalToolOption()
+
+    /**
+     * web_fetch / web_extract：直接抓网页并提取正文。
+     *
+     * 还需要「设置 → 搜索 → 网页抓取」里的全局开关一起打开，两个都开才注册。
+     */
+    @Serializable
+    @SerialName("web_fetch")
+    data object WebFetch : LocalToolOption()
 }

@@ -52,6 +52,8 @@ data class Settings(
     // 翻译页的目标语言，存 BCP 47 语言标签
     val translateTargetLanguage: String = "zh-CN",
     val enableSuggestion: Boolean = true,
+    // 网页抓取（web_fetch / web_extract）：全局总开关，助手级开关在 localTools 里
+    val enableWebFetchTools: Boolean = true,
     val suggestionPrompt: String = DEFAULT_SUGGESTION_PROMPT,
     // 回复结束后上下文占用达到聊天模型上下文窗口的 autoCompressThreshold 时自动压缩历史
     val enableAutoCompress: Boolean = true,

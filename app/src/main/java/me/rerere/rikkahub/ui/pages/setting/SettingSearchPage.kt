@@ -25,6 +25,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -45,6 +46,7 @@ import me.rerere.rikkahub.R
 import me.rerere.rikkahub.Screen
 import me.rerere.rikkahub.ui.components.nav.BackButton
 import me.rerere.rikkahub.ui.components.ui.AutoAIIcon
+import me.rerere.rikkahub.ui.components.ui.CardGroup
 import me.rerere.rikkahub.ui.components.ui.ItemAction
 import me.rerere.rikkahub.ui.components.ui.ItemActionMenu
 import me.rerere.rikkahub.ui.components.ui.Tag
@@ -151,6 +153,31 @@ fun SettingSearchPage(vm: SettingVM = koinViewModel()) {
                         }
                     }
                 )
+            }
+
+            item("web_fetch_tools") {
+                CardGroup {
+                    formItem(
+                        headlineContent = {
+                            Text(stringResource(R.string.setting_page_search_web_fetch_tools_title))
+                        },
+                        supportingContent = {
+                            Text(stringResource(R.string.setting_page_search_web_fetch_tools_desc))
+                        },
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                        ) {
+                            Switch(
+                                checked = settings.enableWebFetchTools,
+                                onCheckedChange = { enabled ->
+                                    vm.updateSettings { it.copy(enableWebFetchTools = enabled) }
+                                },
+                            )
+                        }
+                    }
+                }
             }
         }
     }

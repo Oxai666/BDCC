@@ -312,6 +312,12 @@ private fun AssistantLocalToolContent(
                 title = R.string.assistant_page_local_tools_history_search_title,
                 description = R.string.assistant_page_local_tools_history_search_desc,
             )
+            toolItem(
+                option = LocalToolOption.WebFetch,
+                icon = HugeIcons.Earth,
+                title = R.string.assistant_page_local_tools_web_fetch_title,
+                description = R.string.assistant_page_local_tools_web_fetch_desc,
+            )
             // 只有 github 渠道的 Android 11 及以上才有
             if (PhoneUseManager.isSupported) {
                 toolItem(

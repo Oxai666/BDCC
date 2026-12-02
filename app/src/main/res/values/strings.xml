@@ -870,7 +870,9 @@
   <string name="setting_page_search_test">Test Search</string>
   <string name="setting_page_search_test_query_hint">Enter test query…</string>
   <string name="setting_page_search_test_run">Run Test</string>
-  <string name="setting_page_search_title">Search Service</string>
+  <string name="setting_page_search_web_fetch_tools_title">Web fetch and extract</string>
+<string name="setting_page_search_web_fetch_tools_desc">Let the assistant fetch and read web page content directly. On by default; turn off to rely only on your configured search provider.</string>
+<string name="setting_page_search_title">Search Service</string>
   <string name="setting_page_share">Share</string>
   <string name="setting_page_share_desc">Share this app with friends</string>
   <string name="setting_page_share_text">RikkaHub - Open Source Android AI Assistant\n\nWebsite: https://rikka-ai.com/</string>
@@ -1432,6 +1434,8 @@
 <string name="assistant_page_local_tools_sub_agents_title">Sub-agents</string>
 <string name="tool_name_history_search">History archive search</string>
 <string name="assistant_page_local_tools_history_search_title">History archive search</string>
+<string name="assistant_page_local_tools_web_fetch_title">Web fetch</string>
+<string name="assistant_page_local_tools_web_fetch_desc">Let the model fetch pages directly with web_fetch / web_extract. Also needs the global switch under Settings - Search - Web fetch. Turn this off for a pure chat assistant with zero tools.</string>
 <string name="assistant_page_local_tools_history_search_desc">Look back into pre-compaction transcripts by keyword. The model asks which archive to search (archive 1 / 2 / ...) before reading.</string>
 <string name="assistant_page_local_tools_sub_agents_desc">Let the assistant dispatch focused sub-tasks (research, multi-step work) as independent LLM runs in the background. Each run is approval-gated, capped (default 3 concurrent per assistant, 16 global), and HARDLINE still applies inside.</string>
 <string name="setting_page_sub_agents">Sub-agent profiles</string>
