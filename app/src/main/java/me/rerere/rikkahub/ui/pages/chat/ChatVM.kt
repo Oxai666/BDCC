@@ -19,6 +19,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -393,9 +395,7 @@ class ChatVM(
                     ?.let { hint ->
                         UIMessagePart.Text(
                             text = hint,
-                            metadata = kotlinx.serialization.json.buildJsonObject {
-                                kotlinx.serialization.json.put("hidden", true)
-                            },
+                            metadata = buildJsonObject { put("hidden", true) },
                         )
                     }
             }
