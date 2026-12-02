@@ -291,8 +291,10 @@ class ConversationSession(
                 if (!cancelPrevious && cause is CancellationException) previous?.cancel()
                 // A replaced job must not clear or advance its successor.
                 if (_generationJob.compareAndSet(job, null)) {
-                    _activity.value = null
+                    // 先回调再通知 UI：activity 归 null 会立刻唤醒 ChatVM 去查 canContinue，
+                    // 如果先置 null，那边可能读到还没写入的 lastRunInterrupted。
                     onGenerationFinished(id, cause)
+                    _activity.value = null
                     if (refCount.get() <= 0) scheduleIdleCheck()
                 }
             }

@@ -377,7 +377,23 @@ class ChatVM(
         // 发新消息即视为放弃续写，按钮立刻消失
         _canContinue.value = false
 
-        chatService.sendMessage(_conversationId, content, answer)
+        // 读不了的文件（压缩包 / 二进制）在发送这一刻才附上沙箱路径提示。
+        // 附件本来就在 filesDir/upload，bind mount 挂在 /upload，不需要复制。
+        // 放在上传时生成会让「选了又取消」的提示残留，发送键一直亮。
+        val hints = content.filterIsInstance<UIMessagePart.Document>()
+            .filter { !me.rerere.rikkahub.utils.isInlineReadableFile(it.fileName, it.mime) }
+            .mapNotNull { doc ->
+                me.rerere.rikkahub.utils.attachmentHintFor(doc.fileName, doc.mime, "/upload/${doc.fileName}")
+                    ?.let { hint ->
+                        UIMessagePart.Text(
+                            text = hint,
+                            metadata = kotlinx.serialization.json.buildJsonObject {
+                                kotlinx.serialization.json.put("hidden", true)
+                            },
+                        )
+                    }
+            }
+        chatService.sendMessage(_conversationId, content + hints, answer)
     }
 
     fun handleMessageEdit(parts: List<UIMessagePart>, messageId: Uuid) {

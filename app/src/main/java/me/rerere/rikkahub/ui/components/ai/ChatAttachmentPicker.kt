@@ -1,9 +1,5 @@
 package me.rerere.rikkahub.ui.components.ai
 
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
-import me.rerere.rikkahub.utils.attachmentHintFor
-import me.rerere.rikkahub.utils.isInlineReadableFile
 import android.net.Uri
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -169,26 +165,9 @@ internal fun rememberChatAttachmentPickerActions(
                     inputState.addFiles(documents)
                     onAttachmentAdded()
 
-                    // 读不了的文件（压缩包 / 二进制）只给模型挂一条隐藏提示。
-                    //
-                    // 不需要再复制进工作区：聊天附件本来就存在 filesDir/upload，
-                    // 而那个目录已经通过 bind mount 挂在沙箱的 /upload（见 RepositoryModule），
-                    // 再 importFile 一次等于同一份文件存两遍。
-                    //
-                    // metadata.hidden = true 让 UI 不渲染，但请求时模型能看到。
-                    val hints = mutableListOf<UIMessagePart>()
-                    for (doc in documents) {
-                        if (isInlineReadableFile(doc.fileName, doc.mime)) continue
-                        attachmentHintFor(doc.fileName, doc.mime, "/upload/${doc.fileName}")?.let { hint ->
-                            hints += UIMessagePart.Text(
-                                text = hint,
-                                metadata = buildJsonObject { put("hidden", true) },
-                            )
-                        }
-                    }
-                    if (hints.isNotEmpty()) {
-                        inputState.messageContent = inputState.messageContent + hints
-                    }
+                    // 沙箱路径提示不在这里生成：附件选了又取消时提示会残留在输入区，
+                    // 导致发送键一直亮着（空内容判断把隐藏提示算成有内容）。
+                    // 统一在 ChatVM.handleMessageSend 里按实际要发出去的附件生成。
                 }
             }
         }
