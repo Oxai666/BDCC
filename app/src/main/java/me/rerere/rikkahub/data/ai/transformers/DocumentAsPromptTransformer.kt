@@ -10,7 +10,19 @@ import me.rerere.document.DocxParser
 import me.rerere.document.EpubParser
 import me.rerere.document.PdfParser
 import me.rerere.document.PptxParser
+import me.rerere.rikkahub.utils.isInlineReadableFile
 import java.io.File
+
+/** 文本内联上限：超过这个大小就不读进内存，交给工作区工具处理 */
+private const val MAX_INLINE_BYTES = 1L * 1024 * 1024
+
+/** 这些格式由专门的 parser 处理，不走「二进制不内联」的判断 */
+private val PARSED_MIMES = setOf(
+    "application/pdf",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "application/epub+zip",
+)
 
 object DocumentAsPromptTransformer : InputMessageTransformer {
     override suspend fun transform(
@@ -72,6 +84,15 @@ object DocumentAsPromptTransformer : InputMessageTransformer {
             ?: return "[ERROR, invalid file uri: ${document.fileName}]"
         if (!file.exists() || !file.isFile) {
             return "[ERROR, file not found: ${document.fileName}]"
+        }
+        val parsed = document.mime in PARSED_MIMES
+        // APK / ZIP / SO 这类二进制文件几十 MB，readText() 会把内存直接打爆，
+        // 它们在上传时已经复制进工作区，这里只给路径不给内容。
+        if (!parsed && !isInlineReadableFile(document.fileName, document.mime)) {
+            return "[未内联：${document.fileName} 是二进制或压缩包，请用工作区工具读取]"
+        }
+        if (!parsed && file.length() > MAX_INLINE_BYTES) {
+            return "[未内联：文件 ${file.length()} 字节，超过 ${MAX_INLINE_BYTES / 1024 / 1024}MB 上限，请用工作区工具读取]"
         }
         return runCatching {
             when (document.mime) {

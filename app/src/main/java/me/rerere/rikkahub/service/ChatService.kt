@@ -452,6 +452,8 @@ class ChatService(
         if (content.isEmptyInputMessage()) return
         val session = sessionManager.getOrCreate(conversationId)
         synchronized(session) {
+            // 用户主动发新消息了，「被打断」状态就该结束，续写按钮随之消失
+            session.lastRunInterrupted = false
             // 没有排队的用户输入时，新消息就是用户要继续的意思；等待中的通知跟着这一轮发出
             if (session.inbox.state.value.messages.isEmpty()) session.inbox.resume()
             session.inbox.enqueue(content, answer)

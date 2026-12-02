@@ -154,10 +154,13 @@ class ChatVM(
         // 记住对话ID, 方便下次启动恢复
         context.writeStringPreference("lastConversationId", _conversationId.toString())
 
-        // 每轮生成结束后刷新「续写」按钮的可用状态
+        // 每轮生成结束（activity 归 null）后刷新「续写」按钮的可用状态。
+        // 不能盯 conversationJob：Job 引用不变，StateFlow 不会再发，第一次停止后按钮就不出来。
         viewModelScope.launch {
-            conversationJob.collect {
-                _canContinue.value = chatService.canContinue(_conversationId)
+            sessionActivity.collect { activity ->
+                if (activity == null) {
+                    _canContinue.value = chatService.canContinue(_conversationId)
+                }
             }
         }
     }
@@ -371,6 +374,8 @@ class ChatVM(
     fun handleMessageSend(content: List<UIMessagePart>,answer: Boolean = true) {
         if (content.isEmptyInputMessage()) return
         analytics.logEvent("ai_send_message", null)
+        // 发新消息即视为放弃续写，按钮立刻消失
+        _canContinue.value = false
 
         chatService.sendMessage(_conversationId, content, answer)
     }
