@@ -1177,7 +1177,7 @@ class ChatService(
                 assistantId = conversation.assistantId.toString(),
                 conversationTitle = conversation.title.ifBlank { conversation.id.toString() },
                 conversationId = conversation.id.toString(),
-                messages = conversation.currentMessages.take(endIndex),
+                messages = conversation.currentMessages.subList(checkpointIndex + 1, endIndex),
             )
         }.onFailure { Log.w(TAG, "compaction archive failed", it) }
 

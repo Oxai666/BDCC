@@ -180,6 +180,16 @@ class AssistantDetailVM(
             replaced?.let { old ->
                 checkAvatarDelete(old = old, new = assistant) // 删除旧头像
                 checkBackgroundDelete(old = old, new = assistant) // 删除旧背景
+                // 助手改名要通知存档层把目录也挪过去，否则文件管理器里永远是旧名字
+                if (old.name != assistant.name && assistant.name.isNotBlank()) {
+                    kotlinx.coroutines.withContext(Dispatchers.IO) {
+                        me.rerere.rikkahub.data.compaction.CompactionArchive.onAssistantRenamed(
+                            context = null,
+                            assistantId = assistant.id.toString(),
+                            newName = assistant.name,
+                        )
+                    }
+                }
             }
         }
     }

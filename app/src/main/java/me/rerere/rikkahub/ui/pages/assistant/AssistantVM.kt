@@ -55,6 +55,11 @@ class AssistantVM(
             cleanupAssistantFiles(target)
             memoryRepository.deleteFilesOfAssistant(target.id.toString())
             chatService.deleteConversationsOfAssistant(target.id)
+            // 助手删了，它的压缩存档目录也一起清掉
+            runCatching {
+                me.rerere.rikkahub.data.compaction.CompactionArchive
+                    .deleteAssistant(null, target.id.toString())
+            }
         }
     }
 

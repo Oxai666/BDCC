@@ -355,6 +355,11 @@ class ConversationRepository(
             )
         }
         filesManager.deleteChatFiles(fullConversation.files)
+        // 压缩存档也一起删：会话没了，存档留着只会变成孤儿文件
+        runCatching {
+            me.rerere.rikkahub.data.compaction.CompactionArchive
+                .deleteByConversationId(null, conversationId)
+        }
     }
 
     /** 删除这些节点的收藏，节点从会话里移除后调用 */
@@ -466,6 +471,15 @@ class ConversationRepository(
 
     suspend fun updateTitle(conversationId: Uuid, title: String) {
         conversationDAO.updateTitle(conversationId.toString(), title)
+        // 存档目录名是 "<会话标题>__<id8>"，标题改了目录也得跟着挪，
+        // 否则 history_search 里看到的永远是旧名字。
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            me.rerere.rikkahub.data.compaction.CompactionArchive.onConversationRenamed(
+                context = null,
+                conversationId = conversationId.toString(),
+                newTitle = title,
+            )
+        }
     }
 
     suspend fun updateCustomSystemPrompt(conversationId: Uuid, customSystemPrompt: String?) {
