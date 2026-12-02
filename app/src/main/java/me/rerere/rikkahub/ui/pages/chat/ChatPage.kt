@@ -215,6 +215,8 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
                     errors = errors,
                     onDismissError = { vm.dismissError(it) },
                     onClearAllErrors = { vm.clearAllErrors() },
+                    canContinue = canContinue,
+                    onContinueClick = { vm.continueGeneration() },
                 )
             }
         }
@@ -248,6 +250,8 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
                     errors = errors,
                     onDismissError = { vm.dismissError(it) },
                     onClearAllErrors = { vm.clearAllErrors() },
+                    canContinue = canContinue,
+                    onContinueClick = { vm.continueGeneration() },
                 )
             }
             BackHandler(drawerState.isOpen) {
@@ -275,6 +279,9 @@ private fun ChatPageContent(
     errors: List<ChatError>,
     onDismissError: (Uuid) -> Unit,
     onClearAllErrors: () -> Unit,
+    /** 上一轮被打断时可续写，由调用方从 ChatVM 取 */
+    canContinue: Boolean,
+    onContinueClick: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val toaster = LocalToaster.current
@@ -374,7 +381,7 @@ private fun ChatPageContent(
                 }
                 ChatInput(
                     canContinue = canContinue,
-                    onContinueClick = { vm.continueGeneration() },
+                    onContinueClick = onContinueClick,
                     onStartVoiceMode = onStartVoiceMode,
                     voiceState = voiceState,
                     onStopVoiceMode = vm.voiceSession::stop,
