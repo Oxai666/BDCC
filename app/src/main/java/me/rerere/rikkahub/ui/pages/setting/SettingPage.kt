@@ -253,7 +253,7 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                     )
                     item(
                         onClick = { navController.navigate(Screen.SettingSubAgents) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Robot01, containerColor = containerColor, contentColor = contentColor) },
+                        leadingContent = { CardGroupIcon(HugeIcons.Brain02, containerColor = containerColor, contentColor = contentColor) },
                         supportingContent = { Text(stringResource(R.string.setting_page_sub_agents_desc)) },
                         headlineContent = { Text(stringResource(R.string.setting_page_sub_agents)) },
                     )
