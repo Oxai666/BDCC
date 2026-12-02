@@ -1,5 +1,36 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
+import me.rerere.hugeicons.stroke.Search01
+import me.rerere.ui.components.ToggleSurface
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandHorizontally
@@ -404,5 +435,234 @@ internal fun SearchProviderPicker(
                 }
             }
         }
+    }
+}
+
+/**
+ * 输入框上的搜索开关：一个放大镜按钮，点开是搜索模式与提供商的底部弹层。
+ *
+ * 三种状态：
+ *  - 模型自带搜索（BuiltInTools.Search）→ AI 搜索图标
+ *  - 本地搜索开着 → 服务商 logo，右上角挂一个小放大镜
+ *  - 没开 → 普通放大镜
+ */
+@Composable
+fun SearchPickerButton(
+    enableSearch: Boolean,
+    settings: Settings,
+    modifier: Modifier = Modifier,
+    onUpdateSearchMode: (SearchMode) -> Unit,
+    onUpdateSearchService: (Int) -> Unit,
+    model: Model?,
+) {
+    var showSearchPicker by remember { mutableStateOf(false) }
+    val currentService = settings.searchServices.getOrNull(settings.searchServiceSelected)
+
+    ToggleSurface(
+        modifier = modifier,
+        checked = enableSearch || model?.tools?.contains(BuiltInTools.Search) == true,
+        onClick = {
+            showSearchPicker = true
+        }
+    ) {
+        Row(
+            modifier = Modifier
+                .padding(vertical = 8.dp, horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Box(
+                modifier = Modifier.size(24.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                val searchOn = enableSearch && currentService != null
+                val modelTool = model?.tools?.contains(BuiltInTools.Search) == true
+
+                when {
+                    // 模型自带搜索：用 AI 搜索图标
+                    modelTool -> Icon(
+                        imageVector = HugeIcons.AiSearch02,
+                        contentDescription = stringResource(R.string.use_web_search),
+                    )
+
+                    // 本地搜索开着：搜索方 logo 保持原尺寸，右上角另外挂一个小放大镜
+                    searchOn -> FocusOnServiceLogo(currentService!!.displayName)
+
+                    // 没开：普通放大镜
+                    else -> Icon(
+                        imageVector = HugeIcons.Search01,
+                        contentDescription = stringResource(R.string.use_web_search),
+                    )
+                }
+            }
+        }
+    }
+
+    if (showSearchPicker) {
+        ModalBottomSheet(
+            onDismissRequest = { showSearchPicker = false },
+            sheetState = rememberBottomSheetState(
+                initialValue = SheetValue.Hidden,
+                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+            )
+        ) {
+            var selectingProvider by remember { mutableStateOf(false) }
+            AnimatedContent(
+                targetState = selectingProvider,
+                transitionSpec = {
+                    if (targetState) {
+                        slideInHorizontally { it } + fadeIn() togetherWith
+                            slideOutHorizontally { -it } + fadeOut()
+                    } else {
+                        slideInHorizontally { -it } + fadeIn() togetherWith
+                            slideOutHorizontally { it } + fadeOut()
+                    }
+                },
+                label = "SearchPickerPage"
+            ) { selecting ->
+                if (selecting) {
+                    SearchProviderPicker(
+                        settings = settings,
+                        onUpdateSearchService = { index ->
+                            onUpdateSearchService(index)
+                            selectingProvider = false
+                        },
+                        onBack = { selectingProvider = false }
+                    )
+                } else {
+                    SearchPickerPage(
+                        enableSearch = enableSearch,
+                        settings = settings,
+                        model = model,
+                        onUpdateSearchMode = onUpdateSearchMode,
+                        onSelectProvider = { selectingProvider = true },
+                        onBack = { showSearchPicker = false },
+                        onDismissAll = { showSearchPicker = false },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * 搜索开着时的角标：服务商 logo + 呼吸光圈 + 光点 + 左上角小放大镜。
+ * 放大镜在左上、logo 在右下，中间一道锥形光束打过去。
+ */
+@Composable
+private fun FocusOnServiceLogo(serviceName: String) {
+    val beamColor = MaterialTheme.colorScheme.primary
+
+    val transition = rememberInfiniteTransition(label = "focus")
+
+    // 光圈呼吸：0.35 亮到 0.85 再退回来
+    val glowAlpha by transition.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 0.85f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1100, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "glow",
+    )
+
+    // 闪光点：0 → 1 走一圈，边扩散边淡掉，然后重来
+    val spark by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1700, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "spark",
+    )
+
+    Box(
+        modifier = Modifier.requiredSize(34.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        // 锥形光束：从放大镜底部扩散下来，落在 logo 身上
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val cone = Path().apply {
+                moveTo(w * 0.38f, h * 0.29f)   // 放大镜右下
+                lineTo(w * 0.18f, h * 0.38f)   // 放大镜左下
+                lineTo(w * 0.24f, h * 0.76f)   // 锥底左
+                lineTo(w * 0.88f, h * 0.59f)   // 锥底右
+                close()
+            }
+            drawPath(
+                path = cone,
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        beamColor.copy(alpha = 0.16f),
+                        beamColor.copy(alpha = 0.04f),
+                    ),
+                    start = Offset(w * 0.28f, h * 0.33f),
+                    end = Offset(w * 0.58f, h * 0.66f),
+                ),
+            )
+        }
+
+        // logo 那一格：光圈、logo、闪光点三层叠在一起居中
+        Box(
+            modifier = Modifier
+                .size(24.dp)
+                .align(Alignment.BottomEnd),
+            contentAlignment = Alignment.Center,
+        ) {
+            // 光圈：呼吸的径向渐变，铺在 logo 背后
+            Box(
+                modifier = Modifier
+                    .requiredSize(30.dp)
+                    .graphicsLayer { alpha = glowAlpha }
+                    .background(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                beamColor.copy(alpha = 0.60f),
+                                beamColor.copy(alpha = 0.18f),
+                                Color.Transparent,
+                            ),
+                        ),
+                        shape = CircleShape,
+                    ),
+            )
+
+            AnimatedContent(
+                targetState = serviceName,
+                modifier = Modifier.fillMaxSize(),
+                transitionSpec = {
+                    (fadeIn(tween(200)) + scaleIn(tween(240), initialScale = 0.5f)) togetherWith
+                        (fadeOut(tween(120)) + scaleOut(tween(160), targetScale = 0.7f))
+                },
+                label = "focus-logo",
+            ) { name ->
+                AutoAIIcon(
+                    name = name,
+                    color = Color.Transparent,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
+            // 闪光点：在 logo 中心起一个白点，边放大边淡掉
+            Box(
+                modifier = Modifier
+                    .size((2f + spark * 5f).dp)
+                    .graphicsLayer { alpha = (1f - spark) * 0.95f }
+                    .background(Color.White, CircleShape),
+            )
+        }
+
+        // 左上角的小放大镜，斜一点指向右下的 logo
+        Icon(
+            imageVector = HugeIcons.Search01,
+            contentDescription = stringResource(R.string.use_web_search),
+            modifier = Modifier
+                .size(13.dp)
+                .align(Alignment.TopStart)
+                .rotate(22f),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

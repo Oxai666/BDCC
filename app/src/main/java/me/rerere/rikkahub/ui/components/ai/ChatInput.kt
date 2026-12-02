@@ -153,6 +153,8 @@ fun ChatInput(
     /** 上一轮被打断了，可以接着写。决定「续写」按钮显不显示。 */
     canContinue: Boolean = false,
     onContinueClick: () -> Unit = {},
+    onUpdateSearchMode: (SearchMode) -> Unit = {},
+    onUpdateSearchService: (Int) -> Unit = {},
 ) {
     val toaster = LocalToaster.current
     val containerColor = MaterialTheme.colorScheme.surfaceContainerLow
@@ -328,6 +330,15 @@ fun ChatInput(
                                     state = modelListState,
                                     onlyIcon = true,
                                     modifier = Modifier,
+                                )
+
+                                // 搜索开关：放大镜 / 服务商 logo
+                                SearchPickerButton(
+                                    enableSearch = assistant.enableWebSearch,
+                                    settings = settings,
+                                    model = chatModel,
+                                    onUpdateSearchMode = onUpdateSearchMode,
+                                    onUpdateSearchService = onUpdateSearchService,
                                 )
 
                                 // Reasoning

@@ -382,6 +382,15 @@ private fun ChatPageContent(
                 ChatInput(
                     canContinue = canContinue,
                     onContinueClick = onContinueClick,
+                    onUpdateSearchMode = { mode ->
+                        vm.updateSearch(
+                            enableWebSearch = mode == SearchMode.LOCAL,
+                            builtInSearch = mode == SearchMode.BUILT_IN,
+                        )
+                    },
+                    onUpdateSearchService = { index ->
+                        vm.updateSettings { it.copy(searchServiceSelected = index) }
+                    },
                     onStartVoiceMode = onStartVoiceMode,
                     voiceState = voiceState,
                     onStopVoiceMode = vm.voiceSession::stop,
