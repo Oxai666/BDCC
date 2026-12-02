@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import me.rerere.ai.ui.UIMessagePart
 import me.rerere.rikkahub.utils.JsonInstant
+import me.rerere.rikkahub.utils.isHiddenHint
 
 internal const val CHART_DISPLAY_TOOL_NAME = "chart_display"
 
@@ -59,6 +60,8 @@ fun List<UIMessagePart>.groupMessageParts(): List<MessagePartBlock> {
     }
 
     this.fastForEachIndexed { index, part ->
+        // 隐藏提示只给模型看（例如附件导入沙箱后的路径说明），UI 不渲染
+        if (part.isHiddenHint()) return@fastForEachIndexed
         when (part) {
             is UIMessagePart.Reasoning -> {
                 currentThinkingSteps.add(ThinkingStep.ReasoningStep(part))
