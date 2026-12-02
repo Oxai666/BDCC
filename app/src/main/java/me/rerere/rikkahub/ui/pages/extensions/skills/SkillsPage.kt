@@ -265,8 +265,10 @@ fun SkillsPage() {
     if (showAddDialog) {
         AddSkillDialog(
             onDismiss = { showAddDialog = false },
-            onConfirm = { name, content ->
-                vm.saveSkill(name, content) { success ->
+            knownCategories = remember(skills) { skills.mapNotNull { it.category }.filter { it.isNotBlank() }.distinct().sorted() },
+            existingNames = remember(skills) { skills.map { it.name }.toSet() },
+            onConfirm = { name, content, title, category ->
+                vm.saveSkill(name, withSkillMeta(content, title, category)) { success ->
                     showAddDialog = false
                     if (!success) {
                         toaster.show(context.getString(R.string.skills_page_save_failed))
@@ -497,16 +499,33 @@ private fun SkillImportSheet(
     }
 }
 
+
+/** 把中文名与分类写进 SKILL.md 的 frontmatter，正文原样保留。 */
+internal fun withSkillMeta(content: String, title: String, category: String): String {
+    if (title.isBlank() && category.isBlank()) return content
+    val parsed = me.rerere.rikkahub.data.skills.SkillFrontmatterParser
+    val values = parsed.parse(content).toMap().toMutableMap()
+    if (title.isNotBlank()) values["title"] = title.trim() else values.remove("title")
+    if (category.isNotBlank()) values["category"] = category.trim() else values.remove("category")
+    return parsed.compose(values, parsed.extractBody(content))
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun AddSkillDialog(
     onDismiss: () -> Unit,
-    onConfirm: (name: String, content: String) -> Unit,
+    knownCategories: List<String> = emptyList(),
+    existingNames: Set<String> = emptySet(),
+    onConfirm: (name: String, content: String, title: String, category: String) -> Unit,
 ) {
     var content by rememberSaveable { mutableStateOf("") }
+    var title by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf("") }
 
     val validation = remember(content) { SkillValidator.validate(content) }
     val name = validation.getOrNull()
     val nameError = content.isNotBlank() && name == null
+    val duplicated = name != null && name in existingNames
     val validationError = (validation.exceptionOrNull() as? SkillValidationException)?.error
 
     AlertDialog(
@@ -532,17 +551,53 @@ private fun AddSkillDialog(
                     else if (name != null) Text(stringResource(R.string.skills_page_skill_name, name))
                     else Text(stringResource(R.string.skills_page_paste_hint))
                 },
-                isError = nameError,
+                isError = nameError || duplicated,
                 minLines = 8,
                 maxLines = 14,
                 textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                 modifier = Modifier.fillMaxWidth(),
             )
+
+            // 粘贴完顺手填个中文名和分类，省得再点进详情页改
+            OutlinedTextField(
+                value = title,
+                onValueChange = { title = it },
+                label = { Text("中文名（可选）") },
+                placeholder = { Text("留空就显示英文标识符") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = category,
+                onValueChange = { category = it },
+                label = { Text("分类（可选）") },
+                placeholder = { Text("填新的就是新分类") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (knownCategories.isNotEmpty()) {
+                Text(
+                    text = "已有分类",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                androidx.compose.foundation.layout.FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    knownCategories.forEach { c ->
+                        androidx.compose.material3.AssistChip(
+                            onClick = { category = c },
+                            label = { Text(c, style = MaterialTheme.typography.labelSmall) },
+                        )
+                    }
+                }
+            }
         },
         confirmButton = {
             TextButton(
-                onClick = { name?.let { onConfirm(it, content) } },
-                enabled = name != null,
+                onClick = { name?.let { onConfirm(it, content, title, category) } },
+                enabled = name != null && !duplicated,
             ) {
                 Text(stringResource(R.string.skills_page_save))
             }
