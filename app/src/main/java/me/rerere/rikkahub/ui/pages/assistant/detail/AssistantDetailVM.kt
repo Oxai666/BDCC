@@ -189,7 +189,7 @@ class AssistantDetailVM(
             settingsStore.update { settings ->
                 settings.copy(
                     assistants = settings.assistants.map { current ->
-                        if (current.id.toString() != id) {
+                        if (current.id != assistantId) {
                             current
                         } else {
                             val next = if (enabled) current.enabledSkills + names
@@ -208,7 +208,7 @@ class AssistantDetailVM(
             settingsStore.update { settings ->
                 settings.copy(
                     assistants = settings.assistants.map { current ->
-                        if (current.id.toString() != id) {
+                        if (current.id != assistantId) {
                             current
                         } else {
                             val next = if (enabled) current.enabledSkills + names
