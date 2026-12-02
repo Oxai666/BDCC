@@ -1162,6 +1162,25 @@ class ChatService(
             node.currentMessage.getTools().any { it.isPending || it.canResumeExecution }
         }) { context.getString(R.string.chat_page_compress_handle_pending_tools) }
 
+        // 压缩前先把这一次要压的完整对话存一份（只存增量，见 CompactionArchive）。
+        // 存不下来也继续压 —— 摘要是主路径，存档只是给模型留条回头路。
+        runCatching {
+            val archiveSettings = settingsStore.awaitLoaded()
+            val assistantName = archiveSettings.assistants
+                .firstOrNull { it.id == conversation.assistantId }
+                ?.name
+                ?.ifBlank { null }
+                ?: "默认助手"
+            me.rerere.rikkahub.data.compaction.CompactionArchive.save(
+                context = context,
+                assistantName = assistantName,
+                assistantId = conversation.assistantId.toString(),
+                conversationTitle = conversation.title.ifBlank { conversation.id.toString() },
+                conversationId = conversation.id.toString(),
+                messages = conversation.currentMessages.take(endIndex),
+            )
+        }.onFailure { Log.w(TAG, "compaction archive failed", it) }
+
         // 必须和对话用同一个模型、同一套请求组装，才能命中提示词缓存
         val turn = requestFactory.createContext(settingsStore.awaitLoaded(), conversation)
         val summary = requestFactory.generateCompressionSummary(

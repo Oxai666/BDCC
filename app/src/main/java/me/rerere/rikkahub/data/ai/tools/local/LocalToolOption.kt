@@ -83,4 +83,15 @@ sealed class LocalToolOption {
     @Serializable
     @SerialName("sub_agents")
     data object SubAgents : LocalToolOption()
+
+    /**
+     * history_search：压缩前的完整聊天记录存档检索。
+     *
+     * 每次压缩前把这次要压的消息按 Markdown 存进 App 私有目录
+     * （files/compaction/<助手名>__<id8>/<会话名>__<id8>/压缩会话N <时间>.md），
+     * 这个工具负责按存档序号回查，压缩摘要丢掉的细节还能找回来。
+     */
+    @Serializable
+    @SerialName("history_search")
+    data object HistorySearch : LocalToolOption()
 }

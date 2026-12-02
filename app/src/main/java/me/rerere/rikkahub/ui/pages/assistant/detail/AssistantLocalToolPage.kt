@@ -306,6 +306,12 @@ private fun AssistantLocalToolContent(
                 title = R.string.assistant_page_local_tools_sub_agents_title,
                 description = R.string.assistant_page_local_tools_sub_agents_desc,
             )
+            toolItem(
+                option = LocalToolOption.HistorySearch,
+                icon = HugeIcons.Clock01,
+                title = R.string.assistant_page_local_tools_history_search_title,
+                description = R.string.assistant_page_local_tools_history_search_desc,
+            )
             // 只有 github 渠道的 Android 11 及以上才有
             if (PhoneUseManager.isSupported) {
                 toolItem(

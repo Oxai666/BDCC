@@ -69,6 +69,8 @@ class RikkaHubApp : Application() {
         // "su -mm" 之类）。不 init 也不会崩——RootPreferences.suCommand 会
         // 回退到默认值，但那样用户改的配置就存不下来。
         me.rerere.rikkahub.data.root.RootPreferences.init(this)
+        // 压缩存档：把压缩前的完整对话落到 files/compaction，history_search 工具读它
+        me.rerere.rikkahub.data.compaction.CompactionArchive.init(this)
         // Restore files and settings before eager Koin singletons or workers can access them.
         try {
             val restored = runBlocking(Dispatchers.IO) {
