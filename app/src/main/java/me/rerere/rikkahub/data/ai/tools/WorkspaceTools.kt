@@ -1,10 +1,8 @@
 package me.rerere.rikkahub.data.ai.tools
 
 import kotlinx.serialization.json.JsonObjectBuilder
-import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -23,9 +21,7 @@ import me.rerere.workspace.WorkspaceFileEntry
 import me.rerere.workspace.WorkspaceLayout
 import me.rerere.workspace.WorkspaceManager
 import org.koin.java.KoinJavaComponent.getKoin
-import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
-import java.io.File
 import kotlin.uuid.Uuid
 
 private const val SHELL_TIMEOUT_MAX_SECONDS = 600L
@@ -35,15 +31,11 @@ val WorkspaceToolDefaultApprovals: Map<String, Boolean> = mapOf(
     "workspace_read_file" to false,
     "workspace_write_file" to false,
     "workspace_edit_file" to false,
-    "workspace_zip" to true,
-    "workspace_unzip" to true,
-    "workspace_list_zip" to false,
     "workspace_shell" to true,
 )
 
 /** 直接写文件的工具, 只在支持 [WorkspaceCapabilities.fileWriteTools] 的工作区提供 */
-val WorkspaceFileWriteToolNames: Set<String> =
-    setOf("workspace_write_file", "workspace_edit_file", "workspace_zip", "workspace_unzip")
+val WorkspaceFileWriteToolNames: Set<String> = setOf("workspace_write_file", "workspace_edit_file")
 
 fun resolveWorkspaceToolApproval(name: String, overrides: Map<String, Boolean>): Boolean =
     overrides[name] ?: WorkspaceToolDefaultApprovals[name] ?: false
@@ -69,12 +61,9 @@ suspend fun createWorkspaceTools(
 
     return buildList {
         add(createReadFileTool(workspaceId, layout, ::needsApproval, workspaceRepository))
-        add(createListZipTool(workspaceId, layout, workspaceRepository))
         if (workspace.capabilities().fileWriteTools) {
             add(createWriteFileTool(workspaceId, layout, ::needsApproval, workspaceRepository))
             add(createEditFileTool(workspaceId, layout, ::needsApproval, workspaceRepository))
-            add(createZipTool(workspaceId, layout, ::needsApproval, workspaceRepository))
-            add(createUnzipTool(workspaceId, layout, ::needsApproval, workspaceRepository))
         }
         add(createShellTool(workspaceId, layout, ::needsApproval, workspaceRepository, shellCwd, background))
         if (background != null) {
@@ -230,276 +219,6 @@ private fun createEditFileTool(
                 }.toString(),
                 // diff 存入 metadata 供 UI 渲染 diff view, 不会随工具结果发送给 API
                 metadata = diff?.let { d -> DiffMetadata(diff = d).toMetadata() },
-            )
-        )
-    },
-)
-
-// ---------- 归档工具（zip / unzip / list） ----------
-//
-// 纯 Kotlin 实现，不依赖工作区里装没装 zip/unzip。只用宿主机文件映射
-// （WorkspaceRepository.hostFileForPath），所以 SSH 远程工作区拿不到本地落点时会明确报错。
-// 解压按 Zip Slip 规则校验每个条目，并限制条目数/单条大小/总解压体积。
-
-private const val ZIP_MAX_ENTRIES = 100_000
-private const val ZIP_MAX_TOTAL_BYTES = 2L * 1024 * 1024 * 1024
-private const val ZIP_MAX_ENTRY_BYTES = 1L * 1024 * 1024 * 1024
-private const val ZIP_LIST_MAX_ENTRIES = 500
-
-private suspend fun WorkspaceRepository.hostFileOrFail(
-    workspaceId: String,
-    path: String,
-): File = hostFileForPath(workspaceId, path)
-    ?: error("This workspace has no local file backing (SSH workspace); archive tools need a local workspace.")
-
-private fun JsonObjectBuilder.putArchivePathProperty(
-    layout: WorkspaceLayout,
-    name: String,
-    description: String,
-) {
-    put(name, buildJsonObject {
-        put("type", "string")
-        put("description", "$description Use ${layout.workspaceDir} for the workspace files area.")
-    })
-}
-
-private fun createZipTool(
-    workspaceId: String,
-    layout: WorkspaceLayout,
-    needsApproval: (String) -> Boolean,
-    workspaceRepository: WorkspaceRepository,
-) = Tool(
-    name = "workspace_zip",
-    description = """
-        Compress files or directories into a .zip archive inside the workspace Rootfs.
-        Paths must be absolute inside Rootfs; directories are added recursively.
-        Pass base to cut a common prefix from the stored entry names (default: keep paths relative to each input parent).
-        Works only on local workspaces. Use this to back up a folder before a risky edit.
-    """.trimIndent().replace("\n", " "),
-    parameters = {
-        InputSchema.Obj(
-            properties = buildJsonObject {
-                put("paths", buildJsonObject {
-                    put("type", "array")
-                    put("description", "Absolute paths inside Rootfs to compress")
-                    put("items", buildJsonObject { put("type", "string") })
-                })
-                putArchivePathProperty(layout, "output", "Absolute path of the .zip file to write.")
-                putArchivePathProperty(layout, "base", "Optional common prefix to strip from entry names.")
-            },
-            required = listOf("paths", "output"),
-        )
-    },
-    needsApproval = {
-        needsApproval("workspace_zip") || it.jsonObject["output"]?.let { out ->
-            runCatching { !layout.isWritable(out.jsonPrimitive.content) }.getOrDefault(true)
-        } ?: true
-    },
-    execute = {
-        val params = it.jsonObject
-        val output = params.absolutePath("output")
-        val basePath = params.string("base")?.takeIf { it.isNotBlank() }
-        val rawPaths = params["paths"]?.jsonArray?.mapNotNull { e -> e.jsonPrimitive.contentOrNull }
-            ?: error("paths is required")
-        require(rawPaths.isNotEmpty()) { "paths must not be empty" }
-
-        val outputFile = workspaceRepository.hostFileOrFail(workspaceId, output)
-        val baseFile = basePath?.let { workspaceRepository.hostFileForPath(workspaceId, it) }
-        val sources = rawPaths.map { raw ->
-            val normalized = raw.replace('\\', '/').trim()
-            require(normalized.startsWith("/")) { "paths must be absolute inside Rootfs: $raw" }
-            val file = workspaceRepository.hostFileForPath(workspaceId, normalized)
-                ?: error("Path has no local backing: $raw")
-            require(file.exists()) { "Path does not exist: $raw" }
-            file
-        }
-
-        val outputCanonical = outputFile.canonicalPath
-        var entries = 0
-        var totalBytes = 0L
-        outputFile.parentFile?.mkdirs()
-        java.util.zip.ZipOutputStream(java.io.BufferedOutputStream(outputFile.outputStream())).use { zos ->
-            sources.forEach { root ->
-                val files = if (root.isFile) listOf(root) else root.walkTopDown().filter { it.isFile }.toList()
-                files.forEach { file ->
-                    if (file.canonicalPath == outputCanonical) return@forEach
-                    val entryName = (baseFile?.let { file.relativeToOrNull(it) }
-                        ?: file.relativeToOrNull(root.parentFile ?: root)
-                        ?: file).path.replace('\\', '/')
-                    if (entryName.isEmpty()) return@forEach
-                    totalBytes += file.length()
-                    require(totalBytes <= ZIP_MAX_TOTAL_BYTES) {
-                        "Archive would exceed ${ZIP_MAX_TOTAL_BYTES / 1024 / 1024}MB of input"
-                    }
-                    entries += 1
-                    require(entries <= ZIP_MAX_ENTRIES) { "Too many files: $ZIP_MAX_ENTRIES" }
-                    zos.putNextEntry(java.util.zip.ZipEntry(entryName))
-                    file.inputStream().use { input -> input.copyTo(zos) }
-                    zos.closeEntry()
-                }
-            }
-        }
-
-        listOf(
-            UIMessagePart.Text(
-                buildJsonObject {
-                    put("path", output)
-                    put("entries", entries)
-                    put("sizeBytes", outputFile.length())
-                    put("sourceCount", sources.size)
-                }.toString()
-            )
-        )
-    },
-)
-
-private fun createUnzipTool(
-    workspaceId: String,
-    layout: WorkspaceLayout,
-    needsApproval: (String) -> Boolean,
-    workspaceRepository: WorkspaceRepository,
-) = Tool(
-    name = "workspace_unzip",
-    description = """
-        Extract a .zip archive into a directory inside the workspace Rootfs.
-        Entry names are validated against path traversal (Zip Slip). Extraction aborts past
-        ${ZIP_MAX_TOTAL_BYTES / 1024 / 1024}MB total or $ZIP_MAX_ENTRIES entries.
-        Set overwrite=false to keep existing files untouched.
-        Works only on local workspaces.
-    """.trimIndent().replace("\n", " "),
-    parameters = {
-        InputSchema.Obj(
-            properties = buildJsonObject {
-                putArchivePathProperty(layout, "path", "Absolute path of the .zip file to extract.")
-                putArchivePathProperty(layout, "destination", "Absolute directory to extract into.")
-                put("overwrite", buildJsonObject {
-                    put("type", "boolean")
-                    put("description", "Whether to overwrite existing files. Defaults to true.")
-                })
-            },
-            required = listOf("path", "destination"),
-        )
-    },
-    needsApproval = {
-        needsApproval("workspace_unzip") || it.jsonObject["destination"]?.let { dest ->
-            runCatching { !layout.isWritable(dest.jsonPrimitive.content) }.getOrDefault(true)
-        } ?: true
-    },
-    execute = {
-        val params = it.jsonObject
-        val archivePath = params.absolutePath("path")
-        val destinationPath = params.absolutePath("destination")
-        val overwrite = params["overwrite"]?.jsonPrimitive?.contentOrNull?.toBooleanStrictOrNull() ?: true
-
-        val archive = workspaceRepository.hostFileOrFail(workspaceId, archivePath)
-        require(archive.isFile) { "Archive not found: $archivePath" }
-        val destination = workspaceRepository.hostFileOrFail(workspaceId, destinationPath)
-        destination.mkdirs()
-        require(destination.isDirectory) { "Destination is not a directory: $destinationPath" }
-
-        val destinationRoot = destination.canonicalFile.toPath()
-        var extracted = 0
-        var skipped = 0
-        var totalBytes = 0L
-        java.util.zip.ZipFile(archive).use { zip ->
-            val entries = zip.entries()
-            while (entries.hasMoreElements()) {
-                val entry = entries.nextElement()
-                if (entry.isDirectory) continue
-                require(entry.size <= ZIP_MAX_ENTRY_BYTES || entry.size < 0) {
-                    "Entry too large: ${entry.name} (${entry.size} bytes)"
-                }
-                val target = File(destination, entry.name).canonicalFile
-                require(target.toPath().startsWith(destinationRoot)) {
-                    "Unsafe entry name: ${entry.name}"
-                }
-                if (!overwrite && target.exists()) {
-                    skipped += 1
-                    continue
-                }
-                totalBytes += maxOf(entry.size, 0L)
-                require(totalBytes <= ZIP_MAX_TOTAL_BYTES) {
-                    "Extraction would exceed ${ZIP_MAX_TOTAL_BYTES / 1024 / 1024}MB"
-                }
-                extracted += 1
-                require(extracted <= ZIP_MAX_ENTRIES) { "Too many entries: $ZIP_MAX_ENTRIES" }
-                target.parentFile?.mkdirs()
-                zip.getInputStream(entry).use { input ->
-                    target.outputStream().use { output -> input.copyTo(output, 64 * 1024) }
-                }
-            }
-        }
-
-        listOf(
-            UIMessagePart.Text(
-                buildJsonObject {
-                    put("path", archivePath)
-                    put("destination", destinationPath)
-                    put("extracted", extracted)
-                    put("skipped", skipped)
-                    put("sizeBytes", totalBytes)
-                }.toString()
-            )
-        )
-    },
-)
-
-private fun createListZipTool(
-    workspaceId: String,
-    layout: WorkspaceLayout,
-    workspaceRepository: WorkspaceRepository,
-) = Tool(
-    name = "workspace_list_zip",
-    description = """
-        List the entries of a .zip archive inside the workspace Rootfs without extracting it.
-        Returns name, uncompressed size, compressed size and modification time for up to
-        $ZIP_LIST_MAX_ENTRIES entries. Works only on local workspaces.
-    """.trimIndent().replace("\n", " "),
-    parameters = {
-        InputSchema.Obj(
-            properties = buildJsonObject {
-                putArchivePathProperty(layout, "path", "Absolute path of the .zip file to inspect.")
-                put("filter", buildJsonObject {
-                    put("type", "string")
-                    put("description", "Optional case-insensitive substring the entry name must contain.")
-                })
-            },
-            required = listOf("path"),
-        )
-    },
-    needsApproval = { false },
-    execute = {
-        val params = it.jsonObject
-        val archivePath = params.absolutePath("path")
-        val filter = params.string("filter")?.takeIf { it.isNotBlank() }?.lowercase()
-
-        val archive = workspaceRepository.hostFileOrFail(workspaceId, archivePath)
-        require(archive.isFile) { "Archive not found: $archivePath" }
-
-        val items = buildList {
-            java.util.zip.ZipFile(archive).use { zip ->
-                val entries = zip.entries()
-                while (entries.hasMoreElements() && size < ZIP_LIST_MAX_ENTRIES) {
-                    val entry = entries.nextElement()
-                    if (filter != null && !entry.name.lowercase().contains(filter)) continue
-                    add(buildJsonObject {
-                        put("name", entry.name)
-                        put("sizeBytes", entry.size)
-                        put("compressedBytes", entry.compressedSize)
-                        put("isDirectory", entry.isDirectory)
-                        put("modifiedAt", entry.time)
-                    })
-                }
-            }
-        }
-
-        listOf(
-            UIMessagePart.Text(
-                buildJsonObject {
-                    put("path", archivePath)
-                    put("truncated", items.size >= ZIP_LIST_MAX_ENTRIES)
-                    put("entries", buildJsonArray { items.forEach { add(it) } })
-                }.toString()
             )
         )
     },
