@@ -163,6 +163,32 @@ class AssistantDetailVM(
         }
     }
 
+    /**
+     * 批量开关技能。
+     *
+     * 必须在 settingsStore.update 的 lambda 里基于**最新**设置计算：
+     * 调用方持有的 assistant 是上一帧的快照，连续调用会互相覆盖，
+     * 表现就是「点全选只勾上一个」。
+     */
+    fun setSkillsEnabled(names: Collection<String>, enabled: Boolean) {
+        if (names.isEmpty()) return
+        viewModelScope.launch {
+            settingsStore.update { settings ->
+                settings.copy(
+                    assistants = settings.assistants.map { current ->
+                        if (current.id.toString() != id) {
+                            current
+                        } else {
+                            val next = if (enabled) current.enabledSkills + names
+                            else current.enabledSkills - names.toSet()
+                            current.copy(enabledSkills = next)
+                        }
+                    }
+                )
+            }
+        }
+    }
+
     fun update(assistant: Assistant) {
         viewModelScope.launch {
             var replaced: Assistant? = null

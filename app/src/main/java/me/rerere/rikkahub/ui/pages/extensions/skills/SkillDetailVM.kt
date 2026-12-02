@@ -41,6 +41,10 @@ class SkillDetailVM(
     private val _readOnly = MutableStateFlow(false)
     val readOnly = _readOnly.asStateFlow()
 
+    /** 技能元信息（名称/中文名/分类/描述），详情页头部卡片用 */
+    private val _meta = MutableStateFlow<SkillMetadata?>(null)
+    val meta = _meta.asStateFlow()
+
     private var skillName = ""
     private var skill: SkillMetadata? = null
 
@@ -54,6 +58,7 @@ class SkillDetailVM(
         viewModelScope.launch(Dispatchers.IO) {
             val skill = skillManager.findSkill(skillName) ?: return@launch
             this@SkillDetailVM.skill = skill
+            _meta.value = skill
             _readOnly.value = skill.builtin
             val files = skill.skillDir.walkTopDown()
                 .filter { it.isFile }
@@ -117,6 +122,23 @@ class SkillDetailVM(
             val success = !_readOnly.value && skillManager.deleteSkillFile(skillName, skillFile.relativePath)
             if (success) loadFiles()
             withContext(Dispatchers.Main) { onResult(success) }
+        }
+    }
+
+    /** 改中文名与分类：写回 SKILL.md 的 frontmatter，正文不动。 */
+    fun updateMeta(title: String, category: String, onDone: (Boolean) -> Unit = {}) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val current = skill ?: return@launch
+            val content = runCatching { current.skillFile.readText() }.getOrNull()
+            val ok = content != null && runCatching {
+                skillManager.saveSkillFile(
+                    current.name,
+                    "SKILL.md",
+                    withSkillMeta(content, title, category),
+                )
+            }.getOrDefault(false)
+            if (ok) loadFiles()
+            withContext(Dispatchers.Main) { onDone(ok) }
         }
     }
 }

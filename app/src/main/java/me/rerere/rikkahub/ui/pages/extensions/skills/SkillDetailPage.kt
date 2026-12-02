@@ -1,5 +1,13 @@
 package me.rerere.rikkahub.ui.pages.extensions.skills
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.draw.clip
+import me.rerere.hugeicons.stroke.PencilEdit01
+import me.rerere.hugeicons.stroke.Puzzle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -8,6 +16,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -77,6 +86,8 @@ fun SkillDetailPage(skillName: String) {
 
     val tree by vm.tree.collectAsStateWithLifecycle()
     val readOnly by vm.readOnly.collectAsStateWithLifecycle()
+    val meta by vm.meta.collectAsStateWithLifecycle()
+    var showMetaDialog by remember { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val toaster = LocalToaster.current
 
@@ -124,6 +135,84 @@ fun SkillDetailPage(skillName: String) {
                 .verticalScroll(scrollState)
                 .padding(innerPadding + PaddingValues(16.dp)),
         ) {
+            // 技能信息卡片：中文名、标识符、分类、描述，可改名称与分类
+            meta?.let { info ->
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    color = CustomColors.listItemColors.containerColor,
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primaryContainer),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = HugeIcons.Puzzle,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = info.title?.takeIf { it.isNotBlank() } ?: info.name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                Text(
+                                    text = info.name,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        info.category?.takeIf { it.isNotBlank() }?.let { category ->
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                            ) {
+                                Text(
+                                    text = category,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        if (info.description.isNotBlank()) {
+                            Text(
+                                text = info.description,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = { showMetaDialog = true },
+                            enabled = !readOnly,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Icon(
+                                imageVector = HugeIcons.PencilEdit01,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(Modifier.size(6.dp))
+                            Text("编辑名称与分类")
+                        }
+                    }
+                }
+                Spacer(Modifier.size(12.dp))
+            }
+
             // 整棵文件树放在一个圆角容器里，行的点击水波纹跟着容器的圆角裁剪
             if (tree.isNotEmpty()) {
                 Surface(
@@ -167,6 +256,20 @@ fun SkillDetailPage(skillName: String) {
                 vm.saveFile(fileName, content) { error ->
                     if (error == null) showAddDialog = false
                     else toaster.show(error)
+                }
+            },
+        )
+    }
+
+    if (showMetaDialog) {
+        SkillMetaDialog(
+            initialTitle = meta?.title.orEmpty(),
+            initialCategory = meta?.category.orEmpty(),
+            onDismiss = { showMetaDialog = false },
+            onConfirm = { newTitle, newCategory ->
+                vm.updateMeta(newTitle, newCategory) { ok ->
+                    showMetaDialog = false
+                    if (!ok) toaster.show("保存失败")
                 }
             },
         )
@@ -429,6 +532,66 @@ private fun AddFileDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+    )
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun SkillMetaDialog(
+    initialTitle: String,
+    initialCategory: String,
+    onDismiss: () -> Unit,
+    onConfirm: (title: String, category: String) -> Unit,
+) {
+    var title by remember { mutableStateOf(initialTitle) }
+    var category by remember { mutableStateOf(initialCategory) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("名称与分类") },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = { Text("中文名") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = category,
+                    onValueChange = { category = it },
+                    label = { Text("分类") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    text = "已有分类",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                androidx.compose.foundation.layout.FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    me.rerere.rikkahub.data.skills.SKILL_CATEGORY_ORDER.forEach { (key, _) ->
+                        AssistChip(
+                            onClick = { category = key },
+                            label = { Text(key, style = MaterialTheme.typography.labelSmall) },
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(title, category) }) { Text("保存") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("取消") }
         },
     )
 }
