@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.rerere.ui.toast.ToastType
 import me.rerere.hugeicons.HugeIcons
+import me.rerere.hugeicons.stroke.Internet
 import me.rerere.hugeicons.stroke.Fullscreen
 import me.rerere.hugeicons.stroke.AiBrain01
 import me.rerere.hugeicons.stroke.Bash
@@ -320,6 +321,12 @@ private fun AssistantLocalToolContent(
                 icon = HugeIcons.Earth,
                 title = R.string.assistant_page_local_tools_web_fetch_title,
                 description = R.string.assistant_page_local_tools_web_fetch_desc,
+            )
+            toolItem(
+                option = LocalToolOption.Browser,
+                icon = HugeIcons.Internet,
+                title = R.string.assistant_page_local_tools_browser_title,
+                description = R.string.assistant_page_local_tools_browser_desc,
             )
             toolItem(
                 option = LocalToolOption.VirtualScreen,

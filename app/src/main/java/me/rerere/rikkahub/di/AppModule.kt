@@ -62,8 +62,12 @@ val appModule = module {
             subAgentRegistry = get(),
             okHttpClient = get(),
             skillManager = get(),
+            browserPreferences = get(),
         )
     }
+
+    // 浏览器的子工具开关（DataStore 持久化）
+    single { me.rerere.rikkahub.browser.BrowserPreferences(get()) }
 
     // Termux 的超时/上限/默认工作目录。构造时会接上持久化，
     // 所以越早注册越好——工具第一次调用就要读它。

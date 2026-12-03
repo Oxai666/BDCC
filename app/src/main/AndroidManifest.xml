@@ -202,6 +202,15 @@
         android:value="androidx.startup"
         tools:node="remove" />
     </provider>
+    <!-- 内嵌浏览器：AI 通过 browser_* 工具驱动的 WebView 宿主。
+         configChanges 保证旋转/键盘弹出时 WebView 不被重建，AI 不会中途丢会话。 -->
+    <activity
+      android:name=".browser.BrowserActivity"
+      android:exported="false"
+      android:configChanges="screenSize|orientation|keyboardHidden"
+      android:hardwareAccelerated="true"
+      android:theme="@style/Theme.Rikkahub" />
+
   </application>
 
 </manifest>

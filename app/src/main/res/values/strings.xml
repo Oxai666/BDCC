@@ -1457,6 +1457,8 @@
 <string name="tool_name_history_search">History archive search</string>
 <string name="assistant_page_local_tools_history_search_title">History archive search</string>
 <string name="tool_name_skill_authoring">Skill authoring</string>
+  <string name="assistant_page_local_tools_browser_title">Browser</string>
+  <string name="assistant_page_local_tools_browser_desc">AI-driven web browser. 17 individually-togglable tools.</string>
   <string name="assistant_page_local_tools_virtual_screen_title">Virtual Screen</string>
   <string name="assistant_page_local_tools_virtual_screen_desc">Create an extra VirtualDisplay and capture it. Requires root. The display stays empty until you launch something onto it.</string>
   <string name="assistant_page_local_tools_skill_authoring_title">Let the AI write skills</string>

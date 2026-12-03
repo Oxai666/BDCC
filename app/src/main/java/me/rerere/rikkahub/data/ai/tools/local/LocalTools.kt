@@ -21,6 +21,7 @@ class LocalTools(
     private val subAgentRegistry: me.rerere.rikkahub.subagent.SubAgentRegistry,
     private val okHttpClient: okhttp3.OkHttpClient,
     private val skillManager: me.rerere.rikkahub.data.skills.SkillManager,
+    private val browserPreferences: me.rerere.rikkahub.browser.BrowserPreferences,
 ) {
     val javascriptTool by lazy { buildJavascriptTool() }
 
@@ -151,6 +152,18 @@ class LocalTools(
         tools.addAll(me.rerere.rikkahub.data.plan.planTools(conversationId))
         tools.addAll(me.rerere.rikkahub.data.goal.goalTools(conversationId))
 
+        // 浏览器：按子工具开关逐个注册（读工具默认开、写工具默认关）
+        if (options.contains(LocalToolOption.Browser)) {
+            val browserPrefs = browserPreferences.snapshotBlocking()
+            me.rerere.rikkahub.browser.BrowserToolDefaults.ALL_TOOLS.forEach { name ->
+                if (browserPrefs[name] == true) {
+                    me.rerere.rikkahub.data.ai.tools.local.createBrowserTool(
+                        toolName = name,
+                        context = context,
+                    )?.let { tools.add(it) }
+                }
+            }
+        }
         // 虚拟屏幕：需要 root，工具内部自己检查
         if (options.contains(LocalToolOption.VirtualScreen)) {
             tools.add(virtualScreenTool(context))

@@ -123,4 +123,13 @@ sealed class LocalToolOption {
     @Serializable
     @SerialName("virtual_screen")
     data object VirtualScreen : LocalToolOption()
+
+    /**
+     * browser：内嵌浏览器，AI 可以开页面、点、输入、截图、读正文。
+     *
+     * 每个子工具单独开关（读工具默认开、写工具默认关）。
+     */
+    @Serializable
+    @SerialName("browser")
+    data object Browser : LocalToolOption()
 }
