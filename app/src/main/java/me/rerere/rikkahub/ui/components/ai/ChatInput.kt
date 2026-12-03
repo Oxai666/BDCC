@@ -1,5 +1,6 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import androidx.compose.ui.res.painterResource
 import me.rerere.hugeicons.stroke.Shield01
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.AnimatedVisibility
@@ -979,7 +980,7 @@ private fun AutoApproveButton(
     }
     IconButton(onClick = onClick) {
         Icon(
-            imageVector = HugeIcons.Shield01,
+            painter = painterResource(R.drawable.ic_auto_approve),
             contentDescription = stringResource(
                 if (enabled) {
                     R.string.setting_page_tool_approvals_yolo_on
