@@ -606,6 +606,7 @@ fun readFileTool(): Tool = Tool(
 
 fun writeBinaryFileTool(): Tool = Tool(
     name = "write_binary_file",
+    needsApproval = { true },
     description = """
         Write a binary blob (base64-encoded) to a file path. overwrite defaults false
         (returns error if file already exists). Returns {success, path, bytes_written}.
@@ -668,6 +669,7 @@ fun writeBinaryFileTool(): Tool = Tool(
 
 fun deleteFileTool(): Tool = Tool(
     name = "delete_file",
+    needsApproval = { true },
     description = """
         Delete a file or directory. For non-empty directories, recursive must be true.
         Returns {success, path, deleted_count}.
@@ -738,6 +740,7 @@ fun deleteFileTool(): Tool = Tool(
 
 fun moveFileTool(): Tool = Tool(
     name = "move_file",
+    needsApproval = { true },
     description = """
         Move or rename a file or directory. overwrite defaults false.
         Returns {success, from, to}.
@@ -859,6 +862,7 @@ fun moveFileTool(): Tool = Tool(
 
 fun copyFileTool(): Tool = Tool(
     name = "copy_file",
+    needsApproval = { true },
     description = """
         Copy a file or directory to a new location. overwrite defaults false.
         Returns {success, from, to, bytes_copied}.
@@ -935,6 +939,7 @@ fun copyFileTool(): Tool = Tool(
 
 fun createDirectoryTool(): Tool = Tool(
     name = "create_directory",
+    needsApproval = { true },
     description = """
         Create a directory (and any intermediate directories, like mkdir -p).
         Returns {success, path, created} where created=false if it already existed.

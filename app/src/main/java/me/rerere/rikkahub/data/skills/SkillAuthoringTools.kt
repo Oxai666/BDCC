@@ -131,6 +131,7 @@ private fun skillListTool(skillManager: SkillManager): Tool = Tool(
 
 private fun skillCreateTool(skillManager: SkillManager): Tool = Tool(
     name = "skill_create",
+    needsApproval = { true },
     description = """
         Create a new skill and write it to the local skill library.
         Use this AFTER a task succeeded and the user agreed to keep it as a reusable skill
@@ -229,6 +230,7 @@ private fun skillCreateTool(skillManager: SkillManager): Tool = Tool(
 
 private fun skillUpdateTool(skillManager: SkillManager): Tool = Tool(
     name = "skill_update",
+    needsApproval = { true },
     description = """
         Update an existing skill. Only the fields you pass are changed; omit the rest.
         Use it to fix a step that turned out wrong, add a pitfall you just hit, or
@@ -310,6 +312,7 @@ private fun skillUpdateTool(skillManager: SkillManager): Tool = Tool(
 
 private fun skillDeleteTool(skillManager: SkillManager): Tool = Tool(
     name = "skill_delete",
+    needsApproval = { true },
     description = """
         Delete a skill from the local library. Only use this when the user explicitly
         asks to remove it — never clean up on your own.

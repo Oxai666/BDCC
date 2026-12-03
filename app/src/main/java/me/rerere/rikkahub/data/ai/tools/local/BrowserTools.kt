@@ -2733,4 +2733,11 @@ fun createBrowserTool(
     BrowserToolDefaults.CLICK_AND_READ -> browserClickAndReadTool()
     BrowserToolDefaults.DONE -> browserDoneTool(invocationContext)
     else -> null
+}.let { tool ->
+    // 写类浏览器工具要审批：点击、输入、提交、评估 JS 都会改页面状态
+    if (tool != null && toolName in BrowserToolDefaults.WRITE_TOOLS) {
+        tool.copy(needsApproval = { true })
+    } else {
+        tool
+    }
 }
