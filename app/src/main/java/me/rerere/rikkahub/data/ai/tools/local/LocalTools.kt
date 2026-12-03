@@ -20,6 +20,7 @@ class LocalTools(
     private val subAgentEngine: me.rerere.rikkahub.subagent.SubAgentEngine,
     private val subAgentRegistry: me.rerere.rikkahub.subagent.SubAgentRegistry,
     private val okHttpClient: okhttp3.OkHttpClient,
+    private val skillManager: me.rerere.rikkahub.data.skills.SkillManager,
 ) {
     val javascriptTool by lazy { buildJavascriptTool() }
 
@@ -143,6 +144,13 @@ class LocalTools(
         // 依赖当前会话 id，不能缓存成 lazy 字段
         if (options.contains(LocalToolOption.HistorySearch)) {
             tools.add(historySearchTool(context, conversationId))
+        }
+        // 技能创作：开开关才给读写四个工具。模型可能一个技能都没勾，
+        // 但用户明确要它从零沉淀第一个技能，所以这里独立判断。
+        if (options.contains(LocalToolOption.SkillAuthoring)) {
+            tools.addAll(
+                me.rerere.rikkahub.data.skills.createSkillAuthoringTools(skillManager)
+            )
         }
         // 网页抓取：全局开关（设置 → 搜索）+ 助手级开关，两个都开才注册
         if (settingsStore.settingsFlow.value.enableWebFetchTools &&

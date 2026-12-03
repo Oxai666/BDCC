@@ -1435,7 +1435,10 @@
 <string name="assistant_page_local_tools_sub_agents_title">Sub-agents</string>
 <string name="tool_name_history_search">History archive search</string>
 <string name="assistant_page_local_tools_history_search_title">History archive search</string>
-<string name="assistant_page_local_tools_web_fetch_title">Web fetch</string>
+<string name="tool_name_skill_authoring">Skill authoring</string>
+  <string name="assistant_page_local_tools_skill_authoring_title">Let the AI write skills</string>
+  <string name="assistant_page_local_tools_skill_authoring_desc">The assistant can save a finished workflow as a skill. Only controls create/update/delete; listing skills always works.</string>
+  <string name="assistant_page_local_tools_web_fetch_title">Web fetch</string>
 <string name="assistant_page_local_tools_web_fetch_desc">Let the model fetch pages directly with web_fetch / web_extract. Also needs the global switch under Settings - Search - Web fetch. Turn this off for a pure chat assistant with zero tools.</string>
 <string name="assistant_page_local_tools_history_search_desc">Look back into pre-compaction transcripts by keyword. The model asks which archive to search (archive 1 / 2 / ...) before reading.</string>
 <string name="assistant_page_local_tools_sub_agents_desc">Let the assistant dispatch focused sub-tasks (research, multi-step work) as independent LLM runs in the background. Each run is approval-gated, capped (default 3 concurrent per assistant, 16 global), and HARDLINE still applies inside.</string>

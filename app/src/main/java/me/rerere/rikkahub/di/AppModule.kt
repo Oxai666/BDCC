@@ -61,6 +61,7 @@ val appModule = module {
             subAgentEngine = get(),
             subAgentRegistry = get(),
             okHttpClient = get(),
+            skillManager = get(),
         )
     }
 

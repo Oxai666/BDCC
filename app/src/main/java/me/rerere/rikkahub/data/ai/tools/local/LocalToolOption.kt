@@ -103,4 +103,14 @@ sealed class LocalToolOption {
     @Serializable
     @SerialName("web_fetch")
     data object WebFetch : LocalToolOption()
+
+    /**
+     * skill_authoring：让 AI 自己写技能、改技能、删技能。
+     *
+     * 会改磁盘，默认关。打开后给 skill_list / skill_create / skill_update / skill_delete
+     * 四个工具。
+     */
+    @Serializable
+    @SerialName("skill_authoring")
+    data object SkillAuthoring : LocalToolOption()
 }

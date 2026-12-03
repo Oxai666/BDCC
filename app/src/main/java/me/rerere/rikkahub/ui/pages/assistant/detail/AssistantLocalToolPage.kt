@@ -39,6 +39,7 @@ import me.rerere.hugeicons.stroke.ChartLineData01
 import me.rerere.hugeicons.stroke.ClipboardPaste
 import me.rerere.hugeicons.stroke.Clock01
 import me.rerere.hugeicons.stroke.Earth
+import me.rerere.hugeicons.stroke.MagicWand01
 import me.rerere.hugeicons.stroke.JavaScript
 import me.rerere.hugeicons.stroke.MessageQuestion
 import me.rerere.hugeicons.stroke.SmartPhone01
@@ -318,6 +319,12 @@ private fun AssistantLocalToolContent(
                 icon = HugeIcons.Earth,
                 title = R.string.assistant_page_local_tools_web_fetch_title,
                 description = R.string.assistant_page_local_tools_web_fetch_desc,
+            )
+            toolItem(
+                option = LocalToolOption.SkillAuthoring,
+                icon = HugeIcons.MagicWand01,
+                title = R.string.assistant_page_local_tools_skill_authoring_title,
+                description = R.string.assistant_page_local_tools_skill_authoring_desc,
             )
             // 只有 github 渠道的 Android 11 及以上才有
             if (PhoneUseManager.isSupported) {

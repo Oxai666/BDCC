@@ -225,6 +225,33 @@ class SkillManager(
         }
     }
 
+    /** 已有分类：从技能里收集，用于 skill_list 提示模型别建重复分类。 */
+    fun knownCategories(): List<String> =
+        listSkills().mapNotNull { it.category?.takeIf { c -> c.isNotBlank() } }.distinct()
+
+    /** 分类就是技能 frontmatter 里的字符串，不需要额外持久化。 */
+    fun rememberCategory(category: String) = Unit
+
+    /**
+     * 只改 frontmatter 的 title / category / description，正文原样保留。
+     * 传 null 表示删掉该键；description 传 null 表示不动（避免把已转义的引号重写一遍）。
+     */
+    fun updateSkillMeta(
+        skillName: String,
+        title: String?,
+        category: String?,
+        description: String? = null,
+    ): Boolean {
+        val skill = findSkill(skillName) ?: return false
+        val content = runCatching { skill.skillFile.readText() }.getOrNull() ?: return false
+        val values = SkillFrontmatterParser.parse(content).toMap().toMutableMap()
+        if (title != null) values["title"] = title else values.remove("title")
+        if (category != null) values["category"] = category else values.remove("category")
+        if (description != null) values["description"] = description
+        val body = SkillFrontmatterParser.extractBody(content)
+        return saveSkillFile(skillName, "SKILL.md", SkillFrontmatterParser.compose(values, body))
+    }
+
     fun deleteSkillFile(skillName: String, relativePath: String): Boolean {
         val skillDir = resolveEditableSkillDir(skillName) ?: return false
         val target = SkillPaths.resolveSkillFile(skillDir, relativePath) ?: return false
