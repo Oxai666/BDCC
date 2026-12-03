@@ -287,6 +287,8 @@ private fun ChatPageContent(
 ) {
     // 自动批准（YOLO）状态：输入框上的盾牌按钮按它上色
     val autoApprove by vm.autoApprove.collectAsStateWithLifecycle()
+    // 开启要过确认框（脚枪），关闭直接生效
+    var showYoloConfirm by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val toaster = LocalToaster.current
     // 目标面板：旗帜按钮点开，状态存在 GoalStore
@@ -301,6 +303,38 @@ private fun ChatPageContent(
             onDismiss = { showGoalSheet = false },
         )
     }
+    // 自动批准开启前的确认：和设置页那个开关共用同一段文案
+    if (showYoloConfirm) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showYoloConfirm = false },
+            title = {
+                Text(
+                    text = stringResource(R.string.setting_page_tool_approvals_yolo_dialog_title),
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                )
+            },
+            text = { Text(stringResource(R.string.setting_page_tool_approvals_yolo_dialog_body)) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    onClick = {
+                        showYoloConfirm = false
+                        vm.setAutoApprove(true)
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.setting_page_tool_approvals_yolo_dialog_confirm),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { showYoloConfirm = false }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            },
+        )
+    }
+
     val workspaceRepository: WorkspaceRepository = koinInject()
     val sessionActivity by vm.sessionActivity.collectAsStateWithLifecycle()
 
@@ -399,7 +433,13 @@ private fun ChatPageContent(
                     canContinue = canContinue,
                     onContinueClick = onContinueClick,
                     autoApprove = autoApprove,
-                    onToggleAutoApprove = { vm.setAutoApprove(!autoApprove) },
+                    onToggleAutoApprove = {
+                        if (autoApprove) {
+                            vm.setAutoApprove(false)
+                        } else {
+                            showYoloConfirm = true
+                        }
+                    },
                     conversationId = conversation.id.toString(),
                     onOpenGoal = { showGoalSheet = true },
                     onUpdateSearchMode = { mode ->
