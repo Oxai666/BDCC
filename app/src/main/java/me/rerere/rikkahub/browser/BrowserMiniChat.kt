@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.browser
 
+import androidx.compose.material3.FilledTonalButton
+import me.rerere.hugeicons.stroke.ArrowTurnBackward
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -127,6 +129,13 @@ fun BrowserMiniChat(
         .collectAsStateWithLifecycle()
 
     val isGenerating = processingStatus != null
+    // 生成结束后查一次「能不能续写」：上一轮被打断（喊停/出错）才有值。
+    var canContinue by remember { mutableStateOf(false) }
+    LaunchedEffect(isGenerating, conversation.messageNodes.size) {
+        if (!isGenerating) {
+            canContinue = chatService.canContinue(conversationId)
+        }
+    }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
@@ -188,6 +197,11 @@ fun BrowserMiniChat(
                     },
                     onCollapse = { expanded = false },
                     onStop = { scope.launch { chatService.stopGeneration(conversationId) } },
+                    canContinue = canContinue,
+                    onContinue = {
+                        canContinue = false
+                        chatService.continueGeneration(conversationId)
+                    },
                     onRegenerate = { msg ->
                         // 非 suspend：内部自己开 job
                         chatService.regenerateAtMessage(conversationId, msg.id)
@@ -277,6 +291,8 @@ private fun BrowserMiniChatCard(
     onSend: (String) -> Unit,
     onCollapse: () -> Unit,
     onStop: () -> Unit,
+    canContinue: Boolean,
+    onContinue: () -> Unit,
     onRegenerate: (UIMessage) -> Unit,
     onFork: (UIMessage) -> Unit,
     onDelete: (UIMessage) -> Unit,
@@ -402,6 +418,29 @@ private fun BrowserMiniChatCard(
                         }
                     }
                     }
+                }
+            }
+
+            // 上一轮被打断时给个续写入口，跟主界面输入框上方那个按钮对齐
+            if (canContinue && !isGenerating) {
+                FilledTonalButton(
+                    onClick = onContinue,
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                        horizontal = 12.dp,
+                        vertical = 4.dp,
+                    ),
+                ) {
+                    Icon(
+                        imageVector = HugeIcons.ArrowTurnBackward,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.browser_mini_chat_continue),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
                 }
             }
 

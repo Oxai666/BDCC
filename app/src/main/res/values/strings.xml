@@ -1476,6 +1476,7 @@
   <string name="browser_mini_chat_generating">Thinking…</string>
   <string name="browser_mini_chat_copied">Copied</string>
   <string name="browser_mini_chat_forked">Branch created</string>
+  <string name="browser_mini_chat_continue">Continue</string>
   <string name="browser_mini_chat_stop">Stop</string>
   <string name="browser_mini_chat_send">Send</string>
   <string name="browser_ai_stripe_idle">AI ready</string>
