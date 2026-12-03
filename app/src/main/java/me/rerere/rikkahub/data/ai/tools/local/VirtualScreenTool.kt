@@ -28,6 +28,7 @@ import java.io.ByteArrayOutputStream
  */
 fun virtualScreenTool(context: Context): Tool = Tool(
     name = "virtual_screen",
+    needsApproval = { true },
     description = """
         Drive a virtual display (VirtualDisplay) on the device. Requires root.
         action=start creates a 720x1280 (default) virtual screen in a separate app_process;

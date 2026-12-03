@@ -42,6 +42,7 @@ private const val MAX_BATCH_COMMANDS = 20
  */
 fun shizukuExecTool(context: Context): Tool = Tool(
     name = "shizuku_exec",
+    needsApproval = { true },
     description = """Run a shell command (or a batch of commands) with Shizuku's privileges (the shell UID - the same level adb shell gets, no root). Pass `command` for a single command or `commands` (array, max $MAX_BATCH_COMMANDS) to run several in sequence; results are merged. Set `probe_root=true` to also report whether a su binary exists (informational; this tool never uses root). Returns stdout, stderr, and exit code. Requires the Shizuku app installed, its service running, and permission granted from Settings -> Shizuku.""".trimIndent().replace("\n", " "),
     parameters = {
         InputSchema.Obj(

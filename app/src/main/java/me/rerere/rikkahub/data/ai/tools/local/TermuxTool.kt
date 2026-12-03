@@ -402,6 +402,7 @@ internal suspend fun runCommandCapture(
  */
 fun termuxRunCommandTool(context: Context): Tool = Tool(
     name = "termux_run_command",
+    needsApproval = { true },
     description = """
         Run a shell command in Termux and get stdout/stderr/exit_code back (background by
         default). Use for Termux-only tools (pkg, termux-api). interactive=true opens a

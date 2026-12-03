@@ -57,6 +57,7 @@ private suspend fun shizukuExec(
 /** 强停应用（am force-stop）。写类，需审批。 */
 fun appForceStopTool(context: Context): Tool = Tool(
     name = "app_force_stop",
+    needsApproval = { true },
     description = "Force-stop an app by package id (am force-stop, shell UID). Kills the app's process and stops background services — the app can be relaunched by the user. Side-effecting, approval required.",
     parameters = {
         InputSchema.Obj(
@@ -83,6 +84,7 @@ fun appForceStopTool(context: Context): Tool = Tool(
 /** 禁用应用（pm disable-user --user 0）。写类，需审批。可恢复（app_enable）。 */
 fun appDisableTool(context: Context): Tool = Tool(
     name = "app_disable",
+    needsApproval = { true },
     description = "Disable an app for user 0 (pm disable-user --user 0). The app disappears from the launcher and cannot run until re-enabled with app_enable. Side-effecting, approval required.",
     parameters = {
         InputSchema.Obj(
@@ -107,6 +109,7 @@ fun appDisableTool(context: Context): Tool = Tool(
 /** 重新启用被禁用的应用（pm enable）。写类，需审批。 */
 fun appEnableTool(context: Context): Tool = Tool(
     name = "app_enable",
+    needsApproval = { true },
     description = "Re-enable a previously disabled app (pm enable). Side-effecting, approval required.",
     parameters = {
         InputSchema.Obj(
@@ -133,6 +136,7 @@ fun appEnableTool(context: Context): Tool = Tool(
 /** 卸载应用（pm uninstall --user 0，保留数据可重装）。写类，需审批。 */
 fun appUninstallTool(context: Context): Tool = Tool(
     name = "app_uninstall",
+    needsApproval = { true },
     description = "Uninstall an app for user 0 (pm uninstall --user 0). The app's data is preserved but it stops being installed for this user; system apps fail. Side-effecting, approval required.",
     parameters = {
         InputSchema.Obj(
@@ -159,6 +163,7 @@ fun appUninstallTool(context: Context): Tool = Tool(
 /** 读应用 AppOps 状态（appops get）。纯读，不审批。 */
 fun appOpsGetTool(context: Context): Tool = Tool(
     name = "appops_get",
+    needsApproval = { true },
     description = "Read an app's AppOps permission-op states (appops get). Read-only, no approval needed. Returns each op's mode (allow/ignore/deny).",
     parameters = {
         InputSchema.Obj(
@@ -185,6 +190,7 @@ fun appOpsGetTool(context: Context): Tool = Tool(
 /** 设置 AppOps 权限模式（appops set）。写类，需审批；白名单 op/mode。 */
 fun appOpsSetTool(context: Context): Tool = Tool(
     name = "appops_set",
+    needsApproval = { true },
     description = "Set an app's AppOps permission-op mode (appops set <pkg> <op> <mode>). Whitelisted ops only (camera/location/contacts/sms/storage/notifications etc). Some ops require root and will report insufficient_permission. Side-effecting, approval required.",
     parameters = {
         InputSchema.Obj(
@@ -251,6 +257,7 @@ private val SETTINGS_KEY_WHITELIST = setOf(
 /** 读系统设置（settings get）。纯读，不审批。 */
 fun settingsGetTool(context: Context): Tool = Tool(
     name = "settings_get",
+    needsApproval = { true },
     description = "Read a system setting value (settings get <ns> <key>). Namespaces: system/secure/global. Read-only, no approval needed. Only whitelisted keys are accepted — unknown keys return not_whitelisted.",
     parameters = {
         InputSchema.Obj(
@@ -283,6 +290,7 @@ fun settingsGetTool(context: Context): Tool = Tool(
 /** 写系统设置（settings put）。写类，需审批；namespace+key 白名单。 */
 fun settingsPutTool(context: Context): Tool = Tool(
     name = "settings_put",
+    needsApproval = { true },
     description = "Write a system setting (settings put <ns> <key> <value>). Whitelisted namespaces (system/secure/global) and keys only; some keys are write-protected at the shell level and will report failure. Side-effecting, approval required.",
     parameters = {
         InputSchema.Obj(

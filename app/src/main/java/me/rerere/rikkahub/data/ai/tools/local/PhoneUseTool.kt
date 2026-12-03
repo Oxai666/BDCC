@@ -99,6 +99,7 @@ internal fun buildPhoneUseTool(
     )
     return Tool(
         name = PHONE_USE_TOOL_NAME,
+        needsApproval = { true },
         description = """
             Operate the user's Android phone: read the screen, tap, swipe, type and open apps.
             Workflow: open_app (or press home) first, then observe to get the on-screen elements, then act.

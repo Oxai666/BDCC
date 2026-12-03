@@ -24,6 +24,7 @@ import me.rerere.rikkahub.data.root.RootShell
  */
 internal fun buildRootShellTool(): Tool = Tool(
     name = "root_shell",
+    needsApproval = { true },
     description = """
         Run a shell command as root via su. Returns exit_code, timed_out, stdout and stderr.
         Use it for things a normal app cannot do: writing /system or /data,

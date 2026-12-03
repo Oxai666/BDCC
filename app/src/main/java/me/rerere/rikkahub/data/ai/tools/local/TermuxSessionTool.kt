@@ -328,6 +328,7 @@ private suspend fun sessionNotFoundEnvelope(context: Context, session: String): 
 
 fun termuxSessionStartTool(context: Context): Tool = Tool(
     name = "termux_session_start",
+    needsApproval = { true },
     description = "Open a persistent, interactive Termux terminal session (tmux-backed, real pty). Use for ssh into a saved host, anything that prompts for a password/sudo, REPLs, or stateful shells. Returns a session_id; drive it with termux_session_send / termux_session_read. Auto-installs tmux on first use.",
     parameters = {
         InputSchema.Obj(properties = buildJsonObject {
@@ -401,6 +402,7 @@ fun termuxSessionStartTool(context: Context): Tool = Tool(
 
 fun termuxSessionSendTool(context: Context): Tool = Tool(
     name = "termux_session_send",
+    needsApproval = { true },
     description = "Type input into a session and read what comes back. Set enter=false to type without a newline (e.g. answering a prompt). Use keys for control keys (tmux names: 'C-c', 'Enter', 'Up', 'Tab'). Pass wait_for (substring/regex) to return as soon as expected text appears (e.g. 'password:'). Returns the screen, matched_wait_for, timed_out.",
     parameters = {
         InputSchema.Obj(properties = buildJsonObject {
@@ -462,6 +464,7 @@ fun termuxSessionSendTool(context: Context): Tool = Tool(
 
 fun termuxSessionReadTool(context: Context): Tool = Tool(
     name = "termux_session_read",
+    needsApproval = { true },
     description = "Re-read a session's screen without sending input (e.g. check on a long-running command). Optional wait_for + timeout_seconds to wait for expected text; otherwise returns the current screen immediately. lines sets scrollback depth (default $DEFAULT_READ_LINES).",
     parameters = {
         InputSchema.Obj(properties = buildJsonObject {
@@ -495,6 +498,7 @@ fun termuxSessionReadTool(context: Context): Tool = Tool(
 
 fun termuxSessionKillTool(context: Context): Tool = Tool(
     name = "termux_session_kill",
+    needsApproval = { true },
     description = "End a Termux session opened by termux_session_start.",
     parameters = {
         InputSchema.Obj(properties = buildJsonObject {
@@ -512,6 +516,7 @@ fun termuxSessionKillTool(context: Context): Tool = Tool(
 
 fun termuxSessionListTool(context: Context): Tool = Tool(
     name = "termux_session_list",
+    needsApproval = { true },
     description = "List live Termux sessions opened by the agent (id, name, last activity).",
     parameters = { InputSchema.Obj(properties = buildJsonObject {}) },
     execute = { _ ->
