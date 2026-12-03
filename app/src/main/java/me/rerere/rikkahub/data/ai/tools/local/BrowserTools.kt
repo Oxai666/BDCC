@@ -1440,6 +1440,13 @@ fun browserScreenshotTool(context: Context): Tool = Tool(
                         val height = webView.height.coerceAtLeast(1).coerceAtMost(MAX_SCREENSHOT_HEIGHT_PX)
                         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
                         val canvas = Canvas(bitmap)
+                        // WebView.draw 按 scrollX/scrollY 偏移绘制：页面滚到 1000 时，
+                        // 内容被画到 canvas 的负坐标区，截出来就是纯背景色（白/黑）。
+                        // 先把画布平移回去，让可视区落在 (0,0)。
+                        canvas.translate(
+                            -webView.scrollX.toFloat(),
+                            -webView.scrollY.toFloat(),
+                        )
                         webView.draw(canvas)
                         val cacheDir = File(context.cacheDir, SCREENSHOT_CACHE_SUBDIR).apply { mkdirs() }
                         val out = File(cacheDir, "screenshot-${System.currentTimeMillis()}.png")
@@ -1907,12 +1914,16 @@ fun browserSubmitTool(): Tool = Tool(
                                     return JSON.stringify({submitted:true, via:'form_submit'});
                                 } catch(e) { return JSON.stringify({error:'js_failed', detail:String(e)}); }
                             })()"""
+                            val beforeUrl = withContext(Dispatchers.Main) { webView.url.orEmpty() }
                             val res = parseJsResult(webView.evaluateJavascriptAsync(js))
                             if (res.containsKey("error")) return@withDiff res
+                            // 提交后旧页面仍是 complete，直接 awaitReadyState 会立刻返回旧 URL。
+                            // 先等 URL 真的变，再等加载完成。
+                            webView.awaitNavigationStarted(beforeUrl)
                             webView.awaitReadyState(8_000L)
                             buildJsonObject {
                                 put("success", true)
-                                put("post_submit_url", webView.url.orEmpty())
+                                put("post_submit_url", withContext(Dispatchers.Main) { webView.url.orEmpty() })
                             }
                         }
                     }
@@ -2005,6 +2016,13 @@ fun browserPressKeyTool(): Tool = Tool(
                                         'Home':36,'End':35,'PageUp':33,'PageDown':34,' ':32
                                     };
                                     var keyName = ${jsString(key)};
+                                    var CODE_NAMES = {
+                                        'Enter':'Enter','Tab':'Tab','Escape':'Escape','Backspace':'Backspace',
+                                        'Delete':'Delete','ArrowUp':'ArrowUp','ArrowDown':'ArrowDown',
+                                        'ArrowLeft':'ArrowLeft','ArrowRight':'ArrowRight','Home':'Home',
+                                        'End':'End','PageUp':'PageUp','PageDown':'PageDown',' ':'Space'
+                                    };
+                                    var codeName = CODE_NAMES[keyName] || (keyName.length === 1 ? 'Key' + keyName.toUpperCase() : '');
                                     var code = KEY_CODES[keyName];
                                     if (code === undefined && keyName.length === 1) {
                                         code = keyName.toUpperCase().charCodeAt(0);
@@ -2019,6 +2037,7 @@ fun browserPressKeyTool(): Tool = Tool(
                                             Object.defineProperty(ev, 'keyCode', {get: function(){ return code; }});
                                             Object.defineProperty(ev, 'which', {get: function(){ return code; }});
                                             Object.defineProperty(ev, 'charCode', {get: function(){ return code; }});
+                                            Object.defineProperty(ev, 'code', {get: function(){ return codeName; }});
                                         } catch(e) {}
                                         return ev;
                                     }
@@ -2169,8 +2188,11 @@ fun browserClickAndReadTool(): Tool = Tool(
                                 return JSON.stringify({clicked:true});
                             } catch(e) { return JSON.stringify({error:'js_failed', detail:String(e)}); }
                         })()"""
+                        val beforeClickUrl = withContext(Dispatchers.Main) { webView.url.orEmpty() }
                         val clickRes = parseJsResult(webView.evaluateJavascriptAsync(clickJs))
                         if (clickRes.containsKey("error")) return@trackJsonAction clickRes
+                        // 点击后页面可能正在跳转，旧页面仍是 complete；先等 URL 变化再取样。
+                        webView.awaitNavigationStarted(beforeClickUrl)
                         webView.awaitReadyState(8_000L)
                         val postUrl = withContext(Dispatchers.Main) { webView.url.orEmpty() }
                         val postTitle = withContext(Dispatchers.Main) { webView.title.orEmpty() }
@@ -2568,6 +2590,7 @@ private suspend fun runHistoryNav(toolName: String, forward: Boolean): JsonObjec
     val kind = if (forward) BrowserAiActionKind.FORWARD else BrowserAiActionKind.BACK
     val out = withTimeoutOrNull(toolTimeoutMs) {
         BrowserControllerHandle.withController {
+            val beforeUrlForNav = withContext(Dispatchers.Main) { webView.url.orEmpty() }
             trackJsonAction(kind, detail = null) {
                 // Native canGoBack()/goBack() aren't wrapped in a try/catch JS shell the way
                 // every other tool's evaluateJavascript payload is (`(function(){try{...}
@@ -2620,7 +2643,11 @@ private suspend fun runHistoryNav(toolName: String, forward: Boolean): JsonObjec
                 }
                 val ok = navResult.getOrNull()?.first ?: false
                 val usedOffsetFallback = navResult.getOrNull()?.second ?: false
-                if (ok) webView.awaitReadyState(8_000L)
+                if (ok) {
+                    // 后退/前进触发后旧页仍是 complete，先等 URL 变化
+                    webView.awaitNavigationStarted(beforeUrlForNav)
+                    webView.awaitReadyState(8_000L)
+                }
                 val currentUrl = runCatching { webView.url }.getOrNull().orEmpty()
                 buildJsonObject {
                     put("success", ok)
