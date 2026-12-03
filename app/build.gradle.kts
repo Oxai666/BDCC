@@ -314,6 +314,8 @@ dependencies {
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.webkit)
     implementation(libs.androidx.documentfile)
+    // Icons.Rounded.NetworkCheck 等扩展图标（LastChat 的连接测试按钮用它）
+    implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.media3.ui)
 
     // Apache Commons Text
