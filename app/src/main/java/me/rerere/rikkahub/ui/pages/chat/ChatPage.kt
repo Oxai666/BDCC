@@ -285,6 +285,8 @@ private fun ChatPageContent(
     canContinue: Boolean,
     onContinueClick: () -> Unit,
 ) {
+    // 自动批准（YOLO）状态：输入框上的盾牌按钮按它上色
+    val autoApprove by vm.autoApprove.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val toaster = LocalToaster.current
     // 目标面板：旗帜按钮点开，状态存在 GoalStore
