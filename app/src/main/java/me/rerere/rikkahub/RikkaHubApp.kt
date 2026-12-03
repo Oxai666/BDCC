@@ -74,19 +74,23 @@ class RikkaHubApp : Application() {
         me.rerere.rikkahub.data.compaction.CompactionArchive.init(this)
         // 目标与计划：JSON 文件持久化，进程重启要恢复
         // 文件管理器的 `~` 展开依赖这个：不初始化会在首个 list_files 直接抛异常
-        // provider 的密钥池钩子：ai 模块拿不到 Settings，由这里注入「providerId → 池」
-        runCatching {
-            val settingsStore = get<me.rerere.rikkahub.data.datastore.SettingsStore>()
-            me.rerere.ai.util.KeyPoolRegistry.lookup = { pid ->
-                runCatching { Uuid.parse(pid) }.getOrNull()?.let { id ->
-                    settingsStore.settingsFlow.value.keyPools[id]
-                }
-            }
-            me.rerere.ai.util.KeyPoolRegistry.strategyOf = { pid ->
-                runCatching { Uuid.parse(pid) }.getOrNull()?.let { id ->
-                    settingsStore.settingsFlow.value.keyPoolStrategies[id]
-                } ?: me.rerere.ai.provider.KeyPoolStrategy.STICKY_UNTIL_FAILURE
-            }
+        // provider 的密钥池钩子：ai 模块拿不到 Settings，由这里注入「providerId → 池」。
+        // Koin 还没启动，所以这里只挂 lambda —— 真正的 get<SettingsStore>() 延迟到
+        // 第一次取 key 时再执行，否则会在 startKoin 之前抛异常导致钩子注入失败。
+        me.rerere.ai.util.KeyPoolRegistry.lookup = { pid ->
+            runCatching {
+                val store = org.koin.core.context.GlobalContext.get()
+                    .get<me.rerere.rikkahub.data.datastore.SettingsStore>()
+                Uuid.parse(pid)
+                store.settingsFlow.value.keyPools[Uuid.parse(pid)]
+            }.getOrNull()
+        }
+        me.rerere.ai.util.KeyPoolRegistry.strategyOf = { pid ->
+            runCatching {
+                val store = org.koin.core.context.GlobalContext.get()
+                    .get<me.rerere.rikkahub.data.datastore.SettingsStore>()
+                store.settingsFlow.value.keyPoolStrategies[Uuid.parse(pid)]
+            }.getOrNull() ?: me.rerere.ai.provider.KeyPoolStrategy.STICKY_UNTIL_FAILURE
         }
         me.rerere.rikkahub.data.ai.tools.local.AgentWorkspace.init(this)
         me.rerere.rikkahub.data.goal.GoalStore.init(this)

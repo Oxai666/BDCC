@@ -131,14 +131,6 @@ fun ProviderConfigure(
                 disclaimer = stringResource(R.string.setting_provider_page_grok_disclaimer),
             )
         }
-
-        // 密钥池：只有能填 API Key 的提供商适用（账号登录类不需要）
-        (provider as? ProviderSetting.ApiKey)?.let { apiKeyProvider ->
-            ApiKeyPoolSection(
-                providerId = apiKeyProvider.id,
-                providerName = apiKeyProvider.name,
-            )
-        }
     }
 }
 
@@ -323,6 +315,9 @@ private fun ProviderConfigureOpenAI(
     CardGroup {
         nameItem(provider, onEdit)
         apiKeyItem(provider.apiKey) { onEdit(provider.copy(apiKey = it)) }
+        item {
+            ApiKeyPoolSection(providerId = provider.id, providerName = provider.name)
+        }
         textFieldItem(
             label = R.string.setting_provider_page_api_base_url,
             value = provider.baseUrl,
@@ -521,6 +516,9 @@ private fun ProviderConfigureClaude(
     CardGroup {
         nameItem(provider, onEdit)
         apiKeyItem(provider.apiKey) { onEdit(provider.copy(apiKey = it)) }
+        item {
+            ApiKeyPoolSection(providerId = provider.id, providerName = provider.name)
+        }
         textFieldItem(
             label = R.string.setting_provider_page_api_base_url,
             value = provider.baseUrl,
@@ -595,6 +593,9 @@ private fun ProviderConfigureGoogle(
         nameItem(provider, onEdit)
         if (!useServiceAccount) {
             apiKeyItem(provider.apiKey) { onEdit(provider.copy(apiKey = it)) }
+            item {
+                ApiKeyPoolSection(providerId = provider.id, providerName = provider.name)
+            }
         }
         if (!provider.vertexAI) {
             textFieldItem(
