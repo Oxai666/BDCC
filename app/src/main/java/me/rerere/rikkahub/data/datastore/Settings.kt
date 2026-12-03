@@ -158,7 +158,6 @@ enum class ConversationSortOrder {
 }
 
 @Serializable
-@Serializable
 data class RpStyleRule(
     val id: String = Uuid.random().toString(),
     val pattern: String = "*",
@@ -166,6 +165,7 @@ data class RpStyleRule(
     val enabled: Boolean = true,
 )
 
+@Serializable
 data class DisplaySetting(
     val userAvatar: Avatar = Avatar.Dummy,
     val userNickname: String = "",

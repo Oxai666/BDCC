@@ -1600,6 +1600,9 @@
   <string name="setting_browser_single_task_timeout_unit">minutes</string>
     <string name="setting_display_rp_optimizations_desc">Custom text styling for roleplay patterns</string>
   <string name="setting_rp_engine_note">Headings, inline code and block quotes take effect immediately. Bold / italic / strikethrough rules are saved but not applied by the current Markdown renderer.</string>
+  <string name="setting_fonts_preview">Preview</string>
+  <string name="setting_tts_filter_delete">Delete rule</string>
+  <string name="save">Save</string>
 <string name="setting_rp_optimizations_title">RP Optimizations</string>
   <string name="setting_rp_custom_text_styling">Custom Text Styling</string>
   <string name="setting_rp_custom_text_styling_desc">Define custom color rules for markdown elements. Add rules with patterns below to change their text color.</string>
