@@ -415,6 +415,16 @@ private fun BrowserMiniChatCard(
                             },
                             onDelete = { onDelete(node.currentMessage) },
                             onUpdate = {},
+                            // 小窗里的工具审批：批准 / 拒绝直接转给 ChatService，
+                            // 复用主聊天页那条链路（含 YOLO 与永久允许的判定）
+                            onToolApproval = { toolCallId, approved, reason ->
+                                chatService.handleToolApproval(
+                                    conversationId = conversationId,
+                                    toolCallId = toolCallId,
+                                    approved = approved,
+                                    reason = reason,
+                                )
+                            },
                         )
                     }
                     if (isGenerating) {
