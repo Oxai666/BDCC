@@ -58,7 +58,6 @@ import me.rerere.rikkahub.data.datastore.SettingsStore
 import me.rerere.ai.util.resetKeyPoolCursor
 import org.koin.compose.koinInject
 import sh.calvin.reorderable.ReorderableItem
-import sh.calvin.reorderable.draggableHandle
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
 /**
