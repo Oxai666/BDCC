@@ -1141,6 +1141,8 @@
   <string name="update_card_new_version_found">New version found %s</string>
   <string name="update_card_unknown_error">Unknown error</string>
   <string name="upload_file">Upload File</string>
+  <string name="plan_mode_button">Plan mode</string>
+  <string name="goal_button">Goal</string>
   <string name="use_web_search">Web Search</string>
   <string name="user_default_name">User</string>
   <string name="video">Video</string>

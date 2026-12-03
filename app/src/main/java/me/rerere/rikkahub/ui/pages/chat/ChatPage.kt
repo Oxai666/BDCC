@@ -84,6 +84,7 @@ import me.rerere.rikkahub.data.repository.WorkspaceRepository
 import me.rerere.rikkahub.service.BackgroundShellStatus
 import me.rerere.rikkahub.service.ChatError
 import me.rerere.rikkahub.service.SessionActivity
+import me.rerere.rikkahub.ui.components.ai.GoalSheet
 import me.rerere.rikkahub.ui.components.ai.BackgroundTasksSheet
 import me.rerere.rikkahub.ui.components.ai.ChatAttachmentPickerActions
 import me.rerere.rikkahub.ui.components.ai.ChatInput
@@ -285,6 +286,18 @@ private fun ChatPageContent(
 ) {
     val scope = rememberCoroutineScope()
     val toaster = LocalToaster.current
+    // 目标面板：旗帜按钮点开，状态存在 GoalStore
+    val goalKey = conversation.id.toString()
+    var showGoalSheet by remember { mutableStateOf(false) }
+    if (showGoalSheet) {
+        val currentGoal by me.rerere.rikkahub.data.goal.GoalStore
+            .observe(goalKey).collectAsStateWithLifecycle()
+        GoalSheet(
+            goalKey = goalKey,
+            goal = currentGoal,
+            onDismiss = { showGoalSheet = false },
+        )
+    }
     val workspaceRepository: WorkspaceRepository = koinInject()
     val sessionActivity by vm.sessionActivity.collectAsStateWithLifecycle()
 
@@ -382,6 +395,8 @@ private fun ChatPageContent(
                 ChatInput(
                     canContinue = canContinue,
                     onContinueClick = onContinueClick,
+                    conversationId = conversation.id.toString(),
+                    onOpenGoal = { showGoalSheet = true },
                     onUpdateSearchMode = { mode ->
                         vm.updateSearch(
                             enableWebSearch = mode == SearchMode.LOCAL,

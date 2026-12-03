@@ -1,5 +1,6 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -155,8 +156,17 @@ fun ChatInput(
     onContinueClick: () -> Unit = {},
     onUpdateSearchMode: (SearchMode) -> Unit = {},
     onUpdateSearchService: (Int) -> Unit = {},
+    /** 目标与计划都挂在会话上；为空时退回助手粒度，避免串会话 */
+    conversationId: String? = null,
+    onOpenGoal: () -> Unit = {},
 ) {
     val toaster = LocalToaster.current
+    // 目标与计划按会话存；拿不到会话 id 时退回助手粒度
+    val goalKey = conversationId ?: assistant.id.toString()
+    val currentGoal by me.rerere.rikkahub.data.goal.GoalStore
+        .observe(goalKey).collectAsStateWithLifecycle()
+    val currentPlan by me.rerere.rikkahub.data.plan.PlanStore
+        .observe(goalKey).collectAsStateWithLifecycle()
     val containerColor = MaterialTheme.colorScheme.surfaceContainerLow
 
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -240,6 +250,8 @@ fun ChatInput(
                 .padding(bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            PlanStepsBar(plan = currentPlan)
+
             MessageQueuePanel(
                 state = messageQueue,
                 onRemove = onRemoveQueuedMessage,
@@ -330,6 +342,20 @@ fun ChatInput(
                                     state = modelListState,
                                     onlyIcon = true,
                                     modifier = Modifier,
+                                )
+
+                                // Plan（地图）与 Goal（旗帜）：决定这一轮能干什么
+                                PlanModeButton(
+                                    active = assistant.collaborationMode == "plan",
+                                    onClick = {
+                                        val next =
+                                            if (assistant.collaborationMode == "plan") "default" else "plan"
+                                        onUpdateAssistant(assistant.copy(collaborationMode = next))
+                                    },
+                                )
+                                GoalButton(
+                                    goal = currentGoal,
+                                    onClick = onOpenGoal,
                                 )
 
                                 // 搜索开关：放大镜 / 服务商 logo

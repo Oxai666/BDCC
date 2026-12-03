@@ -71,6 +71,9 @@ class RikkaHubApp : Application() {
         me.rerere.rikkahub.data.root.RootPreferences.init(this)
         // 压缩存档：把压缩前的完整对话落到 files/compaction，history_search 工具读它
         me.rerere.rikkahub.data.compaction.CompactionArchive.init(this)
+        // 目标与计划：JSON 文件持久化，进程重启要恢复
+        me.rerere.rikkahub.data.goal.GoalStore.init(this)
+        me.rerere.rikkahub.data.plan.PlanStore.init(this)
         // Restore files and settings before eager Koin singletons or workers can access them.
         try {
             val restored = runBlocking(Dispatchers.IO) {
