@@ -313,6 +313,7 @@ dependencies {
     // media3 (video playback)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.webkit)
+    implementation(libs.androidx.documentfile)
     implementation(libs.androidx.media3.ui)
 
     // Apache Commons Text

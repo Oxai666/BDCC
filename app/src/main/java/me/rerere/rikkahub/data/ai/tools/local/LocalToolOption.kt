@@ -121,6 +121,9 @@ sealed class LocalToolOption {
      * 实际动作在 su 拉起的独立进程里。
      */
     @Serializable
+    @SerialName("files")
+    data object Files : LocalToolOption
+
     @SerialName("virtual_screen")
     data object VirtualScreen : LocalToolOption()
 

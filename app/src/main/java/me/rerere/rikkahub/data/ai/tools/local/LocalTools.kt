@@ -43,6 +43,22 @@ class LocalTools(
 
     val rootShellTool by lazy { buildRootShellTool() }
 
+    // 文件管理器：设备文件系统（含 SAF content://）的读写与检索。
+    // 每个工具都过 PathSafetyGuard，工作区之外的路径同样受约束。
+    private val fileManagerTools by lazy {
+        listOf(
+            listFilesTool(),
+            readFileTool(),
+            writeBinaryFileTool(),
+            deleteFileTool(),
+            moveFileTool(),
+            copyFileTool(),
+            createDirectoryTool(),
+            fileInfoTool(),
+            findFilesTool(),
+        )
+    }
+
     // 子智能体：dispatch 需要 engine + 当前的命名 profile 列表，
     // list/get/cancel 只需要 registry。
     private val subAgentTools by lazy {
@@ -129,6 +145,9 @@ class LocalTools(
         }
         if (options.contains(LocalToolOption.ChartDisplay)) {
             tools.add(chartDisplayTool)
+        }
+        if (options.contains(LocalToolOption.Files)) {
+            tools.addAll(fileManagerTools)
         }
         if (options.contains(LocalToolOption.Root)) {
             tools.add(rootShellTool)

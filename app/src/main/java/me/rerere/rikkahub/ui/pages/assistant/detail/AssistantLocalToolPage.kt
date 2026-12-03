@@ -1,5 +1,6 @@
 package me.rerere.rikkahub.ui.pages.assistant.detail
 
+import me.rerere.hugeicons.stroke.Folder01
 import android.Manifest
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -327,6 +328,12 @@ private fun AssistantLocalToolContent(
                 icon = HugeIcons.Internet,
                 title = R.string.assistant_page_local_tools_browser_title,
                 description = R.string.assistant_page_local_tools_browser_desc,
+            )
+            toolItem(
+                option = LocalToolOption.Files,
+                icon = HugeIcons.Folder01,
+                title = R.string.assistant_page_local_tools_files_title,
+                description = R.string.assistant_page_local_tools_files_desc,
             )
             toolItem(
                 option = LocalToolOption.VirtualScreen,
