@@ -1,5 +1,10 @@
 package me.rerere.rikkahub.ui.pages.extensions.workspace
 
+import android.net.Uri
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -360,6 +365,7 @@ fun WorkspaceDetailPage(id: String) {
         if (showInstallDialog) {
             InstallRootfsDialog(
                 workspace = workspace,
+                onConfirmFile = vm::installRootfsFromFile,
                 onDismiss = { showInstallDialog = false },
                 onConfirm = { url ->
                     vm.installRootfs(url)
@@ -688,8 +694,41 @@ private fun InstallRootfsDialog(
     workspace: WorkspaceEntity,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
+    onConfirmFile: (String) -> Unit,
 ) {
     var url by rememberSaveable(workspace.id) { mutableStateOf(DEFAULT_ROOTFS_URL) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var importError by remember { mutableStateOf<String?>(null) }
+    val pickArchive = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val name = uri.lastPathSegment?.substringAfterLast('/') ?: "rootfs.tar.gz"
+            if (!name.endsWith(".tar.gz", true) && !name.endsWith(".tar.xz", true) && !name.endsWith(".txz", true)) {
+                importError = context.getString(R.string.workspace_detail_rootfs_bad_format, name)
+                return@launch
+            }
+            importError = null
+            val suffix = if (name.endsWith(".tar.xz", true) || name.endsWith(".txz", true)) ".tar.xz" else ".tar.gz"
+            val target = File(context.cacheDir, "rootfs-import-${System.currentTimeMillis()}$suffix")
+            val copied = runCatching {
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { input ->
+                        target.outputStream().use { output -> input.copyTo(output) }
+                    } ?: error("Unable to read selected file")
+                }
+            }
+            copied.onSuccess {
+                onDismiss()
+                onConfirmFile(target.absolutePath)
+            }.onFailure { error ->
+                if (error is CancellationException) throw error
+                importError = error.message ?: error.javaClass.simpleName
+            }
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -722,6 +761,22 @@ private fun InstallRootfsDialog(
                             Text(preset.first)
                         }
                     }
+                    OutlinedButton(onClick = { pickArchive.launch(arrayOf("*/*")) }) {
+                        Icon(
+                            imageVector = HugeIcons.Folder01,
+                            contentDescription = null,
+                            modifier = Modifier.size(ButtonDefaults.IconSize),
+                        )
+                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                        Text(stringResource(R.string.workspace_detail_rootfs_from_file))
+                    }
+                }
+                importError?.let { message ->
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
                 }
             }
         },

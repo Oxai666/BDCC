@@ -237,6 +237,33 @@ class WorkspaceRepository(
     }
 
     /** 工作区在执行环境内的目录约定, 工作区不存在时返回 null */
+    /** 从设备本地归档安装 Rootfs；流程与 [installRootfs] 一致，只是跳过下载。 */
+    suspend fun installRootfsFromFile(
+        id: String,
+        archivePath: String,
+        onProgress: (RootfsInstallProgress) -> Unit = {},
+    ): Boolean {
+        val workspace = dao.getById(id) ?: return false
+        require(workspace.capabilities().rootfs) { "Rootfs is not available for ${workspace.type} workspaces" }
+        updateShellState(workspace, WorkspaceShellStatus.INSTALLING.name)
+        try {
+            runInterruptible(Dispatchers.IO) {
+                rootfsInstaller.installFromArchive(workspace.root, File(archivePath), onProgress)
+            }
+            updateShellState(workspace, WorkspaceShellStatus.READY.name)
+            return true
+        } catch (e: CancellationException) {
+            withContext(NonCancellable) { restoreShellState(workspace) }
+            throw e
+        } catch (e: InterruptedException) {
+            withContext(NonCancellable) { restoreShellState(workspace) }
+            throw e
+        } catch (e: Exception) {
+            withContext(NonCancellable) { restoreShellState(workspace) }
+            throw e
+        }
+    }
+
     suspend fun layout(id: String): WorkspaceLayout? = dao.getById(id)?.let { workspace ->
         // 只需要目录约定, 不解密凭据也不建立连接
         if (workspace.isSsh()) {

@@ -386,6 +386,30 @@ class WorkspaceDetailVM(
         }
     }
 
+    /** 从设备上的归档安装 Rootfs；进度从 EXTRACTING 开始，没有下载阶段。 */
+    fun installRootfsFromFile(archivePath: String) {
+        viewModelScope.launch {
+            _installError.value = null
+            val workspace = state.value.workspace ?: return@launch
+            _installProgress.value = RootfsInstallProgress(stage = RootfsInstallStage.EXTRACTING)
+            try {
+                terminalSessionManager.closeWorkspace(workspace.root)
+                backgroundShellManager.killWorkspace(workspace.id)
+                repository.installRootfsFromFile(workspace.id, archivePath) { progress ->
+                    _installProgress.value = progress
+                }
+                loadWorkspace()
+                refresh()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (error: Throwable) {
+                _installError.value = error.message ?: "Rootfs 安装失败"
+            } finally {
+                _installProgress.value = null
+            }
+        }
+    }
+
     fun dismissInstallError() {
         _installError.value = null
     }

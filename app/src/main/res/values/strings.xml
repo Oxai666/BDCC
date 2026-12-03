@@ -1182,7 +1182,9 @@
   <string name="workspace_detail_will_delete">Will delete %s.</string>
   <string name="workspace_detail_installing">Installing</string>
   <string name="workspace_detail_reinstall_rootfs">Reinstall Rootfs</string>
-      <string name="workspace_detail_rootfs_presets">Presets</string>
+        <string name="workspace_detail_rootfs_from_file">From local file…</string>
+  <string name="workspace_detail_rootfs_bad_format">Unsupported archive: %1$s</string>
+<string name="workspace_detail_rootfs_presets">Presets</string>
 <string name="workspace_detail_new_file">New file</string>
   <string name="workspace_detail_new_folder">New folder</string>
   <string name="workspace_detail_new_entry_name">Name</string>

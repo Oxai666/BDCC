@@ -46,6 +46,36 @@ class RootfsInstaller(
         }
     }
 
+    /**
+     * 从设备上已有的归档安装：跳过下载，直接解压 + 打补丁。
+     * 供「从本地文件导入」使用，避免为了装一个本地 tar.gz 还去起一个本地 HTTP 服务。
+     */
+    fun installFromArchive(
+        root: String,
+        archive: File,
+        onProgress: (RootfsInstallProgress) -> Unit = {},
+    ) {
+        require(archive.isFile) { "Rootfs archive not found: ${archive.absolutePath}" }
+        manager.ensureWorkspace(root)
+        val format = ArchiveFormat.fromFile(archive)
+        val tempDir = manager.tempDir(root)
+        val stagingDir = File(tempDir, "rootfs-staging")
+        val linuxDir = manager.linuxDir(root)
+        try {
+            stagingDir.deleteRecursively()
+            stagingDir.mkdirs()
+            extractTar(archive, stagingDir, format, onProgress)
+            linuxDir.deleteRecursively()
+            require(stagingDir.renameTo(linuxDir)) {
+                "Failed to move rootfs into workspace"
+            }
+            patcher.patch(linuxDir)
+            onProgress(RootfsInstallProgress(stage = RootfsInstallStage.INSTALLED))
+        } finally {
+            stagingDir.deleteRecursively()
+        }
+    }
+
     private fun download(
         url: String,
         target: File,

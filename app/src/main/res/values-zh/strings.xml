@@ -1165,7 +1165,9 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="workspace_detail_will_delete">将删除 %s.</string>
   <string name="workspace_detail_installing">安装中</string>
   <string name="workspace_detail_reinstall_rootfs">重新安装 Rootfs</string>
-      <string name="workspace_detail_rootfs_presets">预置链接</string>
+        <string name="workspace_detail_rootfs_from_file">从本地文件…</string>
+  <string name="workspace_detail_rootfs_bad_format">不支持的归档格式：%1$s</string>
+<string name="workspace_detail_rootfs_presets">预置链接</string>
 <string name="workspace_detail_new_file">新建文件</string>
   <string name="workspace_detail_new_folder">创建文件夹</string>
   <string name="workspace_detail_new_entry_name">名称</string>
