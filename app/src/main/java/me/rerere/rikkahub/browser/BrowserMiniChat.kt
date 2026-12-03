@@ -145,6 +145,17 @@ fun BrowserMiniChat(
         val boundsW = constraints.maxWidth.toFloat()
         val boundsH = constraints.maxHeight.toFloat()
 
+        // 展开/收起时窗口尺寸会变（胶囊 ↔ 卡片），但 pos 还是旧值。
+        // 窗本来拖在上方时，卡片变高就会把顶部推出屏幕，所以尺寸一变就把位置夹回边界内。
+        LaunchedEffect(expanded, contentSize, boundsW, boundsH) {
+            val minX = -(boundsW - contentSize.width).coerceAtLeast(0f)
+            val minY = -(boundsH - contentSize.height).coerceAtLeast(0f)
+            pos = Offset(
+                pos.x.coerceIn(minX, 0f),
+                pos.y.coerceIn(minY, 0f),
+            )
+        }
+
         Box(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
