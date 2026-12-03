@@ -227,7 +227,7 @@ class WorkspaceDetailVM(
                 refresh()
             }.onFailure { error ->
                 if (error is CancellationException) return@onFailure
-                _state.update { it.copy(error = error.message ?: context.getString(R.string.workspace_err_load)) }
+                _state.update { it.copy(error = error.message ?: "新建失败") }
             }
         }
     }
@@ -238,7 +238,7 @@ class WorkspaceDetailVM(
         name.any { it in ILLEGAL_NAME_CHARS } ->
             context.getString(
                 R.string.workspace_detail_rename_invalid,
-                ILLEGAL_NAME_CHARS.joinToString(" "),
+                ILLEGAL_NAME_CHARS.toList().joinToString(" "),
             )
         else -> null
     }
