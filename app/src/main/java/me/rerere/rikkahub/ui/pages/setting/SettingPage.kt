@@ -305,7 +305,7 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                     )
                     item(
                         onClick = { navController.navigate(Screen.SettingShizuku) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Key01, containerColor = containerColor, contentColor = contentColor) },
+                        leadingContent = { CardGroupIcon(androidx.compose.ui.res.painterResource(R.drawable.ic_shizuku), containerColor = containerColor, contentColor = contentColor) },
                         supportingContent = { Text(stringResource(R.string.setting_page_shizuku_desc)) },
                         headlineContent = { Text(stringResource(R.string.setting_page_shizuku)) },
                     )
