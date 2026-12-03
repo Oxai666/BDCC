@@ -160,6 +160,11 @@ class LocalTools(
                     me.rerere.rikkahub.data.ai.tools.local.createBrowserTool(
                         toolName = name,
                         context = context,
+                        // 传调用上下文：browser_open 靠它判断该开可见 Activity 还是 headless。
+                        // 普通对话 isHeadless=false → 打开浏览器 Activity（有界面）。
+                        invocationContext = me.rerere.rikkahub.data.ai.tools.ToolInvocationContext(
+                            callerConversationId = conversationId,
+                        ),
                     )?.let { tools.add(it) }
                 }
             }
