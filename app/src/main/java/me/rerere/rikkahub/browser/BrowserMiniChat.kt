@@ -83,6 +83,7 @@ import me.rerere.hugeicons.stroke.Stop
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.data.datastore.getCurrentAssistant
+import me.rerere.rikkahub.data.model.getChatModelOf
 import me.rerere.rikkahub.data.datastore.SettingsStore
 import me.rerere.rikkahub.data.model.MessageNode
 import me.rerere.rikkahub.service.ChatService
@@ -124,11 +125,19 @@ fun BrowserMiniChat(
     val settingsStore: SettingsStore = koinInject()
     val settings by settingsStore.settingsFlow.collectAsStateWithLifecycle()
     val conversation by chatService.getConversationFlow(conversationId).collectAsStateWithLifecycle()
-    val processingStatus by chatService
-        .getProcessingStatusFlow(conversationId)
-        .collectAsStateWithLifecycle()
+    // 别用 processingStatus 判断「正在生成」：那个 flow 只在压缩/重试时被赋值，
+    // 正常生成一直是 null，导致小窗永远认为空闲 —— 停止键不出现、发送键保持置灰。
+    // getActivityFlow 才是任务槽的真实状态（setJob 时非 null，结束归 null）。
+    val sessionActivity by chatService
+        .getActivityFlow(conversationId)
+        .collectAsStateWithLifecycle(initialValue = null)
 
-    val isGenerating = processingStatus != null
+    val isGenerating = sessionActivity != null
+    // ChatMessage 的头部只在这两种情况下渲染：
+    //   assistant.useAssistantAvatar == true（显示助手头像）
+    //   或 model != null（显示模型图标）
+    // 小窗原来只传了 assistant、没传 model，助手又没开「使用助手头像」时就整块空白。
+    val chatModel = settings.getChatModelOf(conversation)
     // 生成结束后查一次「能不能续写」：上一轮被打断（喊停/出错）才有值。
     var canContinue by remember { mutableStateOf(false) }
     LaunchedEffect(isGenerating, conversation.messageNodes.size) {
@@ -197,6 +206,7 @@ fun BrowserMiniChat(
                     },
                     onCollapse = { expanded = false },
                     onStop = { scope.launch { chatService.stopGeneration(conversationId) } },
+                    model = chatModel,
                     canContinue = canContinue,
                     onContinue = {
                         canContinue = false
@@ -291,6 +301,7 @@ private fun BrowserMiniChatCard(
     onSend: (String) -> Unit,
     onCollapse: () -> Unit,
     onStop: () -> Unit,
+    model: me.rerere.ai.provider.Model?,
     canContinue: Boolean,
     onContinue: () -> Unit,
     onRegenerate: (UIMessage) -> Unit,
@@ -376,6 +387,7 @@ private fun BrowserMiniChatCard(
                             // 不传 assistant 的话头像和助手名都不显示，
                             // 小窗看着就像「没人说话」。取当前助手补上。
                             assistant = settings.getCurrentAssistant(),
+                            model = model,
                             loading = isGenerating && index == nodes.lastIndex,
                             lastMessage = index == nodes.lastIndex,
                             onFork = { onFork(node.currentMessage) },
