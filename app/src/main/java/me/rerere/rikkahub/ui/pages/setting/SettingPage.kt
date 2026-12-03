@@ -242,6 +242,12 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                         headlineContent = { Text(stringResource(R.string.setting_page_root)) },
                     )
                     item(
+                        onClick = { navController.navigate(Screen.SettingBrowser) },
+                        leadingContent = { CardGroupIcon(HugeIcons.Earth, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text(stringResource(R.string.setting_page_browser_desc)) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_browser)) },
+                    )
+                    item(
                         onClick = { navController.navigate(Screen.SettingVirtualScreen) },
                         leadingContent = { CardGroupIcon(HugeIcons.Fullscreen, containerColor = containerColor, contentColor = contentColor) },
                         supportingContent = { Text(stringResource(R.string.setting_page_virtual_screen_desc)) },

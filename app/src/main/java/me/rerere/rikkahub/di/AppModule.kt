@@ -68,6 +68,16 @@ val appModule = module {
 
     // 浏览器的子工具开关（DataStore 持久化）
     single { me.rerere.rikkahub.browser.BrowserPreferences(get()) }
+    // 浏览器运行时：事件总线、网络钩子、CDP
+    single { me.rerere.rikkahub.browser.BrowserEventBus() }
+    single { me.rerere.rikkahub.browser.hook.HookRuleStore(maxBodyBytes = 256 * 1024) }
+    single { me.rerere.rikkahub.browser.hook.NetworkBodyStore() }
+    single { me.rerere.rikkahub.browser.hook.BrowserEvidenceStore(androidContext()) }
+    single {
+        me.rerere.rikkahub.browser.hook.HookEventPipeline(get(), get(), get(), get()).also { it.start() }
+    }
+    single { me.rerere.rikkahub.browser.hook.HookInstaller(androidContext(), get(), get()) }
+    single { me.rerere.rikkahub.browser.cdp.CdpManager(get(), get(), get()) }
 
     // Termux 的超时/上限/默认工作目录。构造时会接上持久化，
     // 所以越早注册越好——工具第一次调用就要读它。

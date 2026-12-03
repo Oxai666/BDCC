@@ -510,6 +510,10 @@ class RouteActivity : ComponentActivity() {
                                 me.rerere.rikkahub.ui.pages.setting.termux.SettingTermuxPage()
                             }
 
+                            entry<Screen.SettingBrowser> {
+                                me.rerere.rikkahub.ui.pages.setting.browser.SettingBrowserPage()
+                            }
+
                             entry<Screen.SettingVirtualScreen> {
                                 me.rerere.rikkahub.ui.pages.setting.vscreen.SettingVirtualScreenPage()
                             }
@@ -785,6 +789,10 @@ sealed interface Screen : NavKey {
     /** Termux 控制台：超时、输出上限、默认工作目录、验证 */
     @Serializable
     data object SettingTermux : Screen
+
+    /** 浏览器：子工具开关、搜索引擎、打开入口 */
+    @Serializable
+    data object SettingBrowser : Screen
 
     /** 虚拟屏幕：VirtualDisplay 控制台 */
     @Serializable
