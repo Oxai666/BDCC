@@ -115,15 +115,21 @@ sealed class LocalToolOption {
     data object SkillAuthoring : LocalToolOption()
 
     /**
+     * files：文件管理器，AI 直接操作设备文件（含 SAF 的 content://）。
+     *
+     * 会读写磁盘，默认关。打开后给 9 个 file_* 工具。
+     */
+    @Serializable
+    @SerialName("files")
+    data object Files : LocalToolOption()
+
+    /**
      * virtual_screen：开一块额外的虚拟显示器并截图。
      *
      * 需要 root：createVirtualDisplay 要 CAPTURE_VIDEO_OUTPUT，
      * 实际动作在 su 拉起的独立进程里。
      */
     @Serializable
-    @SerialName("files")
-    data object Files : LocalToolOption
-
     @SerialName("virtual_screen")
     data object VirtualScreen : LocalToolOption()
 
