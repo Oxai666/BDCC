@@ -109,12 +109,15 @@ class ChatToolFactory(
             tools,
             me.rerere.rikkahub.data.plan.PlanModePolicy.modeOf(assistant),
         )
-        // 审批闸门：开了「自动批准一切」就不再询问。
+        // 审批闸门：命中任一「已授权」来源就不再询问 ——
+        //   1. 全局自动批准（YOLO）
+        //   2. 永久允许名单（DataStore，设置页可撤销）
         // HARDLINE 拦截在工具内部，不受这里影响。
         val autoApprove = toolApprovalPreferences.currentYolo()
+        val granted = toolApprovalPreferences.current()
         val gated = projected.map { tool ->
             val base = tool.needsApproval
-            tool.copy(needsApproval = { input -> base(input) && !autoApprove })
+            tool.copy(needsApproval = { input -> base(input) && !autoApprove && tool.name !in granted })
         }
         return if (canReadToolOutputs) gated.map(::withOutputTruncation) else gated
     }
