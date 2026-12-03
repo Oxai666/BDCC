@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.NetworkCheck
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -366,7 +368,8 @@ private fun SettingProviderConfigPage(
                 colors = CustomColors.floatingToolbarColors,
                 leadingContent = {
                     IconButton(onClick = { showTestDialog = true }) {
-                        Icon(HugeIcons.Connect, null)
+                        // 与 LastChat 一致：连接测试用 NetworkCheck，不用插座
+                        Icon(Icons.Rounded.NetworkCheck, null)
                     }
 
                     if (!internalProvider.builtIn) {
