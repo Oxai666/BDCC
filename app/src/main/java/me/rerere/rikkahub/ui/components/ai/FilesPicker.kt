@@ -1,5 +1,6 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import me.rerere.hugeicons.stroke.Internet
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
@@ -37,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -128,6 +130,19 @@ internal fun FilesPicker(
     val provider = chatModel?.findProvider(providers = settings.providers)
     val navController = LocalNavController.current
     val workspaceRepository: WorkspaceRepository = koinInject()
+    // 浏览器入口：全局开关（BrowserToolDefaults.OPEN）和助手自己的浏览器开关都开才显示
+    val browserPreferences: me.rerere.rikkahub.browser.BrowserPreferences = koinInject()
+    val appContext = androidx.compose.ui.platform.LocalContext.current
+    var browserToolGloballyEnabled by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        browserToolGloballyEnabled = runCatching {
+            browserPreferences.isToolEnabled(
+                me.rerere.rikkahub.browser.BrowserToolDefaults.OPEN
+            )
+        }.getOrDefault(false)
+    }
+    val browserEntryEnabled = browserToolGloballyEnabled &&
+        assistant.localTools.contains(me.rerere.rikkahub.data.ai.tools.local.LocalToolOption.Browser)
     val workspaces by workspaceRepository.listFlow().collectAsState(initial = emptyList())
 
     val boundWorkspace = remember(workspaces, assistant.workspaceId) {
@@ -220,7 +235,7 @@ internal fun FilesPicker(
                 val showMcp = settings.mcpServers.isNotEmpty()
                 // 限制了上下文消息数就是滚动上下文，旧消息会自动移出，不需要压缩
                 val showCompress = assistant.contextMessageLimit <= 0
-                val itemCount = 2 + listOf(showWorkspace, showWorkspace && showCwd, showMcp, showCompress).count { it }
+                val itemCount = 2 + listOf(browserEntryEnabled, showWorkspace, showWorkspace && showCwd, showMcp, showCompress).count { it }
                 var itemIndex = 0
                 Column(
                     verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
@@ -232,6 +247,31 @@ internal fun FilesPicker(
                         shapes = ListItemDefaults.segmentedShapes(index = itemIndex++, count = itemCount),
                         onClick = { page = FilesPickerPage.SEARCH },
                     )
+
+                    if (browserEntryEnabled) {
+                        SegmentedListItem(
+                            onClick = {
+                                onDismiss()
+                                appContext.startActivity(
+                                    me.rerere.rikkahub.browser.BrowserActivity.intent(
+                                        context = appContext,
+                                        conversationId = conversation.id.toString(),
+                                    )
+                                )
+                            },
+                            shapes = ListItemDefaults.segmentedShapes(index = itemIndex++, count = itemCount),
+                            leadingContent = {
+                                Icon(HugeIcons.Internet, contentDescription = null)
+                            },
+                            headlineContent = { Text(stringResource(R.string.assistant_page_local_tools_browser_title)) },
+                            supportingContent = {
+                                Text(stringResource(R.string.browser_entry_desc))
+                            },
+                            trailingContent = {
+                                Icon(HugeIcons.ArrowRight01, contentDescription = null)
+                            },
+                        )
+                    }
 
                     if (showWorkspace) {
                         WorkspacePickerListItem(

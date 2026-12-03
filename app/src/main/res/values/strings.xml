@@ -1457,6 +1457,7 @@
 <string name="tool_name_history_search">History archive search</string>
 <string name="assistant_page_local_tools_history_search_title">History archive search</string>
 <string name="tool_name_skill_authoring">Skill authoring</string>
+  <string name="browser_entry_desc">In-app browser the AI can drive</string>
   <string name="assistant_page_local_tools_browser_title">Browser</string>
   <string name="assistant_page_local_tools_browser_desc">AI-driven web browser. 17 individually-togglable tools.</string>
   <string name="assistant_page_local_tools_virtual_screen_title">Virtual Screen</string>
