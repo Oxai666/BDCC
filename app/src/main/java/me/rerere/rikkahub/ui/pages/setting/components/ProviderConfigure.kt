@@ -131,6 +131,14 @@ fun ProviderConfigure(
                 disclaimer = stringResource(R.string.setting_provider_page_grok_disclaimer),
             )
         }
+
+        // 密钥池：只有能填 API Key 的提供商适用（账号登录类不需要）
+        (provider as? ProviderSetting.ApiKey)?.let { apiKeyProvider ->
+            ApiKeyPoolSection(
+                providerId = apiKeyProvider.id,
+                providerName = apiKeyProvider.name,
+            )
+        }
     }
 }
 
