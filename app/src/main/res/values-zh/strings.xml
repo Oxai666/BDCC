@@ -837,7 +837,7 @@
   <string name="setting_page_tool_approvals_revoke_all_confirm_message">将清除全部 %1$d 项“始终允许”授权，相关工具下次运行时会再次请求授权。</string>
   <string name="setting_page_tool_approvals_revoke_confirm_title">撤销这项授权？</string>
   <string name="setting_page_tool_approvals_revoke_confirm_message">「%1$s」下次运行时会再次请求授权。</string>
-  <string name="setting_page_tool_approvals_yolo_dialog_body">每个工具 — 本地 shell、SSH、文件写入、屏幕自动化、Telegram 外发、MCP — 都将无需询问你直接运行。智能体可能发送消息、在远程主机上运行命令、拍照、写入文件、安排任务，全部无需确认。\n\nHARDLINE 保护仍然生效：rm -rf /、mkfs、shutdown / reboot、向块设备 dd、fork 炸弹、编码载荷管道 — 这些仍会被拦截。\n\n这是个危险操作。仅在你信任模型 + 助手配置 + 你自己的提示词会负责任地行事时才启用。</string>
+  <string name="setting_page_tool_approvals_yolo_dialog_body">每个工具 —— 本地 shell、文件写入、屏幕自动化、MCP —— 都将无需询问你直接运行。智能体可能执行命令、写入文件、操作屏幕、安排任务，全部无需确认。\n\nHARDLINE 保护仍然生效：rm -rf /、mkfs、shutdown / reboot、向块设备 dd、fork 炸弹、编码载荷管道 —— 这些仍会被拦截。\n\n这是个危险操作。仅在你信任模型 + 助手配置 + 你自己的提示词会负责任地行事时才启用。</string>
   <string name="setting_page_tool_approvals_yolo_dialog_cancel">保持授权开启</string>
   <string name="setting_page_tool_approvals_yolo_dialog_confirm">是的，我很蠢，启用</string>
   <string name="setting_page_tool_approvals_yolo_dialog_title">关闭所有授权提示？</string>

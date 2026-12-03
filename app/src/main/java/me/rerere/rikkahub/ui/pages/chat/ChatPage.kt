@@ -124,6 +124,7 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
     val assistant by vm.assistant.collectAsStateWithLifecycle()
     val errors by vm.errors.collectAsStateWithLifecycle()
     val canContinue by vm.canContinue.collectAsStateWithLifecycle()
+    val autoApprove by vm.autoApprove.collectAsStateWithLifecycle()
 
     // 新会话发出第一条消息前，跟随抽屉当前选中的文件夹（#2133）
     val drawerVm: ChatDrawerVM = koinViewModel(viewModelStoreOwner = LocalContext.current as ComponentActivity)
@@ -395,6 +396,8 @@ private fun ChatPageContent(
                 ChatInput(
                     canContinue = canContinue,
                     onContinueClick = onContinueClick,
+                    autoApprove = autoApprove,
+                    onToggleAutoApprove = { vm.setAutoApprove(!autoApprove) },
                     conversationId = conversation.id.toString(),
                     onOpenGoal = { showGoalSheet = true },
                     onUpdateSearchMode = { mode ->

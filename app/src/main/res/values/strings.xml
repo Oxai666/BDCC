@@ -871,7 +871,7 @@
   <string name="setting_page_tool_approvals_yolo_on">🚨 ON. Every tool runs without prompting. Hardline blocks (rm -rf /, mkfs, shutdown …) still apply.</string>
   <string name="setting_page_tool_approvals_yolo_off">Off. Side-effecting tools prompt for approval before running.</string>
   <string name="setting_page_tool_approvals_yolo_dialog_title">Turn off all approval prompts?</string>
-  <string name="setting_page_tool_approvals_yolo_dialog_body">Every tool — local shell, SSH, file writes, screen automation, Telegram outbound, MCP — will run without asking you. The agent could send messages, run commands on remote hosts, take photos, write files, schedule jobs, all without confirmation.\n\nHARDLINE protections still apply: rm -rf /, mkfs, shutdown / reboot, dd to block devices, fork bomb, encoded payload pipes — those keep blocking.\n\nThis is a foot-gun. Only enable if you trust the model + assistant config + your own prompts to behave responsibly.</string>
+  <string name="setting_page_tool_approvals_yolo_dialog_body">Every tool — local shell, file writes, screen automation, MCP — will run without asking. The agent may execute commands, write files, drive the screen, schedule tasks — all without confirmation.\n\nHARDLINE protection still applies: rm -rf /, mkfs, shutdown / reboot, dd to block devices, fork bombs, encoded payload pipes — those are still blocked.\n\nThis is dangerous. Enable it only if you trust the model, the assistant config, and your own prompts.</string>
   <string name="setting_page_tool_approvals_yolo_dialog_confirm">Yes, I AM STUPID, enable</string>
   <string name="setting_page_tool_approvals_yolo_dialog_cancel">Keep approvals on</string>
   <string name="setting_page_security">Security</string>

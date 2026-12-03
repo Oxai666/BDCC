@@ -1,5 +1,6 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import me.rerere.hugeicons.stroke.Shield01
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -156,6 +157,9 @@ fun ChatInput(
     onContinueClick: () -> Unit = {},
     onUpdateSearchMode: (SearchMode) -> Unit = {},
     onUpdateSearchService: (Int) -> Unit = {},
+    /** 自动批准（YOLO）状态：输入框上的盾牌按钮按它上色 */
+    autoApprove: Boolean = false,
+    onToggleAutoApprove: () -> Unit = {},
     /** 目标与计划都挂在会话上；为空时退回助手粒度，避免串会话 */
     conversationId: String? = null,
     onOpenGoal: () -> Unit = {},
@@ -365,6 +369,12 @@ fun ChatInput(
                                     model = chatModel,
                                     onUpdateSearchMode = onUpdateSearchMode,
                                     onUpdateSearchService = onUpdateSearchService,
+                                )
+
+                                // 工具自动批准开关：灰=关，红=开
+                                AutoApproveButton(
+                                    enabled = autoApprove,
+                                    onClick = onToggleAutoApprove,
                                 )
 
                                 // Reasoning
@@ -953,5 +963,31 @@ private fun FullScreenEditor(
                 }
             }
         }
+    }
+}
+
+/** 输入框上的「自动批准」盾牌：关闭时灰，开启时红。 */
+@Composable
+private fun AutoApproveButton(
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val tint = if (enabled) {
+        MaterialTheme.colorScheme.error
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    IconButton(onClick = onClick) {
+        Icon(
+            imageVector = HugeIcons.Shield01,
+            contentDescription = stringResource(
+                if (enabled) {
+                    R.string.setting_page_tool_approvals_yolo_on
+                } else {
+                    R.string.setting_page_tool_approvals_yolo_off
+                },
+            ),
+            tint = tint,
+        )
     }
 }

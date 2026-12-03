@@ -1,6 +1,6 @@
 package me.rerere.rikkahub.ui.components.message
 
-import me.rerere.hugeicons.stroke.Shield01
+import me.rerere.hugeicons.stroke.Tick02
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -240,7 +240,7 @@ fun ChainOfThoughtScope.ChatMessageToolStep(
                             modifier = Modifier.size(28.dp),
                         ) {
                             Icon(
-                                imageVector = HugeIcons.Shield01,
+                                imageVector = HugeIcons.Tick02,
                                 contentDescription = stringResource(R.string.chat_message_tool_approve_always),
                                 modifier = Modifier.size(14.dp)
                             )

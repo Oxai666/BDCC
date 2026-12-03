@@ -475,6 +475,14 @@ class ChatVM(
         chatService.regenerateAtMessage(_conversationId, message.id)
     }
 
+    /** 自动批准（YOLO）状态，输入框上的盾牌按钮用它上色。 */
+    val autoApprove: StateFlow<Boolean> = toolApprovalPreferences.globalYoloFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun setAutoApprove(enabled: Boolean) {
+        viewModelScope.launch { toolApprovalPreferences.setYolo(enabled) }
+    }
+
     fun handleToolApproval(
         toolCallId: String,
         approved: Boolean,
