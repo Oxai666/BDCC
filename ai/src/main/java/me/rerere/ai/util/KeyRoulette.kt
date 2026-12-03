@@ -31,6 +31,11 @@ private fun splitKey(key: String): List<String> {
 
 private class DefaultKeyRoulette : KeyRoulette {
     override fun next(keys: String, providerId: String): String {
+        // 配了密钥池就用池里的（按策略挑），否则回退到原来的逗号分隔字符串
+        KeyPoolRegistry.poolOf(providerId)?.let { pool ->
+            val picked = KeyPoolPicker.pick(pool, providerId, KeyPoolRegistry.strategyFor(providerId))
+            if (picked.key.isNotBlank()) return picked.key
+        }
         val keyList = splitKey(keys)
         return if (keyList.isNotEmpty()) {
             keyList.random()

@@ -1,0 +1,76 @@
+package me.rerere.ai.util
+
+import kotlin.uuid.Uuid
+import me.rerere.ai.provider.ApiKeyEntry
+import me.rerere.ai.provider.KeyPoolStrategy
+
+/**
+ * provider 的「密钥池」钩子。
+ *
+ * 为什么要这一层：密钥池的数据（名字、顺序、策略）存在 app 模块的 Settings 里，
+ * 而 provider 在 ai 模块 —— ai 不能反向依赖 app。所以这里留一个 lookup 钩子，
+ * 由 app 在启动时注入「providerId → 该 provider 的密钥列表」。
+ *
+ * 未注入或池为空时，[KeyRoulette] 会回退到原来的 `apiKey` 字符串行为，
+ * 老配置与单 key 用户完全不受影响。
+ */
+object KeyPoolRegistry {
+
+    /** providerId（Uuid 的字符串形式）→ 该 provider 的密钥池；返回 null 表示没配池。 */
+    @Volatile
+    var lookup: ((providerId: String) -> List<ApiKeyEntry>?)? = null
+
+    /** 路由策略；未注入时用默认（粘住当前可用的 key）。 */
+    @Volatile
+    var strategyOf: ((providerId: String) -> KeyPoolStrategy)? = null
+
+    fun poolOf(providerId: String): List<ApiKeyEntry>? =
+        lookup?.invoke(providerId)?.filter { it.enabled && it.key.isNotBlank() }?.takeIf { it.isNotEmpty() }
+
+    fun strategyFor(providerId: String): KeyPoolStrategy =
+        strategyOf?.invoke(providerId) ?: KeyPoolStrategy.STICKY_UNTIL_FAILURE
+}
+
+/**
+ * 按策略从池里挑一个 key。
+ *
+ * - [KeyPoolStrategy.STICKY_UNTIL_FAILURE]：粘住上次用的那个；上次失效（被禁用/被删）才换下一个。
+ * - [KeyPoolStrategy.PRIORITY_FAILOVER]：永远优先列表靠前的，只有它不可用才往下找。
+ * - [KeyPoolStrategy.ROUND_ROBIN]：每次请求往后挪一格，用来摊平配额。
+ *
+ * 这里不记录健康状态与冷却（那需要跨进程持久化与失败上报）；
+ * 只按「列表顺序 + 轮转指针」做选择，够用且行为可预测。
+ */
+internal object KeyPoolPicker {
+
+    /** providerId → 轮转指针 */
+    private val cursors = HashMap<String, Int>()
+
+    @Synchronized
+    fun pick(pool: List<ApiKeyEntry>, providerId: String, strategy: KeyPoolStrategy): ApiKeyEntry {
+        if (pool.size == 1) return pool.first()
+        return when (strategy) {
+            KeyPoolStrategy.PRIORITY_FAILOVER -> pool.first()
+
+            KeyPoolStrategy.STICKY_UNTIL_FAILURE -> {
+                val cursor = cursors[providerId] ?: 0
+                pool.getOrNull(cursor % pool.size) ?: pool.first()
+            }
+
+            KeyPoolStrategy.ROUND_ROBIN -> {
+                val next = ((cursors[providerId] ?: 0) + 1) % pool.size
+                cursors[providerId] = next
+                pool[next]
+            }
+        }
+    }
+
+    /** 用户改了池内容后重置指针，避免指向已删除的条目。 */
+    @Synchronized
+    fun forget(providerId: String) {
+        cursors.remove(providerId)
+    }
+}
+
+/** 供 app 层在池变更时调用，重置轮转指针。 */
+fun resetKeyPoolCursor(providerId: String) = KeyPoolPicker.forget(providerId)

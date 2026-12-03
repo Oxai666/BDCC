@@ -73,6 +73,20 @@ class RikkaHubApp : Application() {
         me.rerere.rikkahub.data.compaction.CompactionArchive.init(this)
         // 目标与计划：JSON 文件持久化，进程重启要恢复
         // 文件管理器的 `~` 展开依赖这个：不初始化会在首个 list_files 直接抛异常
+        // provider 的密钥池钩子：ai 模块拿不到 Settings，由这里注入「providerId → 池」
+        runCatching {
+            val settingsStore = get<me.rerere.rikkahub.data.datastore.SettingsStore>()
+            me.rerere.ai.util.KeyPoolRegistry.lookup = { pid ->
+                runCatching { Uuid.parse(pid) }.getOrNull()?.let { id ->
+                    settingsStore.settingsFlow.value.keyPools[id]
+                }
+            }
+            me.rerere.ai.util.KeyPoolRegistry.strategyOf = { pid ->
+                runCatching { Uuid.parse(pid) }.getOrNull()?.let { id ->
+                    settingsStore.settingsFlow.value.keyPoolStrategies[id]
+                } ?: me.rerere.ai.provider.KeyPoolStrategy.STICKY_UNTIL_FAILURE
+            }
+        }
         me.rerere.rikkahub.data.ai.tools.local.AgentWorkspace.init(this)
         me.rerere.rikkahub.data.goal.GoalStore.init(this)
         me.rerere.rikkahub.data.plan.PlanStore.init(this)

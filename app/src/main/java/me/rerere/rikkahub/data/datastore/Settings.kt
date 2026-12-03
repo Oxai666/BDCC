@@ -43,6 +43,10 @@ data class Settings(
     // 记忆整理用的模型，没设置时用快速模型
     val memoryModelId: Uuid? = null,
     val memoryModelReasoningLevel: ReasoningLevel = ReasoningLevel.AUTO,
+    /** providerId → 该提供商的密钥池（列表顺序即优先级） */
+    val keyPools: Map<Uuid, List<me.rerere.ai.provider.ApiKeyEntry>> = emptyMap(),
+    /** providerId → 密钥池路由策略 */
+    val keyPoolStrategies: Map<Uuid, me.rerere.ai.provider.KeyPoolStrategy> = emptyMap(),
     val imageGenerationModelId: Uuid = Uuid.random(),
     val enableAutoTitle: Boolean = true,
     val titlePrompt: String = DEFAULT_TITLE_PROMPT,
