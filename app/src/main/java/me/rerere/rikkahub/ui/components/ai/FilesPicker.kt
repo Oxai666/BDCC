@@ -263,14 +263,15 @@ internal fun FilesPicker(
                             leadingContent = {
                                 Icon(HugeIcons.Internet, contentDescription = null)
                             },
-                            headlineContent = { Text(stringResource(R.string.assistant_page_local_tools_browser_title)) },
                             supportingContent = {
                                 Text(stringResource(R.string.browser_entry_desc))
                             },
                             trailingContent = {
                                 Icon(HugeIcons.ArrowRight01, contentDescription = null)
                             },
-                        )
+                        ) {
+                            Text(stringResource(R.string.assistant_page_local_tools_browser_title))
+                        }
                     }
 
                     if (showWorkspace) {

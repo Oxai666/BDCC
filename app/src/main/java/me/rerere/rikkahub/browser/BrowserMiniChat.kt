@@ -86,7 +86,7 @@ import me.rerere.rikkahub.ui.components.message.ChatMessage
 import androidx.navigation3.runtime.NavKey
 import me.rerere.rikkahub.ui.context.LocalNavController
 import me.rerere.rikkahub.ui.context.Navigator
-import com.dokar.sonner.rememberToasterState
+import me.rerere.ui.toast.rememberToasterState
 import me.rerere.rikkahub.ui.context.LocalToaster
 import me.rerere.rikkahub.ui.context.LocalTTSState
 import me.rerere.rikkahub.ui.hooks.rememberCustomTtsState
@@ -176,7 +176,7 @@ fun BrowserMiniChat(
                     onCollapse = { expanded = false },
                     onRegenerate = { msg ->
                         // 非 suspend：内部自己开 job
-                        chatService.regenerateAtMessage(conversationId, msg)
+                        chatService.regenerateAtMessage(conversationId, msg.id)
                     },
                     onFork = { msg ->
                         scope.launch {
@@ -343,7 +343,6 @@ private fun BrowserMiniChatCard(
                         ChatMessage(
                             node = node,
                             loading = isGenerating && index == nodes.lastIndex,
-                            generationActive = isGenerating,
                             lastMessage = index == nodes.lastIndex,
                             onFork = { onFork(node.currentMessage) },
                             onRegenerate = { onRegenerate(node.currentMessage) },
