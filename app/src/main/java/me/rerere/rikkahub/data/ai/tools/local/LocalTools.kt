@@ -145,6 +145,12 @@ class LocalTools(
         if (options.contains(LocalToolOption.HistorySearch)) {
             tools.add(historySearchTool(context, conversationId))
         }
+        // 规划与目标：全局常驻，跟助手开了哪些开关无关。
+        // key 用会话 id，新建会话时退回 assistant 会由调用方补上；
+        // 这里 conversationId 为空就退回 "__default__"，UI 侧也要用同一个 key。
+        tools.addAll(me.rerere.rikkahub.data.plan.planTools(conversationId))
+        tools.addAll(me.rerere.rikkahub.data.goal.goalTools(conversationId))
+
         // 技能创作：开开关才给读写四个工具。模型可能一个技能都没勾，
         // 但用户明确要它从零沉淀第一个技能，所以这里独立判断。
         if (options.contains(LocalToolOption.SkillAuthoring)) {
