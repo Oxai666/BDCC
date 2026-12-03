@@ -1,5 +1,6 @@
 package me.rerere.rikkahub.ui.components.message
 
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
@@ -77,6 +78,7 @@ import me.rerere.hugeicons.stroke.MusicNote03
 import me.rerere.hugeicons.stroke.Video01
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.Screen
+import me.rerere.rikkahub.data.plan.ProposedPlanParser
 import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.data.model.AssistantAffectScope
 import me.rerere.rikkahub.data.model.MessageNode
@@ -414,6 +416,22 @@ private fun MessagePartsBlock(
                     is UIMessagePart.Text -> {
                         // 只有正在生成的最后一段文字可能停在没写完的语法上
                         val streamingText = loading && block.index == parts.lastIndex
+                        val planText = if (role == MessageRole.ASSISTANT) {
+                            part.text.replaceRegexes(
+                                assistant = assistant,
+                                scope = AssistantAffectScope.ASSISTANT,
+                                visual = true,
+                            )
+                        } else {
+                            null
+                        }
+                        if (planText != null && planText.contains(ProposedPlanParser.OPEN_TAG)) {
+                            AssistantTextBlock(
+                                text = planText,
+                                onClickCitation = handleClickCitation,
+                                modifier = Modifier.animateContentSize(),
+                            )
+                        } else {
                         val textContent = @Composable {
                             if (role == MessageRole.USER) {
                                 ChatMessageBubble(
@@ -486,6 +504,7 @@ private fun MessagePartsBlock(
                         // Markdown 由 BetterText 渲染，要用它自己的选择容器；生成中也可以选择
                         SelectableContent {
                             textContent()
+                        }
                         }
                     }
 
@@ -684,6 +703,89 @@ private fun ChatMessageCitations(annotations: List<UIMessageAnnotation>) {
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * 助手正文：普通文本交给 MarkdownBlock；里面有 `<proposed_plan>` 块时，
+ * 标签前面的话照常渲染，块本身渲染成一张卡片。
+ */
+@Composable
+private fun AssistantTextBlock(
+    text: String,
+    onClickCitation: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val parsed = remember(text) { me.rerere.rikkahub.data.plan.ProposedPlanParser.parse(text) }
+    if (parsed == null) {
+        MarkdownBlock(content = text, onClickCitation = onClickCitation, modifier = modifier)
+        return
+    }
+    val before = remember(text) {
+        val idx = text.indexOf(me.rerere.rikkahub.data.plan.ProposedPlanParser.OPEN_TAG)
+        if (idx < 0) "" else text.take(idx).trim()
+    }
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (before.isNotBlank()) {
+            MarkdownBlock(content = before, onClickCitation = onClickCitation)
+        }
+        ProposedPlanCard(plan = parsed, onClickCitation = onClickCitation)
+    }
+}
+
+/**
+ * `<proposed_plan>` 渲染成的卡片：主色描边 + 淡主色底，
+ * 跟普通正文区分开——这是「方案」，不是「已经在做的事」。
+ */
+@Composable
+private fun ProposedPlanCard(
+    plan: me.rerere.rikkahub.data.plan.ProposedPlanParser.Parsed,
+    onClickCitation: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.30f),
+        border = androidx.compose.foundation.BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+        ),
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = me.rerere.rikkahub.ui.components.ui.icons.IconMap,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = "方案",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                if (!plan.title.isNullOrBlank()) {
+                    Text(
+                        text = plan.title,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            MarkdownBlock(content = plan.markdown, onClickCitation = onClickCitation)
         }
     }
 }
