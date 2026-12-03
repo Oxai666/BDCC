@@ -523,6 +523,9 @@ private fun ChatPageContent(
                 onToolApproval = { toolCallId, approved, reason ->
                     vm.handleToolApproval(toolCallId, approved, reason)
                 },
+                onToolApprovalAlways = { toolCallId, toolName ->
+                    vm.handleToolApprovalAlways(toolCallId, toolName)
+                },
                 onToolAnswer = { toolCallId, answer ->
                     vm.handleToolAnswer(toolCallId, answer)
                 },

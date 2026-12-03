@@ -46,6 +46,7 @@ val viewModelModule = module {
             backgroundShellManager = get(),
             draftStore = get(),
             appScope = get(),
+            toolApprovalPreferences = get(),
         )
     }
     viewModelOf(::ChatDrawerVM)
