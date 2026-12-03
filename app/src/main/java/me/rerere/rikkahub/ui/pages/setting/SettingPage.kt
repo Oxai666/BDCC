@@ -1,5 +1,6 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import me.rerere.hugeicons.stroke.Shield01
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.widget.Toast
@@ -334,6 +335,21 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                         leadingContent = { CardGroupIcon(HugeIcons.Earth, containerColor = containerColor, contentColor = contentColor) },
                         supportingContent = { Text(stringResource(R.string.setting_page_browser_desc)) },
                         headlineContent = { Text(stringResource(R.string.setting_page_browser)) },
+                    )
+                }
+            }
+
+            item("security") {
+                val containerColor = MaterialTheme.colorScheme.errorContainer
+                val contentColor = MaterialTheme.colorScheme.onErrorContainer
+                CardGroup(
+                    title = { Text(stringResource(R.string.setting_page_security)) },
+                ) {
+                    item(
+                        onClick = { navController.navigate(Screen.SettingToolApprovals) },
+                        leadingContent = { CardGroupIcon(HugeIcons.Shield01, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text(stringResource(R.string.tool_approvals_header)) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_tool_approvals)) },
                     )
                 }
             }

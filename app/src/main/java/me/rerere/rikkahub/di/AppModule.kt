@@ -39,6 +39,8 @@ val appModule = module {
     }
 
     // 子智能体：registry 是纯内存的，engine 依赖它 + 会话仓库 + 设置 + appScope + run 台账。
+    // 工具授权：永久允许名单 + 全局自动批准（YOLO）
+    single { me.rerere.rikkahub.data.preferences.ToolApprovalPreferences(androidContext()) }
     single { me.rerere.rikkahub.subagent.SubAgentRegistry() }
     single { me.rerere.rikkahub.data.agentrun.AgentRunRepository(get()) }
     single {

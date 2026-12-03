@@ -526,6 +526,10 @@ class RouteActivity : ComponentActivity() {
                                 me.rerere.rikkahub.ui.pages.setting.vscreen.VirtualScreenWindowPage()
                             }
 
+                            entry<Screen.SettingToolApprovals> {
+                                me.rerere.rikkahub.ui.pages.setting.SettingToolApprovalsPage()
+                            }
+
                             entry<Screen.SettingSubAgents> {
                                 me.rerere.rikkahub.ui.pages.setting.SettingSubAgentsPage()
                             }
@@ -809,6 +813,10 @@ sealed interface Screen : NavKey {
     /** 虚拟屏幕全屏大窗 */
     @Serializable
     data object VirtualScreenWindow : Screen
+
+    /** 工具授权：永久允许名单 + 自动批准开关 */
+    @Serializable
+    data object SettingToolApprovals : Screen
 
     /** 子代理配置：命名 profile、默认工作区、前台回执 */
     @Serializable
