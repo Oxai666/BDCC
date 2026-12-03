@@ -78,8 +78,8 @@ fun ApiKeyPoolBottomSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val settings by settingsStore.settingsFlow.collectAsStateWithLifecycle()
 
-    val pool = settings.keyPools[providerId].orEmpty()
-    val strategy = settings.keyPoolStrategies[providerId] ?: KeyPoolStrategy.STICKY_UNTIL_FAILURE
+    val pool = settings.keyPools[providerId.toString()].orEmpty()
+    val strategy = settings.keyPoolStrategies[providerId.toString()] ?: KeyPoolStrategy.STICKY_UNTIL_FAILURE
 
     var showSettingsDialog by remember { mutableStateOf(false) }
     var showAddDialog by remember { mutableStateOf(false) }
@@ -89,14 +89,14 @@ fun ApiKeyPoolBottomSheet(
     val reorderableState = rememberReorderableLazyListState(lazyListState) { from, to ->
         val newList = pool.toMutableList().apply { add(to.index, removeAt(from.index)) }
         scope.launch {
-            settingsStore.update { it.copy(keyPools = it.keyPools + (providerId to newList)) }
+            settingsStore.update { it.copy(keyPools = it.keyPools + (providerId.toString() to newList)) }
             resetKeyPoolCursor(providerId.toString())
         }
     }
 
     fun updatePool(next: List<ApiKeyEntry>) {
         scope.launch {
-            settingsStore.update { it.copy(keyPools = it.keyPools + (providerId to next)) }
+            settingsStore.update { it.copy(keyPools = it.keyPools + (providerId.toString() to next)) }
             resetKeyPoolCursor(providerId.toString())
         }
     }
@@ -236,7 +236,7 @@ fun ApiKeyPoolBottomSheet(
             onConfirm = { chosen ->
                 scope.launch {
                     settingsStore.update {
-                        it.copy(keyPoolStrategies = it.keyPoolStrategies + (providerId to chosen))
+                        it.copy(keyPoolStrategies = it.keyPoolStrategies + (providerId.toString() to chosen))
                     }
                     resetKeyPoolCursor(providerId.toString())
                 }

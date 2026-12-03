@@ -51,7 +51,7 @@ fun ApiKeyPoolButton(
     val settings by settingsStore.settingsFlow.collectAsStateWithLifecycle()
     var showSheet by remember { mutableStateOf(false) }
 
-    val pool = settings.keyPools[providerId].orEmpty()
+    val pool = settings.keyPools[providerId.toString()].orEmpty()
     val hasKeys = pool.isNotEmpty()
 
     val buttonHeight = 52.dp

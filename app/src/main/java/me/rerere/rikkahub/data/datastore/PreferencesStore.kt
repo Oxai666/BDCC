@@ -118,6 +118,9 @@ class SettingsStore internal constructor(
         val TRANSLATE_MODEL = stringPreferencesKey("translate_model")
         val ENABLE_SUGGESTION = booleanPreferencesKey("enable_suggestion")
         val ENABLE_WEB_FETCH_TOOLS = booleanPreferencesKey("enable_web_fetch_tools")
+        // 密钥池：providerId(字符串) → 该提供商的 key 列表 / 路由策略
+        val KEY_POOLS = stringPreferencesKey("key_pools")
+        val KEY_POOL_STRATEGIES = stringPreferencesKey("key_pool_strategies")
         val IMAGE_GENERATION_MODEL = stringPreferencesKey("image_generation_model")
         val ENABLE_AUTO_TITLE = booleanPreferencesKey("enable_auto_title")
         val TITLE_PROMPT = stringPreferencesKey("title_prompt")

@@ -87,6 +87,8 @@ internal val SETTINGS_FIELDS: List<SettingsField<*, *>> = with(SettingsStore) {
         plain(DEVELOPER_MODE, Settings::developerMode) { copy(developerMode = it) },
 
         // 模型选择
+        json(KEY_POOLS, Settings::keyPools) { copy(keyPools = it) },
+        json(KEY_POOL_STRATEGIES, Settings::keyPoolStrategies) { copy(keyPoolStrategies = it) },
         json(FAVORITE_MODELS, Settings::favoriteModels) { copy(favoriteModels = it) },
         uuid(SELECT_MODEL, Settings::chatModelId) { copy(chatModelId = it) },
         uuid(FAST_MODEL, Settings::fastModelId) { copy(fastModelId = it) },

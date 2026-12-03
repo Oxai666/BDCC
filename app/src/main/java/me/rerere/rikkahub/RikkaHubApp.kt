@@ -81,15 +81,14 @@ class RikkaHubApp : Application() {
             runCatching {
                 val store = org.koin.core.context.GlobalContext.get()
                     .get<me.rerere.rikkahub.data.datastore.SettingsStore>()
-                Uuid.parse(pid)
-                store.settingsFlow.value.keyPools[Uuid.parse(pid)]
+                store.settingsFlow.value.keyPools[pid]
             }.getOrNull()
         }
         me.rerere.ai.util.KeyPoolRegistry.strategyOf = { pid ->
             runCatching {
                 val store = org.koin.core.context.GlobalContext.get()
                     .get<me.rerere.rikkahub.data.datastore.SettingsStore>()
-                store.settingsFlow.value.keyPoolStrategies[Uuid.parse(pid)]
+                store.settingsFlow.value.keyPoolStrategies[pid]
             }.getOrNull() ?: me.rerere.ai.provider.KeyPoolStrategy.STICKY_UNTIL_FAILURE
         }
         me.rerere.rikkahub.data.ai.tools.local.AgentWorkspace.init(this)
