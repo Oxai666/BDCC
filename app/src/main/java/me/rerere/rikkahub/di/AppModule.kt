@@ -162,6 +162,7 @@ val appModule = module {
             skillManager = get(),
             workspaceRepository = get(),
             backgroundShellManager = get(),
+            toolApprovalPreferences = get(),
         )
     }
 

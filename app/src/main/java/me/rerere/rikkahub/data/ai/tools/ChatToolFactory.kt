@@ -46,6 +46,7 @@ class ChatToolFactory(
     private val skillManager: SkillManager,
     private val workspaceRepository: WorkspaceRepository,
     private val backgroundShellManager: BackgroundShellManager,
+    private val toolApprovalPreferences: me.rerere.rikkahub.data.preferences.ToolApprovalPreferences,
 ) {
     suspend fun createTools(
         settings: Settings,
@@ -108,7 +109,26 @@ class ChatToolFactory(
             tools,
             me.rerere.rikkahub.data.plan.PlanModePolicy.modeOf(assistant),
         )
-        return if (canReadToolOutputs) projected.map(::withOutputTruncation) else projected
+        // 审批闸门：命中任一「已授权」来源就不再询问 ——
+        //   1. 全局自动批准（YOLO）
+        //   2. 永久允许名单（DataStore，设置页可撤销）
+        //   3. 本次会话允许（进程内，切会话/重启失效）
+        // HARDLINE 拦截在工具自己内部，不受这里影响。
+        val yolo = toolApprovalPreferences.currentYolo()
+        val granted = toolApprovalPreferences.current()
+        val gated = projected.map { tool ->
+            val base = tool.needsApproval
+            tool.copy(
+                needsApproval = { input ->
+                    base(input) &&
+                        !yolo &&
+                        tool.name !in granted &&
+                        !me.rerere.rikkahub.data.ai.tools.ToolApprovalAllowList
+                            .isAllowedForChat(conversationId, tool.name)
+                },
+            )
+        }
+        return if (canReadToolOutputs) gated.map(::withOutputTruncation) else gated
     }
 
     private fun withOutputTruncation(tool: Tool): Tool {
