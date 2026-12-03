@@ -306,6 +306,15 @@ private fun createShellTool(
     execute = {
         val params = it.jsonObject
         val command = params.string("command") ?: error("command is required")
+        // HARDLINE：工作区 shell 也过一遍，rm -rf / 这类照样拦
+        me.rerere.rikkahub.data.ai.tools.HardlineCommandGuard.checkCommand(command)?.let { blocked ->
+            return@Tool listOf(
+                me.rerere.ai.ui.UIMessagePart.Text(
+                    me.rerere.rikkahub.data.ai.tools.ToolErrors
+                        .envelopeFor(error = "blocked_by_hardline", message = blocked).toString(),
+                ),
+            )
+        }
         val cwd = layout.relativeToWorkspace(params.string("cwd") ?: defaultCwd.orEmpty())
         val runInBackground = params.string("run_in_background")?.toBooleanStrictOrNull() ?: false
         val output = if (runInBackground && background != null) {

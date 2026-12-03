@@ -83,7 +83,17 @@ internal fun buildRootShellTool(): Tool = Tool(
         val timeoutMs = (input.jsonObject["timeout_ms"]?.jsonPrimitive?.intOrNull
             ?: RootShell.defaultTimeoutMs.toInt()).toLong()
             .coerceIn(RootShell.minTimeoutMs, RootShell.maxTimeoutMs)
-
+        // root 也要过 HARDLINE：rm -rf /、mkfs、dd 到块设备这些照样拦
+        me.rerere.rikkahub.data.ai.tools.HardlineCommandGuard.checkCommand(command)?.let { blocked ->
+            return@Tool listOf(
+                UIMessagePart.Text(
+                    buildJsonObject {
+                        put("error", "blocked_by_hardline")
+                        put("detail", blocked)
+                    }.toString(),
+                ),
+            )
+        }
         val result = RootShell.exec(command, timeoutMs)
         val payload = buildJsonObject {
             put("exit_code", result.exitCode)
