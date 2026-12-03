@@ -205,6 +205,14 @@ fun BrowserMiniChat(
                         )
                     },
                     onCollapse = { expanded = false },
+                    onToolApproval = { toolCallId, approved, reason ->
+                        chatService.handleToolApproval(
+                            conversationId = conversationId,
+                            toolCallId = toolCallId,
+                            approved = approved,
+                            reason = reason,
+                        )
+                    },
                     onStop = { scope.launch { chatService.stopGeneration(conversationId) } },
                     model = chatModel,
                     canContinue = canContinue,
@@ -307,6 +315,8 @@ private fun BrowserMiniChatCard(
     onRegenerate: (UIMessage) -> Unit,
     onFork: (UIMessage) -> Unit,
     onDelete: (UIMessage) -> Unit,
+    /** 工具审批：小窗里点批准/拒绝后转给 ChatService，由调用方提供 */
+    onToolApproval: (toolCallId: String, approved: Boolean, reason: String) -> Unit,
 ) {
     var input by remember { mutableStateOf("") }
     val cardContext = LocalContext.current
@@ -418,12 +428,7 @@ private fun BrowserMiniChatCard(
                             // 小窗里的工具审批：批准 / 拒绝直接转给 ChatService，
                             // 复用主聊天页那条链路（含 YOLO 与永久允许的判定）
                             onToolApproval = { toolCallId, approved, reason ->
-                                chatService.handleToolApproval(
-                                    conversationId = conversationId,
-                                    toolCallId = toolCallId,
-                                    approved = approved,
-                                    reason = reason,
-                                )
+                                onToolApproval(toolCallId, approved, reason)
                             },
                         )
                     }
