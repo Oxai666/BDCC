@@ -299,7 +299,7 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                 ) {
                     item(
                         onClick = { navController.navigate(Screen.SettingRoot) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Bash, containerColor = containerColor, contentColor = contentColor) },
+                        leadingContent = { CardGroupIcon(androidx.compose.ui.res.painterResource(R.drawable.ic_root), containerColor = containerColor, contentColor = contentColor) },
                         supportingContent = { Text(stringResource(R.string.setting_page_root_desc)) },
                         headlineContent = { Text(stringResource(R.string.setting_page_root)) },
                     )
