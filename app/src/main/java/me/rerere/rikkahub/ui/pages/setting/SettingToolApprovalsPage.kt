@@ -78,11 +78,11 @@ fun SettingToolApprovalsPage() {
             onDismissRequest = { pendingYoloEnable = false },
             title = {
                 Text(
-                    text = stringResource(R.string.tool_approvals_yolo_dialog_title),
+                    text = stringResource(R.string.setting_page_tool_approvals_yolo_dialog_title),
                     fontWeight = FontWeight.Bold,
                 )
             },
-            text = { Text(stringResource(R.string.tool_approvals_yolo_dialog_body)) },
+            text = { Text(stringResource(R.string.setting_page_tool_approvals_yolo_dialog_body)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -91,14 +91,14 @@ fun SettingToolApprovalsPage() {
                     },
                 ) {
                     Text(
-                        text = stringResource(R.string.tool_approvals_yolo_dialog_confirm),
+                        text = stringResource(R.string.setting_page_tool_approvals_yolo_dialog_confirm),
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingYoloEnable = false }) {
-                    Text(stringResource(R.string.tool_approvals_cancel))
+                    Text(stringResource(R.string.common_cancel))
                 }
             },
         )
@@ -106,30 +106,30 @@ fun SettingToolApprovalsPage() {
 
     RikkaConfirmDialog(
         show = pendingRevoke.isShowing,
-        title = stringResource(R.string.tool_approvals_revoke_confirm_title),
-        confirmText = stringResource(R.string.tool_approvals_revoke),
-        dismissText = stringResource(R.string.tool_approvals_cancel),
+        title = stringResource(R.string.setting_page_tool_approvals_revoke_confirm_title),
+        confirmText = stringResource(R.string.setting_page_tool_approvals_revoke),
+        dismissText = stringResource(R.string.common_cancel),
         onConfirm = {
             val target = pendingRevoke.confirm()
             if (target != null) scope.launch { prefs.revoke(target) }
         },
         onDismiss = { pendingRevoke.dismiss() },
     ) {
-        Text(stringResource(R.string.tool_approvals_revoke_confirm_message, pendingRevoke.pending.orEmpty()))
+        Text(stringResource(R.string.setting_page_tool_approvals_revoke_confirm_message, pendingRevoke.pending.orEmpty()))
     }
 
     RikkaConfirmDialog(
         show = pendingRevokeAll.isShowing,
-        title = stringResource(R.string.tool_approvals_revoke_all_confirm_title),
-        confirmText = stringResource(R.string.tool_approvals_revoke_all),
-        dismissText = stringResource(R.string.tool_approvals_cancel),
+        title = stringResource(R.string.setting_page_tool_approvals_revoke_all_confirm_title),
+        confirmText = stringResource(R.string.setting_page_tool_approvals_revoke_all),
+        dismissText = stringResource(R.string.common_cancel),
         onConfirm = {
             pendingRevokeAll.confirm()
             scope.launch { prefs.revokeAll() }
         },
         onDismiss = { pendingRevokeAll.dismiss() },
     ) {
-        Text(stringResource(R.string.tool_approvals_revoke_all_confirm_message, granted.size))
+        Text(stringResource(R.string.setting_page_tool_approvals_revoke_all_confirm_message, granted.size))
     }
 
     Scaffold(
@@ -175,14 +175,14 @@ fun SettingToolApprovalsPage() {
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         Text(
-                            text = stringResource(R.string.tool_approvals_yolo_title),
+                            text = stringResource(R.string.setting_page_tool_approvals_yolo_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = onContainer,
                         )
                         Text(
                             text = stringResource(
-                                if (yolo) R.string.tool_approvals_yolo_on else R.string.tool_approvals_yolo_off,
+                                if (yolo) R.string.setting_page_tool_approvals_yolo_on else R.string.setting_page_tool_approvals_yolo_off,
                             ),
                             style = MaterialTheme.typography.bodySmall,
                             color = onContainer,
@@ -208,7 +208,7 @@ fun SettingToolApprovalsPage() {
 
             item {
                 Text(
-                    text = stringResource(R.string.tool_approvals_header),
+                    text = stringResource(R.string.setting_page_tool_approvals_header),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -218,7 +218,7 @@ fun SettingToolApprovalsPage() {
             if (granted.isEmpty()) {
                 item {
                     Text(
-                        text = stringResource(R.string.tool_approvals_empty),
+                        text = stringResource(R.string.setting_page_tool_approvals_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp),
@@ -236,7 +236,7 @@ fun SettingToolApprovalsPage() {
                                     IconButton(onClick = { pendingRevoke.request(toolName) }) {
                                         Icon(
                                             imageVector = HugeIcons.Cancel01,
-                                            contentDescription = stringResource(R.string.tool_approvals_revoke),
+                                            contentDescription = stringResource(R.string.setting_page_tool_approvals_revoke),
                                         )
                                     }
                                 },
@@ -249,7 +249,7 @@ fun SettingToolApprovalsPage() {
                         onClick = { pendingRevokeAll.request() },
                         modifier = Modifier.padding(horizontal = 16.dp),
                     ) {
-                        Text(stringResource(R.string.tool_approvals_revoke_all))
+                        Text(stringResource(R.string.setting_page_tool_approvals_revoke_all))
                     }
                 }
             }

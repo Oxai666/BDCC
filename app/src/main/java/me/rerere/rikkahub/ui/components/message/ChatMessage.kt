@@ -199,7 +199,6 @@ fun ChatMessage(
                 loading = loading,
                 model = model,
                 onToolApproval = onToolApproval,
-                onToolApprovalAlways = onToolApprovalAlways,
                 onToolAnswer = onToolAnswer,
                 onUserMessageClick = if (message.role == MessageRole.USER) onEdit else null,
             )
@@ -393,7 +392,6 @@ private fun MessagePartsBlock(
                                         assistant = assistant,
                                         onToolApproval = onToolApproval,
                                         onToolApprovalAlways = onToolApprovalAlways,
-                onToolApprovalAlways = onToolApprovalAlways,
                                                                 onToolAnswer = onToolAnswer,
                                     )
                                 }

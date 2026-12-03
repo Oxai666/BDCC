@@ -354,7 +354,7 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                     item(
                         onClick = { navController.navigate(Screen.SettingToolApprovals) },
                         leadingContent = { CardGroupIcon(HugeIcons.Shield01, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.tool_approvals_yolo_off)) },
+                        supportingContent = { Text(stringResource(R.string.setting_page_tool_approvals_yolo_off)) },
                         headlineContent = { Text(stringResource(R.string.setting_page_tool_approvals)) },
                     )
                 }

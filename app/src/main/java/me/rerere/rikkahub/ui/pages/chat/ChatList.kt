@@ -163,7 +163,6 @@ fun ChatList(
                 onTranslate = onTranslate,
                 onClearTranslation = onClearTranslation,
                 onToolApproval = onToolApproval,
-                onToolApprovalAlways = onToolApprovalAlways,
                 onToolAnswer = onToolAnswer,
                 onToggleFavorite = onToggleFavorite,
                 onConversationSystemPromptChange = onConversationSystemPromptChange,
@@ -408,7 +407,6 @@ private fun ChatListNormal(
                             onClearTranslation = onClearTranslation,
                             onToolApproval = onToolApproval,
                             onToolApprovalAlways = onToolApprovalAlways,
-                onToolApprovalAlways = onToolApprovalAlways,
                                         onToolAnswer = onToolAnswer,
                             lastMessage = index == lastMessageIndex,
                         )
