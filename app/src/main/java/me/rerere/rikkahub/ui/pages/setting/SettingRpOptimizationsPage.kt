@@ -130,12 +130,6 @@ fun SettingRpOptimizationsPage(vm: SettingVM = koinViewModel()) {
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        // 当前渲染引擎的能力边界，写清楚免得配了看不到效果
-                        Text(
-                            text = stringResource(R.string.setting_rp_engine_note),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.error,
-                        )
                         
                         // Supported patterns section
                         Text(
@@ -147,9 +141,6 @@ fun SettingRpOptimizationsPage(vm: SettingVM = koinViewModel()) {
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             listOf(
-                                "*" to stringResource(R.string.setting_rp_italic),
-                                "**" to stringResource(R.string.setting_rp_bold),
-                                "~~" to stringResource(R.string.setting_rp_strikethrough),
                                 "`" to stringResource(R.string.setting_rp_inline_code),
                                 "#" to stringResource(R.string.setting_rp_heading_level, 1),
                                 "##" to stringResource(R.string.setting_rp_heading_level, 2),
@@ -159,8 +150,6 @@ fun SettingRpOptimizationsPage(vm: SettingVM = koinViewModel()) {
                                 "######" to stringResource(R.string.setting_rp_heading_level, 6),
                                 ">" to stringResource(R.string.setting_rp_blockquotes)
                             ).forEach { (pattern, desc) ->
-                                // 行内三种（* / ** / ~~）的规则能存，但 BetterText 的
-                                // MarkdownTheme 没有对应字段，颜色应用不上。
                                 Row(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     verticalAlignment = Alignment.CenterVertically

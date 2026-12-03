@@ -134,6 +134,17 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
+                CardGroup {
+                    item(
+                        onClick = { navController.navigate(Screen.SettingRpOptimizations) },
+                        headlineContent = { Text(stringResource(R.string.setting_rp_optimizations_title)) },
+                        supportingContent = { Text(stringResource(R.string.setting_display_rp_optimizations_desc)) },
+                        trailingContent = { Icon(HugeIcons.ArrowRight01, null) },
+                    )
+                }
+            }
+
+            item {
                 CardGroup(
                     title = { Text(stringResource(R.string.setting_page_message_display_settings)) },
                 ) {
@@ -177,15 +188,6 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
             }
 
             item {
-                CardGroup {
-                    item(
-                        onClick = { navController.navigate(Screen.SettingRpOptimizations) },
-                        headlineContent = { Text(stringResource(R.string.setting_rp_optimizations_title)) },
-                        supportingContent = { Text(stringResource(R.string.setting_display_rp_optimizations_desc)) },
-                        trailingContent = { Icon(HugeIcons.ArrowRight01, null) },
-                    )
-                }
-
                 CardGroup {
                     switchItem(
                         checked = displaySetting.showModelIcon,
