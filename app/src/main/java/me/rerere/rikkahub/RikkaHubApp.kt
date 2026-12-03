@@ -72,6 +72,8 @@ class RikkaHubApp : Application() {
         // 压缩存档：把压缩前的完整对话落到 files/compaction，history_search 工具读它
         me.rerere.rikkahub.data.compaction.CompactionArchive.init(this)
         // 目标与计划：JSON 文件持久化，进程重启要恢复
+        // 文件管理器的 `~` 展开依赖这个：不初始化会在首个 list_files 直接抛异常
+        me.rerere.rikkahub.data.ai.tools.local.AgentWorkspace.init(this)
         me.rerere.rikkahub.data.goal.GoalStore.init(this)
         me.rerere.rikkahub.data.plan.PlanStore.init(this)
         // Restore files and settings before eager Koin singletons or workers can access them.
