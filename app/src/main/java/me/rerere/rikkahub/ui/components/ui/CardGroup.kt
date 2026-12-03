@@ -204,8 +204,7 @@ fun CardGroupIcon(
 
 // 标题行右侧显示当前取值的小标签，比如滑块的数值
 @Composable
-fun CardGroupValue(
-    text: String,
+fun CardGroupValue(    text: String,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -391,5 +390,38 @@ private fun CardGroupPreview() {
                 )
             }
         }
+    }
+}
+
+/** 同上，但图标来自图片资源（painterResource）。 */
+@Composable
+fun CardGroupIcon(
+    painter: androidx.compose.ui.graphics.painter.Painter,
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+    contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+) {
+    val animatedContainerColor by animateColorAsState(
+        targetValue = containerColor,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "CardGroupIconContainer",
+    )
+    val animatedContentColor by animateColorAsState(
+        targetValue = contentColor,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "CardGroupIconContent",
+    )
+    Box(
+        modifier = modifier
+            .size(40.dp)
+            .background(animatedContainerColor, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = painter,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+            tint = animatedContentColor,
+        )
     }
 }

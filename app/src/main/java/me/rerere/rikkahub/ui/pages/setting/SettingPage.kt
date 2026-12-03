@@ -317,7 +317,7 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                     )
                     item(
                         onClick = { navController.navigate(Screen.SettingVirtualScreen) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Fullscreen, containerColor = containerColor, contentColor = contentColor) },
+                        leadingContent = { CardGroupIcon(androidx.compose.ui.res.painterResource(R.drawable.ic_virtual_screen), containerColor = containerColor, contentColor = contentColor) },
                         supportingContent = { Text(stringResource(R.string.setting_page_virtual_screen_desc)) },
                         headlineContent = { Text(stringResource(R.string.setting_page_virtual_screen)) },
                     )
@@ -353,7 +353,7 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                     )
                     item(
                         onClick = { navController.navigate(Screen.SettingToolApprovals) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Shield01, containerColor = containerColor, contentColor = contentColor) },
+                        leadingContent = { CardGroupIcon(androidx.compose.ui.res.painterResource(R.drawable.ic_auto_approve), containerColor = containerColor, contentColor = contentColor) },
                         supportingContent = { Text(stringResource(R.string.setting_page_tool_approvals_yolo_off)) },
                         headlineContent = { Text(stringResource(R.string.setting_page_tool_approvals)) },
                     )
