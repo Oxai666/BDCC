@@ -949,10 +949,10 @@
   <string name="key_pool_strategy_section">Routing strategy</string>
   <string name="key_pool_strategy_sticky">Stay on current (default)</string>
   <string name="key_pool_strategy_sticky_desc">Keep using the current working key; switch only when it fails.</string>
-  <string name="key_pool_strategy_priority">Priority order</string>
-  <string name="key_pool_strategy_priority_desc">Always prefer the top key; fall back only when earlier ones fail.</string>
-  <string name="key_pool_strategy_round_robin">Round robin</string>
-  <string name="key_pool_strategy_round_robin_desc">Rotate across available keys to spread volume and avoid rate limits.</string>
+  <string name="key_pool_strategy_priority">Round robin</string>
+  <string name="key_pool_strategy_priority_desc">Use the next key in the list on every request, cycling through them.</string>
+  <string name="key_pool_strategy_round_robin">Random</string>
+  <string name="key_pool_strategy_round_robin_desc">Pick a random key from the available ones on every request.</string>
 <string name="setting_provider_page_api_key">API Key</string>
   <string name="setting_provider_page_api_path">API Path</string>
   <string name="setting_provider_page_avaliable_models">Avaliable Models</string>

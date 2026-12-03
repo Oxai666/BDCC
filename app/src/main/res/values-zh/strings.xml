@@ -918,10 +918,10 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="key_pool_strategy_section">路由策略</string>
   <string name="key_pool_strategy_sticky">保持当前（默认）</string>
   <string name="key_pool_strategy_sticky_desc">一直使用当前可用的密钥，遇到错误时才切换到下一个可用密钥。</string>
-  <string name="key_pool_strategy_priority">按优先级顺序</string>
-  <string name="key_pool_strategy_priority_desc">优先使用列表最上方的密钥，仅在前序密钥失败时才使用备用密钥。</string>
-  <string name="key_pool_strategy_round_robin">轮换切换</string>
-  <string name="key_pool_strategy_round_robin_desc">每次请求轮流切换可用密钥，分散调用量并避免达到速率限制。</string>
+  <string name="key_pool_strategy_priority">轮询</string>
+  <string name="key_pool_strategy_priority_desc">每次请求依次使用列表中的下一个密钥，循环轮转。</string>
+  <string name="key_pool_strategy_round_robin">随机</string>
+  <string name="key_pool_strategy_round_robin_desc">每次请求从可用密钥中随机挑一个。</string>
 <string name="setting_provider_page_api_key">API Key</string>
   <string name="setting_provider_page_api_path">API 路径</string>
   <string name="setting_provider_page_avaliable_models">可用模型</string>

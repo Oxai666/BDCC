@@ -35,8 +35,8 @@ object KeyPoolRegistry {
  * 按策略从池里挑一个 key。
  *
  * - [KeyPoolStrategy.STICKY_UNTIL_FAILURE]：粘住上次用的那个；上次失效（被禁用/被删）才换下一个。
- * - [KeyPoolStrategy.PRIORITY_FAILOVER]：永远优先列表靠前的，只有它不可用才往下找。
- * - [KeyPoolStrategy.ROUND_ROBIN]：每次请求往后挪一格，用来摊平配额。
+ * - [KeyPoolStrategy.PRIORITY_FAILOVER]：轮询 —— 每次请求往后挪一格，循环轮转。
+ * - [KeyPoolStrategy.ROUND_ROBIN]：随机 —— 每次从可用密钥里随机挑一个。
  *
  * 这里不记录健康状态与冷却（那需要跨进程持久化与失败上报）；
  * 只按「列表顺序 + 轮转指针」做选择，够用且行为可预测。
@@ -50,18 +50,21 @@ internal object KeyPoolPicker {
     fun pick(pool: List<ApiKeyEntry>, providerId: String, strategy: KeyPoolStrategy): ApiKeyEntry {
         if (pool.size == 1) return pool.first()
         return when (strategy) {
-            KeyPoolStrategy.PRIORITY_FAILOVER -> pool.first()
-
+            // 粘住当前这个，只有它被删/被禁用（池变了）才会换
             KeyPoolStrategy.STICKY_UNTIL_FAILURE -> {
                 val cursor = cursors[providerId] ?: 0
                 pool.getOrNull(cursor % pool.size) ?: pool.first()
             }
 
-            KeyPoolStrategy.ROUND_ROBIN -> {
+            // 轮询：每次往后挪一格，循环轮转
+            KeyPoolStrategy.PRIORITY_FAILOVER -> {
                 val next = ((cursors[providerId] ?: 0) + 1) % pool.size
                 cursors[providerId] = next
                 pool[next]
             }
+
+            // 随机
+            KeyPoolStrategy.ROUND_ROBIN -> pool.random()
         }
     }
 
