@@ -174,6 +174,15 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
 
             item {
                 CardGroup {
+                    item(
+                        onClick = { navController.navigate(Screen.SettingRpOptimizations) },
+                        headlineContent = { Text(stringResource(R.string.setting_rp_optimizations_title)) },
+                        supportingContent = { Text(stringResource(R.string.setting_display_rp_optimizations_desc)) },
+                        trailingContent = { Icon(HugeIcons.ArrowRight01, null) },
+                    )
+                }
+
+                CardGroup {
                     switchItem(
                         checked = displaySetting.showModelIcon,
                         onCheckedChange = { updateDisplaySetting(displaySetting.copy(showModelIcon = it)) },

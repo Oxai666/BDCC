@@ -510,6 +510,10 @@ class RouteActivity : ComponentActivity() {
                                 me.rerere.rikkahub.ui.pages.setting.termux.SettingTermuxPage()
                             }
 
+                            entry<Screen.SettingRpOptimizations> {
+                                me.rerere.rikkahub.ui.pages.setting.SettingRpOptimizationsPage()
+                            }
+
                             entry<Screen.SettingBrowser> {
                                 me.rerere.rikkahub.ui.pages.setting.browser.SettingBrowserPage()
                             }
@@ -789,6 +793,10 @@ sealed interface Screen : NavKey {
     /** Termux 控制台：超时、输出上限、默认工作目录、验证 */
     @Serializable
     data object SettingTermux : Screen
+
+    /** RP 优化：自定义 Markdown 元素颜色 */
+    @Serializable
+    data object SettingRpOptimizations : Screen
 
     /** 浏览器：子工具开关、搜索引擎、打开入口 */
     @Serializable

@@ -158,6 +158,14 @@ enum class ConversationSortOrder {
 }
 
 @Serializable
+@Serializable
+data class RpStyleRule(
+    val id: String = Uuid.random().toString(),
+    val pattern: String = "*",
+    val colorHex: String = "#808080",
+    val enabled: Boolean = true,
+)
+
 data class DisplaySetting(
     val userAvatar: Avatar = Avatar.Dummy,
     val userNickname: String = "",
@@ -201,6 +209,7 @@ data class DisplaySetting(
     val enableVolumeKeyScroll: Boolean = false,
     val volumeKeyScrollRatio: Float = 1.0f,
     val conversationSortOrder: ConversationSortOrder = ConversationSortOrder.UPDATE_TIME,
+    val rpStyleRules: List<RpStyleRule> = emptyList(),
 )
 
 @Serializable

@@ -145,19 +145,38 @@ fun MarkdownBlock(
 ) {
     val enableLatexRendering = LocalSettings.current.displaySetting.enableLatexRendering
     val enableQuoteHighlight = LocalSettings.current.displaySetting.enableQuoteHighlight
+    // RP 优化：自定义 Markdown 元素的颜色（标题 1-6、内联代码、块引用）
+    val rpRules = LocalSettings.current.displaySetting.rpStyleRules.filter { it.enabled }
     val fontSize = LocalTextStyle.current.merge(style).fontSize
     val density = LocalDensity.current
     val quoteColor = MaterialTheme.colorScheme.tertiary
     val defaultTheme = MaterialMarkdownDefaults.theme(style)
-    val theme = remember(defaultTheme, fontSize, density, enableQuoteHighlight, quoteColor) {
+    val theme = remember(
+        defaultTheme, fontSize, density, enableQuoteHighlight, quoteColor,
+        rpRules,
+    ) {
+        fun ruleColor(pattern: String): Color? =
+            rpRules.firstOrNull { it.pattern == pattern }
+                ?.let { runCatching { Color(android.graphics.Color.parseColor(it.colorHex)) }.getOrNull() }
+
+        val headingColors = (1..6).map { level -> ruleColor("#".repeat(level)) }
         defaultTheme.copy(
             inlineCode = defaultTheme.inlineCode.copy(
                 fontFamily = JetbrainsMono,
                 fontFeatureSettings = "'calt' 0, 'liga' 0, 'clig' 0",
+                color = ruleColor("`") ?: defaultTheme.inlineCode.color,
             ),
             // 段落间距跟随字号，调整字体大小时保持比例
             blockSpacing = if (fontSize.isSp) with(density) { fontSize.toDp() } else defaultTheme.blockSpacing,
-            quotedText = SpanStyle(color = quoteColor).takeIf { enableQuoteHighlight },
+            headings = defaultTheme.headings.mapIndexed { index, textStyle ->
+                val custom = headingColors.getOrNull(index)
+                if (custom != null) textStyle.copy(color = custom) else textStyle
+            },
+            quotedText = when {
+                ruleColor(">") != null -> SpanStyle(color = ruleColor(">")!!)
+                enableQuoteHighlight -> SpanStyle(color = quoteColor)
+                else -> null
+            },
         )
     }
 
