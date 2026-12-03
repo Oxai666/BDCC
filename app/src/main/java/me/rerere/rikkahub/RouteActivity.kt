@@ -510,6 +510,14 @@ class RouteActivity : ComponentActivity() {
                                 me.rerere.rikkahub.ui.pages.setting.termux.SettingTermuxPage()
                             }
 
+                            entry<Screen.SettingVirtualScreen> {
+                                me.rerere.rikkahub.ui.pages.setting.vscreen.SettingVirtualScreenPage()
+                            }
+
+                            entry<Screen.VirtualScreenWindow> {
+                                me.rerere.rikkahub.ui.pages.setting.vscreen.VirtualScreenWindowPage()
+                            }
+
                             entry<Screen.SettingSubAgents> {
                                 me.rerere.rikkahub.ui.pages.setting.SettingSubAgentsPage()
                             }
@@ -777,6 +785,14 @@ sealed interface Screen : NavKey {
     /** Termux 控制台：超时、输出上限、默认工作目录、验证 */
     @Serializable
     data object SettingTermux : Screen
+
+    /** 虚拟屏幕：VirtualDisplay 控制台 */
+    @Serializable
+    data object SettingVirtualScreen : Screen
+
+    /** 虚拟屏幕全屏大窗 */
+    @Serializable
+    data object VirtualScreenWindow : Screen
 
     /** 子代理配置：命名 profile、默认工作区、前台回执 */
     @Serializable

@@ -151,6 +151,10 @@ class LocalTools(
         tools.addAll(me.rerere.rikkahub.data.plan.planTools(conversationId))
         tools.addAll(me.rerere.rikkahub.data.goal.goalTools(conversationId))
 
+        // 虚拟屏幕：需要 root，工具内部自己检查
+        if (options.contains(LocalToolOption.VirtualScreen)) {
+            tools.add(virtualScreenTool(context))
+        }
         // 技能创作：开开关才给读写四个工具。模型可能一个技能都没勾，
         // 但用户明确要它从零沉淀第一个技能，所以这里独立判断。
         if (options.contains(LocalToolOption.SkillAuthoring)) {

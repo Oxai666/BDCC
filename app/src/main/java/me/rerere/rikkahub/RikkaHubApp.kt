@@ -130,6 +130,10 @@ class RikkaHubApp : Application() {
         // Resume media generations interrupted by the last process death
         resumeMediaCreations()
         resumeMemoryConsolidation()
+        // 虚拟屏 helper 是独立进程，App 被回收后靠它把状态认回来
+        get<AppScope>().launch(Dispatchers.IO) {
+            runCatching { me.rerere.rikkahub.data.vscreen.VirtualScreenManager.restore(this@RikkaHubApp) }
+        }
 
         // Increment launch count
         incrementLaunchCount()

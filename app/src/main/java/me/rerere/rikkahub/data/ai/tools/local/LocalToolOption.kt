@@ -113,4 +113,14 @@ sealed class LocalToolOption {
     @Serializable
     @SerialName("skill_authoring")
     data object SkillAuthoring : LocalToolOption()
+
+    /**
+     * virtual_screen：开一块额外的虚拟显示器并截图。
+     *
+     * 需要 root：createVirtualDisplay 要 CAPTURE_VIDEO_OUTPUT，
+     * 实际动作在 su 拉起的独立进程里。
+     */
+    @Serializable
+    @SerialName("virtual_screen")
+    data object VirtualScreen : LocalToolOption()
 }
