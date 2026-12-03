@@ -339,21 +339,6 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                 }
             }
 
-            item("security") {
-                val containerColor = MaterialTheme.colorScheme.errorContainer
-                val contentColor = MaterialTheme.colorScheme.onErrorContainer
-                CardGroup(
-                    title = { Text(stringResource(R.string.setting_page_security)) },
-                ) {
-                    item(
-                        onClick = { navController.navigate(Screen.SettingToolApprovals) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Shield01, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.tool_approvals_header)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_tool_approvals)) },
-                    )
-                }
-            }
-
             item("automation") {
                 val containerColor = MaterialTheme.colorScheme.primaryContainer
                 val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -365,6 +350,12 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                         leadingContent = { CardGroupIcon(HugeIcons.GitFork, containerColor = containerColor, contentColor = contentColor) },
                         supportingContent = { Text(stringResource(R.string.setting_page_sub_agents_desc)) },
                         headlineContent = { Text(stringResource(R.string.setting_page_sub_agents)) },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.SettingToolApprovals) },
+                        leadingContent = { CardGroupIcon(HugeIcons.Shield01, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text(stringResource(R.string.tool_approvals_yolo_off)) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_tool_approvals)) },
                     )
                 }
             }

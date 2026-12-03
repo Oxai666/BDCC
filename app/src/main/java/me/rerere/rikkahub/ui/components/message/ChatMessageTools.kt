@@ -137,8 +137,6 @@ fun ChainOfThoughtScope.ChatMessageToolStep(
     loading: Boolean = false,
     assistant: Assistant? = null,
     onToolApproval: ((toolCallId: String, approved: Boolean, reason: String) -> Unit)? = null,
-    /** 「永久允许」：批准并把该工具写进全局名单 */
-    onToolApprovalAlways: ((toolCallId: String, toolName: String) -> Unit)? = null,
     onToolAnswer: ((toolCallId: String, answer: String) -> Unit)? = null,
 ) {
     // ask_user 是交互式问答流程, 不走注册式渲染框架
@@ -233,18 +231,6 @@ fun ChainOfThoughtScope.ChatMessageToolStep(
                             contentDescription = stringResource(R.string.chat_message_tool_approve),
                             modifier = Modifier.size(14.dp)
                         )
-                    }
-                    if (onToolApprovalAlways != null) {
-                        FilledTonalIconButton(
-                            onClick = { onToolApprovalAlways.invoke(tool.toolCallId, tool.toolName) },
-                            modifier = Modifier.size(28.dp),
-                        ) {
-                            Icon(
-                                imageVector = HugeIcons.Shield01,
-                                contentDescription = stringResource(R.string.chat_message_tool_approve_always),
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
                     }
                 }
             }

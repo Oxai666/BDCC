@@ -83,7 +83,6 @@ class ChatVM(
     private val backgroundShellManager: BackgroundShellManager,
     private val draftStore: ChatDraftStore,
     private val appScope: AppScope,
-    private val toolApprovalPreferences: me.rerere.rikkahub.data.preferences.ToolApprovalPreferences,
 ) : ViewModel() {
     private val _conversationId: Uuid = Uuid.parse(id)
     val conversation: StateFlow<Conversation> = chatService.getConversationFlow(_conversationId)
@@ -482,14 +481,6 @@ class ChatVM(
     ) {
         analytics.logEvent("ai_tool_approval", null)
         chatService.handleToolApproval(_conversationId, toolCallId, approved, reason)
-    }
-
-    /** 「永久允许」：本次批准 + 写进全局名单，之后同名工具不再询问。 */
-    fun handleToolApprovalAlways(toolCallId: String, toolName: String) {
-        handleToolApproval(toolCallId, true, "")
-        viewModelScope.launch {
-            runCatching { toolApprovalPreferences.grantAlways(toolName) }
-        }
     }
 
     fun handleToolAnswer(
