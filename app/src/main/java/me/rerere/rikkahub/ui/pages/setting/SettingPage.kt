@@ -236,23 +236,20 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                         supportingContent = { Text(stringResource(R.string.setting_page_extensions_desc)) },
                         headlineContent = { Text(stringResource(R.string.setting_page_extensions)) },
                     )
+                }
+            }
+
+            item("externalTools") {
+                val containerColor = MaterialTheme.colorScheme.secondaryContainer
+                val contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                CardGroup(
+                    title = { Text(stringResource(R.string.setting_page_external_tools)) },
+                ) {
                     item(
                         onClick = { navController.navigate(Screen.SettingRoot) },
                         leadingContent = { CardGroupIcon(HugeIcons.Bash, containerColor = containerColor, contentColor = contentColor) },
                         supportingContent = { Text(stringResource(R.string.setting_page_root_desc)) },
                         headlineContent = { Text(stringResource(R.string.setting_page_root)) },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.SettingBrowser) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Earth, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_browser_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_browser)) },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.SettingVirtualScreen) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Fullscreen, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_virtual_screen_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_virtual_screen)) },
                     )
                     item(
                         onClick = { navController.navigate(Screen.SettingShizuku) },
@@ -266,6 +263,36 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                         supportingContent = { Text(stringResource(R.string.setting_page_termux_desc)) },
                         headlineContent = { Text(stringResource(R.string.setting_page_termux)) },
                     )
+                    item(
+                        onClick = { navController.navigate(Screen.SettingVirtualScreen) },
+                        leadingContent = { CardGroupIcon(HugeIcons.Fullscreen, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text(stringResource(R.string.setting_page_virtual_screen_desc)) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_virtual_screen)) },
+                    )
+                }
+            }
+
+            item("browser") {
+                val containerColor = MaterialTheme.colorScheme.tertiaryContainer
+                val contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                CardGroup(
+                    title = { Text(stringResource(R.string.setting_page_browser_group)) },
+                ) {
+                    item(
+                        onClick = { navController.navigate(Screen.SettingBrowser) },
+                        leadingContent = { CardGroupIcon(HugeIcons.Earth, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text(stringResource(R.string.setting_page_browser_desc)) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_browser)) },
+                    )
+                }
+            }
+
+            item("automation") {
+                val containerColor = MaterialTheme.colorScheme.primaryContainer
+                val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                CardGroup(
+                    title = { Text(stringResource(R.string.setting_page_automation)) },
+                ) {
                     item(
                         onClick = { navController.navigate(Screen.SettingSubAgents) },
                         leadingContent = { CardGroupIcon(HugeIcons.GitFork, containerColor = containerColor, contentColor = contentColor) },
