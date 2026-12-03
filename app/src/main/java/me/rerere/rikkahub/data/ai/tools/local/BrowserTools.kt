@@ -1999,11 +1999,33 @@ fun browserPressKeyTool(): Tool = Tool(
                             val js = """(function(){
                                 try {
                                     var el = document.activeElement || document.body;
-                                    var down = new KeyboardEvent('keydown', {key:${jsString(key)}, bubbles:true, cancelable:true});
-                                    var up = new KeyboardEvent('keyup', {key:${jsString(key)}, bubbles:true, cancelable:true});
-                                    el.dispatchEvent(down);
-                                    el.dispatchEvent(up);
-                                    return JSON.stringify({pressed:true});
+                                    var KEY_CODES = {
+                                        'Enter':13,'Tab':9,'Escape':27,'Backspace':8,'Delete':46,
+                                        'ArrowUp':38,'ArrowDown':40,'ArrowLeft':37,'ArrowRight':39,
+                                        'Home':36,'End':35,'PageUp':33,'PageDown':34,' ':32
+                                    };
+                                    var keyName = ${jsString(key)};
+                                    var code = KEY_CODES[keyName];
+                                    if (code === undefined && keyName.length === 1) {
+                                        code = keyName.toUpperCase().charCodeAt(0);
+                                    }
+                                    if (code === undefined) code = 0;
+                                    // keyCode / which 是只读属性，KeyboardEvent 构造参数里设不了，
+                                    // 只能 defineProperty 覆盖 getter。Bing、jQuery、Vue2 这类
+                                    // 老式站点全靠 e.keyCode === 13 判断回车，不补就是按了没反应。
+                                    function make(type) {
+                                        var ev = new KeyboardEvent(type, {key:keyName, bubbles:true, cancelable:true});
+                                        try {
+                                            Object.defineProperty(ev, 'keyCode', {get: function(){ return code; }});
+                                            Object.defineProperty(ev, 'which', {get: function(){ return code; }});
+                                            Object.defineProperty(ev, 'charCode', {get: function(){ return code; }});
+                                        } catch(e) {}
+                                        return ev;
+                                    }
+                                    el.dispatchEvent(make('keydown'));
+                                    el.dispatchEvent(make('keypress'));
+                                    el.dispatchEvent(make('keyup'));
+                                    return JSON.stringify({pressed:true, keyCode:code});
                                 } catch(e) { return JSON.stringify({error:'js_failed', detail:String(e)}); }
                             })()"""
                             val res = parseJsResult(webView.evaluateJavascriptAsync(js))
