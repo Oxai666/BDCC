@@ -131,6 +131,14 @@ fun ProviderConfigure(
                 disclaimer = stringResource(R.string.setting_provider_page_grok_disclaimer),
             )
         }
+
+        // 底部的管理面板：列表 + 策略 + 删除（顶部那个 compact 只负责快速添加）
+        (provider as? ProviderSetting.ApiKey)?.let { apiKeyProvider ->
+            ApiKeyPoolSection(
+                providerId = apiKeyProvider.id,
+                providerName = apiKeyProvider.name,
+            )
+        }
     }
 }
 
@@ -314,9 +322,10 @@ private fun ProviderConfigureOpenAI(
 
     CardGroup {
         nameItem(provider, onEdit)
-        apiKeyItem(provider.apiKey) { onEdit(provider.copy(apiKey = it)) }
+        // 不再单列 API Key 输入框：LastChat 的做法是「名称」下面只放一个
+        // 「添加 API 密钥」入口，key 全部进池管理，避免两个入口并存。
         item {
-            ApiKeyPoolSection(providerId = provider.id, providerName = provider.name)
+            ApiKeyPoolSection(providerId = provider.id, providerName = provider.name, compact = true)
         }
         textFieldItem(
             label = R.string.setting_provider_page_api_base_url,
@@ -515,9 +524,10 @@ private fun ProviderConfigureClaude(
 ) {
     CardGroup {
         nameItem(provider, onEdit)
-        apiKeyItem(provider.apiKey) { onEdit(provider.copy(apiKey = it)) }
+        // 不再单列 API Key 输入框：LastChat 的做法是「名称」下面只放一个
+        // 「添加 API 密钥」入口，key 全部进池管理，避免两个入口并存。
         item {
-            ApiKeyPoolSection(providerId = provider.id, providerName = provider.name)
+            ApiKeyPoolSection(providerId = provider.id, providerName = provider.name, compact = true)
         }
         textFieldItem(
             label = R.string.setting_provider_page_api_base_url,
@@ -592,9 +602,8 @@ private fun ProviderConfigureGoogle(
     CardGroup {
         nameItem(provider, onEdit)
         if (!useServiceAccount) {
-            apiKeyItem(provider.apiKey) { onEdit(provider.copy(apiKey = it)) }
             item {
-                ApiKeyPoolSection(providerId = provider.id, providerName = provider.name)
+                ApiKeyPoolSection(providerId = provider.id, providerName = provider.name, compact = true)
             }
         }
         if (!provider.vertexAI) {

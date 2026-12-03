@@ -59,6 +59,11 @@ private class LruKeyRoulette(
 ) : KeyRoulette {
 
     override fun next(keys: String, providerId: String): String {
+        // 配了密钥池就按策略挑，和 DefaultKeyRoulette 保持一致
+        KeyPoolRegistry.poolOf(providerId)?.let { pool ->
+            val picked = KeyPoolPicker.pick(pool, providerId, KeyPoolRegistry.strategyFor(providerId))
+            if (picked.key.isNotBlank()) return picked.key
+        }
         val keyList = splitKey(keys)
         if (keyList.isEmpty()) return keys
 

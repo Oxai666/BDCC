@@ -69,6 +69,8 @@ fun ApiKeyPoolSection(
     providerId: Uuid,
     providerName: String,
     modifier: Modifier = Modifier,
+    /** true = 只渲染顶部那一行「添加 API 密钥」按钮；false = 完整面板（标题 + 列表） */
+    compact: Boolean = false,
 ) {
     val settingsStore: SettingsStore = koinInject()
     val scope = rememberCoroutineScope()
@@ -85,6 +87,41 @@ fun ApiKeyPoolSection(
         scope.launch {
             settingsStore.update { it.copy(keyPools = it.keyPools + (providerId to next)) }
         }
+    }
+
+    if (compact) {
+        // 顶部快捷入口：LastChat 就是这么放的 ——「名称」下面只有一个「添加 API 密钥」，
+        // 不再单独给一个 API Key 输入框（那样等于两个入口）
+        Surface(
+            color = CustomColors.listItemColors.containerColor,
+            shape = RoundedCornerShape(16.dp),
+            modifier = modifier.fillMaxWidth().clickable { showAdd = true },
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(HugeIcons.Add01, contentDescription = null)
+                Text(
+                    text = stringResource(R.string.key_pool_add),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+        }
+        if (showAdd) {
+            ApiKeyEditDialog(
+                initialName = "",
+                initialKey = "",
+                isEdit = false,
+                onDismiss = { showAdd = false },
+                onConfirm = { name, key ->
+                    updatePool(pool + ApiKeyEntry(name = name, key = key))
+                    showAdd = false
+                },
+            )
+        }
+        return
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
