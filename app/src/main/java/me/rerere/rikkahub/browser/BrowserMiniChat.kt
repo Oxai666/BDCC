@@ -77,6 +77,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import me.rerere.hugeicons.stroke.Cancel01
 import me.rerere.hugeicons.stroke.Sparkles
+import me.rerere.hugeicons.stroke.Stop
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.data.datastore.getCurrentAssistant
@@ -186,6 +187,7 @@ fun BrowserMiniChat(
                         )
                     },
                     onCollapse = { expanded = false },
+                    onStop = { scope.launch { chatService.stopGeneration(conversationId) } },
                     onRegenerate = { msg ->
                         // 非 suspend：内部自己开 job
                         chatService.regenerateAtMessage(conversationId, msg.id)
@@ -274,6 +276,7 @@ private fun BrowserMiniChatCard(
     isGenerating: Boolean,
     onSend: (String) -> Unit,
     onCollapse: () -> Unit,
+    onStop: () -> Unit,
     onRegenerate: (UIMessage) -> Unit,
     onFork: (UIMessage) -> Unit,
     onDelete: (UIMessage) -> Unit,
@@ -436,27 +439,46 @@ private fun BrowserMiniChatCard(
                     ),
                     modifier = Modifier.weight(1f).heightIn(min = 44.dp),
                 )
-                FilledIconButton(
-                    onClick = {
-                        val q = input.trim()
-                        if (q.isNotEmpty() && !isGenerating) {
-                            onSend(q)
-                            input = ""
-                            keyboard?.hide()
-                        }
-                    },
-                    enabled = input.isNotBlank() && !isGenerating,
-                    modifier = Modifier.size(44.dp),
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
-                ) {
-                    Icon(
-                        imageVector = HugeIcons.Sparkles,
-                        contentDescription = stringResource(R.string.browser_mini_chat_send),
-                        modifier = Modifier.size(16.dp),
-                    )
+                if (isGenerating) {
+                    // 生成中：换成红色方块停止键。原来这里只是把发送键置灰，
+                    // 既看不出「正在跑」，也没法中途叫停。
+                    FilledIconButton(
+                        onClick = onStop,
+                        modifier = Modifier.size(44.dp),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError,
+                        ),
+                    ) {
+                        Icon(
+                            imageVector = HugeIcons.Stop,
+                            contentDescription = stringResource(R.string.browser_mini_chat_stop),
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                } else {
+                    FilledIconButton(
+                        onClick = {
+                            val q = input.trim()
+                            if (q.isNotEmpty()) {
+                                onSend(q)
+                                input = ""
+                                keyboard?.hide()
+                            }
+                        },
+                        enabled = input.isNotBlank(),
+                        modifier = Modifier.size(44.dp),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
+                    ) {
+                        Icon(
+                            imageVector = HugeIcons.Sparkles,
+                            contentDescription = stringResource(R.string.browser_mini_chat_send),
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
                 }
             }
         }
