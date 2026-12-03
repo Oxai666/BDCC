@@ -56,6 +56,14 @@ import kotlin.uuid.Uuid
 
 private const val TAG = "ChatRequestFactory"
 
+/** Plan 模式的规划规程，随 APK 打包在 assets/prompts/PLAN_MODE.md。 */
+internal fun loadPlanModePrompt(context: android.content.Context): String = runCatching {
+    context.assets.open("prompts/PLAN_MODE.md")
+        .bufferedReader(Charsets.UTF_8)
+        .use { it.readText() }
+}.getOrDefault("")
+
+
 /**
  * 一轮对话的请求上下文，按会话固定的配置解析一次。
  *
@@ -251,6 +259,18 @@ class ChatRequestFactory(
                 turn.tools.forEach { tool ->
                     appendLine()
                     append(tool.systemPrompt(turn.model, messages))
+                }
+                // Plan 模式：把规划规程塞进系统提示。
+                // 工具表已经被 PlanModePolicy 掐成只读子集，这段是告诉模型
+                // 「现在该干什么」——先给计划，不要动手。
+                val planMode = me.rerere.rikkahub.data.plan.CollaborationMode
+                    .fromSerialName(assistant.collaborationMode)
+                if (planMode.isPlan) {
+                    val planPrompt = loadPlanModePrompt(context)
+                    if (planPrompt.isNotBlank()) {
+                        appendLine()
+                        append(planPrompt)
+                    }
                 }
             }
             if (system.isNotBlank()) {

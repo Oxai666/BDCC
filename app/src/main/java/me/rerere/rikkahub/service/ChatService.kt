@@ -237,6 +237,10 @@ class ChatService(
     }
 
     private fun onSessionGenerationFinished(session: ConversationSession, cause: Throwable?) {
+        // 这一轮花了多少 token，记到目标上（面板里的「消耗」）
+        if (cause == null) {
+            appScope.launch { accumulateGoalTokens(session.id) }
+        }
         // 记下这一轮是不是被打断的（喊停 / 出错 / 断联），续写按钮据此显示
         session.lastRunInterrupted = cause != null
         // 取消只来自停止（已自行暂停）或删除，这里再暂停会盖掉停止后用户发送时恢复的队列
@@ -492,6 +496,22 @@ class ChatService(
         return session.lastRunInterrupted &&
             !session.isGenerating &&
             session.state.value.currentMessages.isNotEmpty()
+    }
+
+    /**
+     * 把这一轮消耗记到目标上：读最后一条助手消息的 usage，
+     * provider 报的比自己估的准。
+     */
+    private suspend fun accumulateGoalTokens(conversationId: Uuid) {
+        val key = conversationId.toString()
+        if (me.rerere.rikkahub.data.goal.GoalStore.get(key) == null) return
+        val tokens = runCatching {
+            getConversationFlow(conversationId).value.currentMessages
+                .lastOrNull { it.role == MessageRole.ASSISTANT }
+                ?.usage?.totalTokens?.toLong()
+        }.getOrNull() ?: 0L
+        if (tokens <= 0) return
+        me.rerere.rikkahub.data.goal.GoalStore.accumulate(key, tokens, 0L)
     }
 
     /** Enqueue immediately; the result belongs to this item even after edits or later turns. */

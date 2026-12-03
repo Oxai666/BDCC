@@ -1141,6 +1141,7 @@
   <string name="update_card_new_version_found">New version found %s</string>
   <string name="update_card_unknown_error">Unknown error</string>
   <string name="upload_file">Upload File</string>
+  <string name="chat_input_placeholder_plan">Describe the task — I will produce a plan first</string>
   <string name="plan_mode_button">Plan mode</string>
   <string name="goal_button">Goal</string>
   <string name="use_web_search">Web Search</string>

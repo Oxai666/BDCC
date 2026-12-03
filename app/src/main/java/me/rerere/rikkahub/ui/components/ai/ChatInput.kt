@@ -686,7 +686,12 @@ private fun TextInputRow(
                 },
             shape = MaterialTheme.shapes.largeIncreased,
             placeholder = {
-                Text(stringResource(R.string.chat_input_placeholder))
+                Text(
+                    stringResource(
+                        if (assistant.collaborationMode == "plan") R.string.chat_input_placeholder_plan
+                        else R.string.chat_input_placeholder
+                    )
+                )
             },
             lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 5),
             keyboardOptions = KeyboardOptions(
@@ -728,7 +733,10 @@ private fun TextInputRow(
         if (isFullScreen) {
             FullScreenEditor(
                 textState = state.textContent,
-                placeholder = stringResource(R.string.chat_input_placeholder),
+                placeholder = stringResource(
+                    if (assistant.collaborationMode == "plan") R.string.chat_input_placeholder_plan
+                    else R.string.chat_input_placeholder
+                ),
             ) {
                 isFullScreen = false
             }

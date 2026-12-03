@@ -101,7 +101,14 @@ class ChatToolFactory(
         // 文件放在本机, 只有本地 Rootfs 挂载了 /tool_outputs, 远程工作区同样读不到
         val canReadToolOutputs = workspaceTools.isNotEmpty() &&
             assistant.workspaceId?.let { workspaceRepository.getById(it.toString()) }?.capabilities()?.rootfs == true
-        return if (canReadToolOutputs) tools.map(::withOutputTruncation) else tools
+        // Plan 模式在这里统一掐一次工具表。
+        // 只过滤发给模型的 tools 不够：本地执行用的也是这份列表，
+        // 模型被诱导着硬调写工具时 toolsInternal.find 找得到就真执行了。
+        val projected = me.rerere.rikkahub.data.plan.PlanModePolicy.project(
+            tools,
+            me.rerere.rikkahub.data.plan.PlanModePolicy.modeOf(assistant),
+        )
+        return if (canReadToolOutputs) projected.map(::withOutputTruncation) else projected
     }
 
     private fun withOutputTruncation(tool: Tool): Tool {
