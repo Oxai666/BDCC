@@ -210,7 +210,7 @@ private fun ReasoningLevel.shape(): RoundedPolygon = when (this) {
  * 显示原文能直接对上文档和日志，换算关系也一目了然。
  */
 private fun ReasoningLevel.label(): String = when (this) {
-    ReasoningLevel.OFF -> "None"
+    ReasoningLevel.OFF -> "Off"
     ReasoningLevel.AUTO -> "Auto"
     ReasoningLevel.LOW -> "Low"
     ReasoningLevel.MEDIUM -> "Medium"
