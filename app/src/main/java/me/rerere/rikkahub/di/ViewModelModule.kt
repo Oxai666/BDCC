@@ -27,6 +27,7 @@ import me.rerere.rikkahub.ui.pages.share.handler.ShareHandlerVM
 import me.rerere.rikkahub.ui.pages.stats.StatsVM
 import me.rerere.rikkahub.ui.pages.translator.TranslatorVM
 import me.rerere.rikkahub.ui.pages.setting.termux.SettingTermuxViewModel
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -105,6 +106,7 @@ val viewModelModule = module {
             repository = get(),
             terminalSessionManager = get(),
             backgroundShellManager = get(),
+            context = androidContext(),
         )
     }
     viewModel<WorkspaceSshEditorVM> {

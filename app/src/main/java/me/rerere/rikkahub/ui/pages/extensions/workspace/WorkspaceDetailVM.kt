@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.db.entity.WorkspaceEntity
 import me.rerere.rikkahub.data.model.WorkspaceStorageMount
 import me.rerere.rikkahub.data.repository.WorkspaceRepository
@@ -34,6 +35,7 @@ class WorkspaceDetailVM(
     private val repository: WorkspaceRepository,
     private val terminalSessionManager: WorkspaceTerminalSessionManager,
     private val backgroundShellManager: BackgroundShellManager,
+    private val context: android.content.Context,
 ) : ViewModel() {
     private val _state = MutableStateFlow(WorkspaceDetailState())
     val state = _state.asStateFlow()
@@ -191,6 +193,57 @@ class WorkspaceDetailVM(
             }
         }
     }
+
+    /** 在当前目录新建空文件；非法名/同名在这里拦截，避免走到数据层才报错。 */
+    fun createFile(name: String) = createEntry(name, isDirectory = false)
+
+    /** 在当前目录新建文件夹。 */
+    fun createFolder(name: String) = createEntry(name, isDirectory = true)
+
+    private fun createEntry(rawName: String, isDirectory: Boolean) {
+        val name = rawName.trim()
+        validateEntryName(name)?.let { message ->
+            _state.update { it.copy(error = message) }
+            return
+        }
+        if (state.value.entries.any { it.name == name }) {
+            _state.update {
+                it.copy(error = context.getString(R.string.workspace_detail_rename_exists, name))
+            }
+            return
+        }
+        viewModelScope.launch {
+            runCatching {
+                val layout = repository.layout(id) ?: error("Workspace not found: $id")
+                val currentPath = state.value.path
+                val target = if (currentPath.isBlank()) name else "${currentPath.trimEnd('/')}/$name"
+                val absolutePath = layout.absolutePath(state.value.area, target)
+                if (isDirectory) {
+                    repository.executeCommand(id, "mkdir -p -- " + shellQuote(absolutePath))
+                } else {
+                    repository.writeAbsoluteText(id, absolutePath, "", overwrite = false)
+                }
+            }.onSuccess {
+                refresh()
+            }.onFailure { error ->
+                if (error is CancellationException) return@onFailure
+                _state.update { it.copy(error = error.message ?: context.getString(R.string.workspace_err_load)) }
+            }
+        }
+    }
+
+    private fun validateEntryName(name: String): String? = when {
+        name.isBlank() || name == "." || name == ".." ->
+            context.getString(R.string.workspace_detail_rename_empty)
+        name.any { it in ILLEGAL_NAME_CHARS } ->
+            context.getString(
+                R.string.workspace_detail_rename_invalid,
+                ILLEGAL_NAME_CHARS.joinToString(" "),
+            )
+        else -> null
+    }
+
+    private fun shellQuote(value: String): String = "'" + value.replace("'", "'\\''") + "'"
 
     fun delete(entry: WorkspaceFileEntry) {
         viewModelScope.launch {
@@ -390,6 +443,9 @@ class WorkspaceDetailVM(
         }
     }
 }
+
+/** 文件名里不允许出现的字符，跨 FILES / LINUX 两个存储区取并集 */
+private const val ILLEGAL_NAME_CHARS = "\\/:*?\"<>|"
 
 data class WorkspaceDetailState(
     val workspace: WorkspaceEntity? = null,

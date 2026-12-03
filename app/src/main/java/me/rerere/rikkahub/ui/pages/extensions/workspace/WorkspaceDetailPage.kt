@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.pages.extensions.workspace
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.OutlinedButton
+import me.rerere.hugeicons.stroke.Search01
+import me.rerere.hugeicons.stroke.Sorting01
 import android.content.Intent
 import android.os.Build
 import android.provider.OpenableColumns
@@ -264,6 +271,8 @@ fun WorkspaceDetailPage(id: String) {
                     WorkspaceDetailTab.FILES -> WorkspaceFilesPage(
                         state = state,
                         isActive = onFilesTab,
+                        onCreateFile = vm::createFile,
+                        onCreateFolder = vm::createFolder,
                         onSelectArea = vm::selectArea,
                         onGoUp = vm::goUp,
                         onResolveImage = { entry, area -> vm.resolveImageFile(entry, area) },
@@ -699,6 +708,21 @@ private fun InstallRootfsDialog(
                     label = { Text(stringResource(R.string.workspace_detail_download_url)) },
                     maxLines = 5,
                 )
+                Text(
+                    text = stringResource(R.string.workspace_detail_rootfs_presets),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    ROOTFS_PRESETS.forEach { preset ->
+                        OutlinedButton(onClick = { url = rootfsPresetUrl(preset) }) {
+                            Text(preset.first)
+                        }
+                    }
+                }
             }
         },
         confirmButton = {
@@ -729,8 +753,23 @@ private fun WorkspaceFilesPage(
     onExport: (WorkspaceFileEntry) -> Unit,
     onBatchExport: (List<WorkspaceFileEntry>) -> Unit,
     onShare: (WorkspaceFileEntry) -> Unit,
+    onCreateFile: (String) -> Unit,
+    onCreateFolder: (String) -> Unit,
 ) {
     var selecting by remember(state.area, state.path) { mutableStateOf(false) }
+    var sortByKey by rememberSaveable { mutableStateOf(WorkspaceFileSortBy.NAME.name) }
+    var sortAscending by rememberSaveable { mutableStateOf(true) }
+    val sortBy = WorkspaceFileSortBy.fromName(sortByKey)
+    val sortedEntries = remember(state.entries, sortBy, sortAscending) {
+        sortWorkspaceEntries(state.entries, sortBy, sortAscending)
+    }
+    // 搜索只过滤当前目录已列出的条目，不跨目录、不改后端上限；切目录/切区即清空
+    var query by rememberSaveable(state.area, state.path) { mutableStateOf("") }
+    val visibleEntries = remember(sortedEntries, query) {
+        if (query.isBlank()) sortedEntries
+        else sortedEntries.filter { it.name.contains(query, ignoreCase = true) }
+    }
+    var createKind by remember { mutableStateOf<WorkspaceCreateKind?>(null) }
     var selectedPaths by remember(state.area, state.path) { mutableStateOf(emptySet<String>()) }
     val files = state.entries.filterNot { it.isDirectory }
     val selectedFiles = files.filter { it.path in selectedPaths }
@@ -772,6 +811,53 @@ private fun WorkspaceFilesPage(
                         canGoUp = state.path.isNotBlank(),
                         onGoUp = onGoUp,
                     )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedButton(
+                            onClick = { createKind = WorkspaceCreateKind.FILE },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(
+                                imageVector = HugeIcons.File02,
+                                contentDescription = null,
+                                modifier = Modifier.size(ButtonDefaults.IconSize),
+                            )
+                            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                            Text(stringResource(R.string.workspace_detail_new_file))
+                        }
+                        OutlinedButton(
+                            onClick = { createKind = WorkspaceCreateKind.FOLDER },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(
+                                imageVector = HugeIcons.Folder01,
+                                contentDescription = null,
+                                modifier = Modifier.size(ButtonDefaults.IconSize),
+                            )
+                            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                            Text(stringResource(R.string.workspace_detail_new_folder))
+                        }
+                    }
+                    if (state.entries.isNotEmpty()) {
+                        OutlinedTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            placeholder = { Text(stringResource(R.string.workspace_files_search_placeholder)) },
+                            leadingIcon = { Icon(HugeIcons.Search01, contentDescription = null) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    if (state.entries.isNotEmpty()) {
+                        WorkspaceSortBar(
+                            sortBy = sortBy,
+                            ascending = sortAscending,
+                            onSortByChange = { sortByKey = it.name },
+                            onToggleAscending = { sortAscending = !sortAscending },
+                        )
+                    }
                     // 刷新时保留现有列表, 只在顶部提示正在加载
                     if (showLoading && state.entries.isNotEmpty()) {
                         LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -809,13 +895,13 @@ private fun WorkspaceFilesPage(
             }
 
             // 文件列表排成一个分组：首尾大圆角，项与项之间留 2dp 的缝
-            itemsIndexed(state.entries, key = { _, entry -> "${state.area.name}:${entry.path}" }) { index, entry ->
+            itemsIndexed(visibleEntries, key = { _, entry -> "${state.area.name}:${entry.path}" }) { index, entry ->
                 WorkspaceFileItem(
                     entry = entry,
                     area = state.area,
                     copyPath = state.layout?.absolutePath(state.area, entry.path),
-                    shape = cardGroupItemShape(index, state.entries.size),
-                    modifier = Modifier.padding(bottom = if (index == state.entries.lastIndex) 0.dp else 2.dp),
+                    shape = cardGroupItemShape(index, visibleEntries.size),
+                    modifier = Modifier.padding(bottom = if (index == visibleEntries.lastIndex) 0.dp else 2.dp),
                     onResolveImage = { onResolveImage(entry, state.area) },
                     selecting = selecting,
                     selected = entry.path in selectedPaths,
@@ -873,7 +959,161 @@ private fun WorkspaceFilesPage(
                 }
             }
         }
+        createKind?.let { kind ->
+            WorkspaceCreateEntryDialog(
+                kind = kind,
+                onDismiss = { createKind = null },
+                onConfirm = { name ->
+                    when (kind) {
+                        WorkspaceCreateKind.FILE -> onCreateFile(name)
+                        WorkspaceCreateKind.FOLDER -> onCreateFolder(name)
+                    }
+                    createKind = null
+                },
+            )
+        }
     }
+}
+
+private enum class WorkspaceCreateKind { FILE, FOLDER }
+
+private enum class WorkspaceFileSortBy {
+    NAME,
+    MODIFIED,
+    SIZE,
+    ;
+
+    companion object {
+        fun fromName(name: String): WorkspaceFileSortBy =
+            entries.firstOrNull { it.name == name } ?: NAME
+    }
+}
+
+@Composable
+private fun workspaceSortLabel(sortBy: WorkspaceFileSortBy): String =
+    stringResource(
+        when (sortBy) {
+            WorkspaceFileSortBy.NAME -> R.string.workspace_detail_sort_name
+            WorkspaceFileSortBy.MODIFIED -> R.string.workspace_detail_sort_modified
+            WorkspaceFileSortBy.SIZE -> R.string.workspace_detail_sort_size
+        },
+    )
+
+/** 目录恒定在前，其余按所选字段排序；同值用名称兜底，避免刷新时顺序抖动。 */
+private fun sortWorkspaceEntries(
+    entries: List<WorkspaceFileEntry>,
+    sortBy: WorkspaceFileSortBy,
+    ascending: Boolean,
+): List<WorkspaceFileEntry> {
+    if (entries.size < 2) return entries
+    val nameThen = compareBy<WorkspaceFileEntry> { it.name.lowercase() }
+    val primary: Comparator<WorkspaceFileEntry> = when (sortBy) {
+        WorkspaceFileSortBy.NAME -> nameThen
+        WorkspaceFileSortBy.MODIFIED -> compareBy<WorkspaceFileEntry> { it.updatedAt }.then(nameThen)
+        WorkspaceFileSortBy.SIZE -> compareBy<WorkspaceFileEntry> { it.sizeBytes }.then(nameThen)
+    }
+    val ordered = if (ascending) primary else primary.reversed()
+    return entries.sortedWith(compareBy<WorkspaceFileEntry> { !it.isDirectory }.then(ordered))
+}
+
+@Composable
+private fun WorkspaceSortBar(
+    sortBy: WorkspaceFileSortBy,
+    ascending: Boolean,
+    onSortByChange: (WorkspaceFileSortBy) -> Unit,
+    onToggleAscending: () -> Unit,
+) {
+    var menuExpanded by remember { mutableStateOf(false) }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Box {
+            TextButton(onClick = { menuExpanded = true }) {
+                Icon(
+                    imageVector = HugeIcons.Sorting01,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = "${stringResource(R.string.workspace_detail_sort_by)} · ${workspaceSortLabel(sortBy)}",
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            DropdownMenu(
+                expanded = menuExpanded,
+                onDismissRequest = { menuExpanded = false },
+            ) {
+                WorkspaceFileSortBy.entries.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(workspaceSortLabel(option)) },
+                        leadingIcon = { RadioButton(selected = option == sortBy, onClick = null) },
+                        onClick = {
+                            menuExpanded = false
+                            onSortByChange(option)
+                        },
+                    )
+                }
+            }
+        }
+        TextButton(onClick = onToggleAscending) {
+            Text(
+                text = stringResource(
+                    if (ascending) R.string.workspace_detail_sort_ascending
+                    else R.string.workspace_detail_sort_descending,
+                ),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun WorkspaceCreateEntryDialog(
+    kind: WorkspaceCreateKind,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit,
+) {
+    var name by rememberSaveable(kind) { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                stringResource(
+                    if (kind == WorkspaceCreateKind.FILE) R.string.workspace_detail_new_file
+                    else R.string.workspace_detail_new_folder,
+                ),
+            )
+        },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                placeholder = { Text(stringResource(R.string.workspace_detail_new_entry_name)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onConfirm(name) },
+                enabled = name.isNotBlank(),
+            ) {
+                Text(stringResource(R.string.common_create))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.common_cancel))
+            }
+        },
+    )
 }
 
 @Composable
@@ -1221,4 +1461,25 @@ internal fun String.toShellStatusLabel(): String = when (this) {
 }
 
 private const val DEFAULT_ROOTFS_URL =
-    "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.3-base-arm64.tar.gz"
+    "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-arm64.tar.gz"
+
+/**
+ * 只保留 Ubuntu base —— 设备上真正跑得起来的就是它，
+ * Debian / Alpine 的 rootfs 缺 proot 需要的 loader 布局，装完起不来。
+ * 第一个值是 arm64，第二个是 x86_64。
+ */
+private val ROOTFS_PRESETS: List<Triple<String, String, String>> = listOf(
+    Triple(
+        "Ubuntu 26.04.1 base",
+        "https://cdimage.ubuntu.com/ubuntu-base/releases/26.04/release/ubuntu-base-26.04.1-base-arm64.tar.gz",
+        "https://cdimage.ubuntu.com/ubuntu-base/releases/26.04/release/ubuntu-base-26.04.1-base-amd64.tar.gz",
+    ),
+    Triple(
+        "Ubuntu 24.04.5 base",
+        "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-arm64.tar.gz",
+        "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-amd64.tar.gz",
+    ),
+)
+
+private fun rootfsPresetUrl(preset: Triple<String, String, String>): String =
+    if (android.os.Build.SUPPORTED_ABIS.any { it.contains("arm64") }) preset.second else preset.third
