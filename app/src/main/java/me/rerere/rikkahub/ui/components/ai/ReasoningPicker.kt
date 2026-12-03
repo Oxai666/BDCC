@@ -203,15 +203,20 @@ private fun ReasoningLevel.shape(): RoundedPolygon = when (this) {
     ReasoningLevel.MAX -> MaterialShapes.SoftBurst
 }
 
-@Composable
+/**
+ * 直接显示传给模型的 reasoning effort 值，不再本地化成「轻/中/重」。
+ *
+ * 各家接口就是这么命名的（none / auto / low / medium / high / xhigh / max），
+ * 显示原文能直接对上文档和日志，换算关系也一目了然。
+ */
 private fun ReasoningLevel.label(): String = when (this) {
-    ReasoningLevel.OFF -> stringResource(R.string.reasoning_off)
-    ReasoningLevel.AUTO -> stringResource(R.string.reasoning_auto)
-    ReasoningLevel.LOW -> stringResource(R.string.reasoning_light)
-    ReasoningLevel.MEDIUM -> stringResource(R.string.reasoning_medium)
-    ReasoningLevel.HIGH -> stringResource(R.string.reasoning_heavy)
-    ReasoningLevel.XHIGH -> stringResource(R.string.reasoning_xhigh)
-    ReasoningLevel.MAX -> stringResource(R.string.reasoning_max)
+    ReasoningLevel.OFF -> "None"
+    ReasoningLevel.AUTO -> "Auto"
+    ReasoningLevel.LOW -> "Low"
+    ReasoningLevel.MEDIUM -> "Medium"
+    ReasoningLevel.HIGH -> "High"
+    ReasoningLevel.XHIGH -> "XHigh"
+    ReasoningLevel.MAX -> "Max"
 }
 
 @Composable
