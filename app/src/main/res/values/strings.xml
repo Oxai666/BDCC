@@ -1506,7 +1506,7 @@
   <string name="setting_browser_clear_data">Clear browsing data</string>
   <string name="setting_browser_clear_data_desc">Wipe cookies, local storage, and cached pages. Per-tool toggles are kept.</string>
     <string name="setting_browser_tool_snapshot_title">Snapshot</string>
-  <string name="setting_browser_tool_snapshot_desc">List interactive elements so the model doesn't have to guess selectors</string>
+  <string name="setting_browser_tool_snapshot_desc">List interactive elements so the model doesn\'t have to guess selectors</string>
   <string name="setting_browser_tool_evidence_list_title">Evidence list</string>
   <string name="setting_browser_tool_evidence_list_desc">List captured requests and hook hits persisted to disk</string>
   <string name="setting_browser_tool_evidence_clear_title">Clear evidence</string>
@@ -1544,7 +1544,7 @@
   <string name="setting_browser_tool_network_list_title">Network list</string>
   <string name="setting_browser_tool_network_list_desc">List requests and responses the page made</string>
   <string name="setting_browser_tool_console_list_title">Console</string>
-  <string name="setting_browser_tool_console_list_desc">Read the page's console output</string>
+  <string name="setting_browser_tool_console_list_desc">Read the page\'s console output</string>
   <string name="setting_browser_tool_click_and_read_title">Click and read</string>
   <string name="setting_browser_tool_click_and_read_desc">Click once and return the new page content</string>
 <string name="setting_browser_clear_data_confirm_title">Clear browsing data?</string>
