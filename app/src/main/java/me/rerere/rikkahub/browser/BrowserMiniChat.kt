@@ -79,6 +79,7 @@ import me.rerere.hugeicons.stroke.Cancel01
 import me.rerere.hugeicons.stroke.Sparkles
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.datastore.Settings
+import me.rerere.rikkahub.data.datastore.getCurrentAssistant
 import me.rerere.rikkahub.data.datastore.SettingsStore
 import me.rerere.rikkahub.data.model.MessageNode
 import me.rerere.rikkahub.service.ChatService
@@ -353,6 +354,9 @@ private fun BrowserMiniChatCard(
                     itemsIndexed(nodes, key = { _, node -> node.id }) { index, node ->
                         ChatMessage(
                             node = node,
+                            // 不传 assistant 的话头像和助手名都不显示，
+                            // 小窗看着就像「没人说话」。取当前助手补上。
+                            assistant = settings.getCurrentAssistant(),
                             loading = isGenerating && index == nodes.lastIndex,
                             lastMessage = index == nodes.lastIndex,
                             onFork = { onFork(node.currentMessage) },
