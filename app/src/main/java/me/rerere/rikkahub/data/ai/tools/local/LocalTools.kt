@@ -61,17 +61,26 @@ class LocalTools(
 
     // 子智能体：dispatch 需要 engine + 当前的命名 profile 列表，
     // list/get/cancel 只需要 registry。
-    private val subAgentTools by lazy {
-        listOf(
-            me.rerere.rikkahub.subagent.subagentDispatchTool(
-                engine = subAgentEngine,
-                profiles = settingsStore.settingsFlow.value.subAgents,
+    // 这几个工具要带上「谁在调」的上下文：subagent_dispatch 靠 callerAssistantId
+    // 确定父助手（引擎要用它解析模型/工作区/并发配额）。之前用 lazy 缓存，
+    // 构造时拿不到 assistantId，callerContext 恒为 EMPTY，dispatch 必然报
+    // "bad parent assistant id"。改为按调用构造。
+    private fun subAgentToolsOf(
+        assistantId: String?,
+        conversationId: String?,
+    ) = listOf(
+        me.rerere.rikkahub.subagent.subagentDispatchTool(
+            engine = subAgentEngine,
+            callerContext = me.rerere.rikkahub.data.ai.tools.ToolInvocationContext(
+                callerAssistantId = assistantId,
+                callerConversationId = conversationId,
             ),
-            me.rerere.rikkahub.subagent.subagentListTool(subAgentRegistry),
-            me.rerere.rikkahub.subagent.subagentGetTool(subAgentRegistry),
-            me.rerere.rikkahub.subagent.subagentCancelTool(subAgentRegistry),
-        )
-    }
+            profiles = settingsStore.settingsFlow.value.subAgents,
+        ),
+        me.rerere.rikkahub.subagent.subagentListTool(subAgentRegistry),
+        me.rerere.rikkahub.subagent.subagentGetTool(subAgentRegistry),
+        me.rerere.rikkahub.subagent.subagentCancelTool(subAgentRegistry),
+    )
 
     // Shizuku 那一组共 9 个工具，都只需要一个 Context。
     // 用 lazy 是为了避免每次 getTools 都重新构造一遍 Tool 对象
@@ -119,7 +128,12 @@ class LocalTools(
         )
     }
 
-    fun getTools(options: List<LocalToolOption>, conversationId: String? = null): List<Tool> {
+    fun getTools(
+        options: List<LocalToolOption>,
+        conversationId: String? = null,
+        // subagent_dispatch 需要父助手 id；不传则它拿不到上下文，派发会失败。
+        assistantId: String? = null,
+    ): List<Tool> {
         val tools = mutableListOf<Tool>()
         if (options.contains(LocalToolOption.JavascriptEngine)) {
             tools.add(javascriptTool)
@@ -159,7 +173,7 @@ class LocalTools(
             tools.addAll(termuxTools)
         }
         if (options.contains(LocalToolOption.SubAgents)) {
-            tools.addAll(subAgentTools)
+            tools.addAll(subAgentToolsOf(assistantId, conversationId))
         }
         // 依赖当前会话 id，不能缓存成 lazy 字段
         if (options.contains(LocalToolOption.HistorySearch)) {
@@ -182,6 +196,7 @@ class LocalTools(
                         // 传调用上下文：browser_open 靠它判断该开可见 Activity 还是 headless。
                         // 普通对话 isHeadless=false → 打开浏览器 Activity（有界面）。
                         invocationContext = me.rerere.rikkahub.data.ai.tools.ToolInvocationContext(
+                            callerAssistantId = assistantId,
                             callerConversationId = conversationId,
                         ),
                     )?.let { tools.add(it) }

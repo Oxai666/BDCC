@@ -232,7 +232,12 @@ private suspend fun runSubAgentDispatch(
     )
     // 调用上下文（callerAssistantId / callerConversationId）由工具构造时注入；
     // 空值是无上下文的哨兵，引擎按「不在 headless run 中」处理（旧注册路径无上下文）。
-    val parentAssistantId = callerContext.callerAssistantId.orEmpty()
+    val parentAssistantId = callerContext.callerAssistantId
+        ?: return errEnv(
+            "missing_caller_context",
+            "subagent_dispatch 必须由聊天链路注入 callerAssistantId；" +
+                "当前工具实例没有调用上下文（工具构造处漏传 assistantId）"
+        )
     val parentChatId: String? = callerContext.callerConversationId
     return when (val res = engine.dispatch(parentAssistantId, parentChatId, request)) {
         is SubAgentEngine.DispatchResult.Reject -> errEnv(res.error, res.detail)
