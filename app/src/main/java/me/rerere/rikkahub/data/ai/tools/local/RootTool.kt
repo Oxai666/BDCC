@@ -28,8 +28,7 @@ import me.rerere.rikkahub.data.root.RootShell
  */
 fun rootShellTool(): Tool = Tool(
     name = "root_shell",
- *  - 每次调用都要用户点确认（YOLO 打开时除外）。Ultra 侧靠 ToolApprovalDefaults 的
- *    ALWAYS_ASK 表统一管，BDCC 没有那张表，审批声明写在工具上，语义一致
+    // Ultra 侧靠 ToolApprovalDefaults.ALWAYS_ASK 里的 root_shell 一条统一管；
     // BDCC 没有那张表，审批声明写回工具本身，语义一致。
     needsApproval = { true },
     description = """
