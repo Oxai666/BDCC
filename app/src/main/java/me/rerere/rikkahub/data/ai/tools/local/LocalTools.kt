@@ -66,15 +66,11 @@ class LocalTools(
     // 构造时拿不到 assistantId，callerContext 恒为 EMPTY，dispatch 必然报
     // "bad parent assistant id"。改为按调用构造。
     private fun subAgentToolsOf(
-        assistantId: String?,
-        conversationId: String?,
+        invocationContext: me.rerere.rikkahub.data.ai.tools.ToolInvocationContext,
     ) = listOf(
         me.rerere.rikkahub.subagent.subagentDispatchTool(
             engine = subAgentEngine,
-            callerContext = me.rerere.rikkahub.data.ai.tools.ToolInvocationContext(
-                callerAssistantId = assistantId,
-                callerConversationId = conversationId,
-            ),
+            callerContext = invocationContext,
             profiles = settingsStore.settingsFlow.value.subAgents,
         ),
         me.rerere.rikkahub.subagent.subagentListTool(subAgentRegistry),
@@ -128,12 +124,21 @@ class LocalTools(
         )
     }
 
+    /**
+     * 装配本地工具表。
+     *
+     * [invocationContext] 说明「谁在调这些工具」：subagent_dispatch 靠它的
+     * callerAssistantId 解析父助手，browser_open 靠 isHeadless 决定开可见页面还是
+     * 无界面会话。与上游 agents 一致，调用方必须尽量把上下文填全；拿不到时用
+     * [me.rerere.rikkahub.data.ai.tools.ToolInvocationContext.EMPTY]，工厂内部按
+     * 「我不知道」处理并走保守默认值。
+     */
     fun getTools(
         options: List<LocalToolOption>,
-        conversationId: String? = null,
-        // subagent_dispatch 需要父助手 id；不传则它拿不到上下文，派发会失败。
-        assistantId: String? = null,
+        invocationContext: me.rerere.rikkahub.data.ai.tools.ToolInvocationContext =
+            me.rerere.rikkahub.data.ai.tools.ToolInvocationContext.EMPTY,
     ): List<Tool> {
+        val conversationId = invocationContext.callerConversationId
         val tools = mutableListOf<Tool>()
         if (options.contains(LocalToolOption.JavascriptEngine)) {
             tools.add(javascriptTool)
@@ -173,7 +178,7 @@ class LocalTools(
             tools.addAll(termuxTools)
         }
         if (options.contains(LocalToolOption.SubAgents)) {
-            tools.addAll(subAgentToolsOf(assistantId, conversationId))
+            tools.addAll(subAgentToolsOf(invocationContext))
         }
         // 依赖当前会话 id，不能缓存成 lazy 字段
         if (options.contains(LocalToolOption.HistorySearch)) {
@@ -195,10 +200,7 @@ class LocalTools(
                         context = context,
                         // 传调用上下文：browser_open 靠它判断该开可见 Activity 还是 headless。
                         // 普通对话 isHeadless=false → 打开浏览器 Activity（有界面）。
-                        invocationContext = me.rerere.rikkahub.data.ai.tools.ToolInvocationContext(
-                            callerAssistantId = assistantId,
-                            callerConversationId = conversationId,
-                        ),
+                        invocationContext = invocationContext,
                     )?.let { tools.add(it) }
                 }
             }

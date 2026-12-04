@@ -67,8 +67,10 @@ class ChatToolFactory(
             addAll(
                 localTools.getTools(
                     assistant.localTools,
-                    conversationId.toString(),
-                    assistant.id.toString(),
+                    me.rerere.rikkahub.data.ai.tools.ToolInvocationContext(
+                        callerAssistantId = assistant.id.toString(),
+                        callerConversationId = conversationId.toString(),
+                    ),
                 )
             )
             if (assistant.enableRecentChatsReference) {
