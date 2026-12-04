@@ -149,9 +149,21 @@ class ChatToolFactory(
         // HARDLINE 拦截在工具内部，不受这里影响。
         val autoApprove = toolApprovalPreferences.currentYolo()
         val granted = toolApprovalPreferences.current()
+        // headless 会话（子代理 / 定时任务等）**没有任何审批通道** —— 没有界面可点，
+        // 工具一旦进入 Pending 就只能一直挂着直到超时。HeadlessConversations 里
+        // 早就写好了 shouldAutoApprove，但之前零调用者，等于子代理一碰
+        // needsApproval = true 的工具（工作区写文件就是）就卡死。
+        // 注意只认 mark() 标记的会话：Telegram 那种「浏览器 headless 但有审批渠道」
+        // 走的是 markBrowserHeadless()，不会进这个集合。
+        val headlessAutoApprove =
+            me.rerere.rikkahub.data.ai.tools.HeadlessConversations.shouldAutoApprove(conversationId)
         val gated = scoped.map { tool ->
             val base = tool.needsApproval
-            tool.copy(needsApproval = { input -> base(input) && !autoApprove && tool.name !in granted })
+            tool.copy(
+                needsApproval = { input ->
+                    base(input) && !autoApprove && !headlessAutoApprove && tool.name !in granted
+                }
+            )
         }
         return if (canReadToolOutputs) gated.map(::withOutputTruncation) else gated
     }
