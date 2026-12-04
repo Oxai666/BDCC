@@ -48,15 +48,32 @@ class ChatToolFactory(
     private val backgroundShellManager: BackgroundShellManager,
     private val toolApprovalPreferences: me.rerere.rikkahub.data.preferences.ToolApprovalPreferences,
 ) {
+    /**
+     * 装配本轮工具表。
+     *
+     * [toolScopeOverride] 与 [workspaceIdOverride] 是**会话级覆盖**，来源有两个：
+     * 子代理派发（SubAgentEngine 把生效作用域与工作区写进 Conversation）和
+     * 单会话自定义。两者都为 null 时行为与之前完全一致。
+     *
+     * 之前这两个字段只写不读：SubAgentEngine 认真算出了 toolScope 与 workspaceId，
+     * 一路写进 Conversation，但装配工具表时根本没人看 —— 结果子代理既拿不到
+     * 白名单收敛，也拿不到 profile 里绑的工作区，只能吃到父助手的工具集。
+     */
     suspend fun createTools(
         settings: Settings,
         assistant: Assistant,
         model: Model,
         conversationId: Uuid,
         workspaceCwd: String? = null,
+        toolScopeOverride: List<String>? = null,
+        workspaceIdOverride: String? = null,
     ): List<Tool> {
+        // 会话级工作区优先：子代理 profile 绑了工作区，就该在它自己的沙箱里干活，
+        // 而不是继承父助手的。父助手没绑时这里会是 null，createWorkspaceToolsIfReady
+        // 直接返回空集（子代理也就没有 workspace_* 工具，这正是之前「绑了工作区没用」）。
+        val effectiveWorkspaceId = workspaceIdOverride ?: assistant.workspaceId?.toString()
         val workspaceTools =
-            createWorkspaceToolsIfReady(assistant.workspaceId?.toString(), workspaceCwd, conversationId)
+            createWorkspaceToolsIfReady(effectiveWorkspaceId, workspaceCwd, conversationId)
         val tools = buildList {
             if (assistant.enableMemory) {
                 addAll(buildMemoryTools(memoryRepository, assistant.memoryId))
@@ -109,7 +126,7 @@ class ChatToolFactory(
         // 过长的输出存成文件让模型用 shell 按需读取；没有 shell 时模型读不到文件，只能原样返回。
         // 文件放在本机, 只有本地 Rootfs 挂载了 /tool_outputs, 远程工作区同样读不到
         val canReadToolOutputs = workspaceTools.isNotEmpty() &&
-            assistant.workspaceId?.let { workspaceRepository.getById(it.toString()) }?.capabilities()?.rootfs == true
+            effectiveWorkspaceId?.let { workspaceRepository.getById(it) }?.capabilities()?.rootfs == true
         // Plan 模式在这里统一掐一次工具表。
         // 只过滤发给模型的 tools 不够：本地执行用的也是这份列表，
         // 模型被诱导着硬调写工具时 toolsInternal.find 找得到就真执行了。
@@ -117,13 +134,22 @@ class ChatToolFactory(
             tools,
             me.rerere.rikkahub.data.plan.PlanModePolicy.modeOf(assistant),
         )
+        // 会话级工具白名单：**只减不增**——先按正常流程装配出全集，再按名单取交集。
+        // 名单里的名字是工具真实注册名，精确匹配，没有通配；写错/失效的名字静默丢弃，
+        // 不会凭空造出工具来。空或 null 表示不裁剪。
+        val scoped = if (toolScopeOverride.isNullOrEmpty()) {
+            projected
+        } else {
+            val allow = toolScopeOverride.toSet()
+            projected.filter { it.name in allow }
+        }
         // 审批闸门：命中任一「已授权」来源就不再询问 ——
         //   1. 全局自动批准（YOLO）
         //   2. 永久允许名单（DataStore，设置页可撤销）
         // HARDLINE 拦截在工具内部，不受这里影响。
         val autoApprove = toolApprovalPreferences.currentYolo()
         val granted = toolApprovalPreferences.current()
-        val gated = projected.map { tool ->
+        val gated = scoped.map { tool ->
             val base = tool.needsApproval
             tool.copy(needsApproval = { input -> base(input) && !autoApprove && tool.name !in granted })
         }

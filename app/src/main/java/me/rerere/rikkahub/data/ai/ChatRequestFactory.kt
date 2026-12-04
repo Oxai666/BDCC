@@ -130,6 +130,8 @@ class ChatRequestFactory(
                 model = model,
                 conversationId = conversation.id,
                 workspaceCwd = conversation.workspaceCwd,
+                toolScopeOverride = conversation.toolScopeOverride,
+                workspaceIdOverride = conversation.workspaceIdOverride?.toString(),
             ),
         )
     }
