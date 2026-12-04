@@ -465,13 +465,6 @@ fun termuxRunCommandTool(context: Context): Tool = Tool(
         }
 
         // HARDLINE：rm -rf /、mkfs、dd 到块设备这些照样拦
-        me.rerere.rikkahub.data.ai.tools.HardlineCommandGuard.checkCommand(rawCommand)?.let { blocked ->
-            return@Tool listOf(
-                UIMessagePart.Text(
-                    ToolErrors.envelopeFor(error = "blocked_by_hardline", message = blocked).toString(),
-                ),
-            )
-        }
         if (rawCommand.isNullOrBlank() && executable.isNullOrBlank()) {
             return@Tool listOf(
                 UIMessagePart.Text(

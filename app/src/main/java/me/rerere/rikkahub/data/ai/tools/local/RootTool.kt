@@ -18,15 +18,9 @@ import me.rerere.rikkahub.data.root.RootShell
  *
  * su 不存在时不抛异常，返回结构化错误，让模型知道是环境问题而不是命令写错。
  *
- * 三层防护：
- *  1. 助手级开关 [LocalToolOption.Root] 控制这个工具是否注册
- *  2. `needsApproval = { true }`，每次调用都要用户点确认（YOLO 除外）
- *  3. `command` 过 [me.rerere.rikkahub.data.ai.tools.HardlineCommandGuard]，
- *     `rm -rf /`、`mkfs`、`dd` 到块设备、fork 炸弹这类即使 YOLO 也拦
- *
- * 静态过滤刻意只兜住「必然毁机」的那一档，不做细粒度命令审查 —— 真 root 权限下
- * 一行正常的 `cp` 也能毁掉一台机器，正则拦截给不了真实安全感。要收紧就收紧这个
- * 工具本身：别开它，或者用提示词约束成只读用途。
+ * 注意：这里的 `command` 不做任何静态过滤。真 root 权限下，
+ * 一行 `cp` 就够毁掉一台机器，任何基于正则的拦截都只是心理安慰。
+ * 想限制的话限制这个工具本身——别开它、或者用只读命令约束提示词。
  */
 internal fun buildRootShellTool(): Tool = Tool(
     name = "root_shell",
@@ -89,17 +83,6 @@ internal fun buildRootShellTool(): Tool = Tool(
         val timeoutMs = (input.jsonObject["timeout_ms"]?.jsonPrimitive?.intOrNull
             ?: RootShell.defaultTimeoutMs.toInt()).toLong()
             .coerceIn(RootShell.minTimeoutMs, RootShell.maxTimeoutMs)
-        // root 也要过 HARDLINE：rm -rf /、mkfs、dd 到块设备这些照样拦
-        me.rerere.rikkahub.data.ai.tools.HardlineCommandGuard.checkCommand(command)?.let { blocked ->
-            return@Tool listOf(
-                UIMessagePart.Text(
-                    buildJsonObject {
-                        put("error", "blocked_by_hardline")
-                        put("detail", blocked)
-                    }.toString(),
-                ),
-            )
-        }
         val result = RootShell.exec(command, timeoutMs)
         val payload = buildJsonObject {
             put("exit_code", result.exitCode)
