@@ -79,24 +79,27 @@ object SubAgentDefaults {
      * ⚠ 名字必须是与工具实际注册名**完全相等**的字符串（过滤是精确匹配，没有通配）。
      */
     val DEFAULT_SAFE_TOOL_SCOPE: List<String> = listOf(
+        // 工作区工具：BDCC 的 WorkspaceTools 只注册这 6 个名字。
+        // 从 agents 搬这个常量时没核对，列表里带着 workspace_read_folder、
+        // workspace_list、workspace_search_code、workspace_create_folder、
+        // workspace_apply_edits 五个本仓库根本没有的工具名 —— 白名单是精确匹配，
+        // 这几个名字永远打不中，子代理能干的活被动少了一大块。
         "workspace_read_file",
-        "workspace_read_folder",
-        "workspace_list",
-        "workspace_search_code",
-        "file_info",
+        "workspace_write_file",
+        "workspace_edit_file",
+        // 设备侧文件工具（FileManagerTool）：与工作区互补，一个管沙箱一个管手机。
         "read_file",
         "list_files",
         "find_files",
-        "memory_search",
-        "skill_get_content",
+        "file_info",
+        // 记忆与技能：BDCC 的真名是 memory_tool 与 use_skill，不是 memory_search
+        // 与 skill_get_content。
+        "memory_tool",
+        "use_skill",
         "web_fetch",
         "subagent_list",
         "subagent_get",
-        // 工作区内读写：工作区是隔离边界，默认允许子代理在自己的沙箱里产出文件。
-        "workspace_write_file",
-        "workspace_edit_file",
-        "workspace_apply_edits",
-        "workspace_create_folder",
+        // 工作区里的命令执行仍然要显式声明：headless 会话自动批准，shell 风险另算。
     )
 
     /**
@@ -107,15 +110,26 @@ object SubAgentDefaults {
      * 隔离边界内（互踩风险另有 `workspace_shared_with_parent` 单独标记）。
      */
     val ELEVATED_TOOL_NAMES: Set<String> = setOf(
+        // 工作区内的命令执行与后台任务
         "workspace_shell",
-        "workspace_run_background",
-        "workspace_background_kill",
-        "write_text_file",
+        "workspace_shell_output",
+        "workspace_shell_kill",
+        // 设备侧高危：这几套在 BDCC 里才是真正能越过工作区沙箱的东西。
+        // 原列表是从 agents 直接搬的，带着 workspace_run_background、write_text_file、
+        // ssh_exec 等本仓库根本没有的名字，而 root 与 shizuku 反倒漏了 ——
+        // elevated 一直标不准。
+        "root_shell",
+        "shizuku_exec",
         "termux_run_command",
-        "ssh_exec",
-        "ssh_exec_saved",
-        "ssh_upload",
-        "ssh_download",
+        "termux_session_start",
+        "virtual_screen",
+        "phone_use",
+        // 设备文件写入（FileManagerTool 的写操作，可写手机任意路径）
+        "write_binary_file",
+        "delete_file",
+        "move_file",
+        "copy_file",
+        "create_directory",
     )
 
     /** 显式声明“继承父助手全量工具”的标记（逃生口）。 */
