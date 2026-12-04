@@ -163,7 +163,6 @@ fun appUninstallTool(context: Context): Tool = Tool(
 /** 读应用 AppOps 状态（appops get）。纯读，不审批。 */
 fun appOpsGetTool(context: Context): Tool = Tool(
     name = "appops_get",
-    needsApproval = { true },
     description = "Read an app's AppOps permission-op states (appops get). Read-only, no approval needed. Returns each op's mode (allow/ignore/deny).",
     parameters = {
         InputSchema.Obj(
@@ -257,7 +256,6 @@ private val SETTINGS_KEY_WHITELIST = setOf(
 /** 读系统设置（settings get）。纯读，不审批。 */
 fun settingsGetTool(context: Context): Tool = Tool(
     name = "settings_get",
-    needsApproval = { true },
     description = "Read a system setting value (settings get <ns> <key>). Namespaces: system/secure/global. Read-only, no approval needed. Only whitelisted keys are accepted — unknown keys return not_whitelisted.",
     parameters = {
         InputSchema.Obj(
