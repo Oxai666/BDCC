@@ -410,6 +410,9 @@ class ConversationRepository(
             workspaceCwd = conversation.workspaceCwd ?: "",
             folderId = conversation.folderId?.toString() ?: "",
             config = conversation.config?.let { JsonInstant.encodeToString(it) } ?: "",
+            workspaceIdOverride = conversation.workspaceIdOverride?.toString() ?: "",
+            toolScopeOverride = conversation.toolScopeOverride
+                ?.let { runCatching { JsonInstant.encodeToString(it) }.getOrNull() } ?: "[]",
         )
     }
 
@@ -432,6 +435,12 @@ class ConversationRepository(
             workspaceCwd = conversationEntity.workspaceCwd.ifEmpty { null },
             folderId = conversationEntity.folderId.ifEmpty { null }?.let { Uuid.parse(it) },
             config = conversationEntity.config.ifEmpty { null }?.let { JsonInstant.decodeFromString(it) },
+            workspaceIdOverride = conversationEntity.workspaceIdOverride
+                .ifEmpty { null }?.let { Uuid.parse(it) },
+            toolScopeOverride = conversationEntity.toolScopeOverride
+                .ifEmpty { "[]" }
+                .let { runCatching { JsonInstant.decodeFromString<List<String>>(it) }.getOrNull() }
+                ?.takeIf { it.isNotEmpty() },
         )
     }
 

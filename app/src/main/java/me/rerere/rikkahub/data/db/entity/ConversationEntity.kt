@@ -34,4 +34,10 @@ data class ConversationEntity(
     val folderId: String = "",
     @ColumnInfo("config", defaultValue = "")
     val config: String = "",
+    /** 会话级工作区覆盖（Uuid 字符串）。空 = 跟随助手。 */
+    @ColumnInfo("workspace_id_override", defaultValue = "")
+    val workspaceIdOverride: String = "",
+    /** 会话级工具白名单（JSON 数组，只减不增）。空数组 = 不裁剪。 */
+    @ColumnInfo("tool_scope_override", defaultValue = "[]")
+    val toolScopeOverride: String = "[]",
 )
