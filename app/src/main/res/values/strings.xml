@@ -1677,6 +1677,7 @@
   <string name="setting_rp_pattern_placeholder">e.g., *, **, ~~, &gt;, #, %%, ||</string>
   <string name="setting_rp_heading_level">Heading level %1$d</string>
   <string name="setting_rp_blockquotes">Blockquotes</string>
+    <string name="setting_rp_quoted_text">Quoted text inside “ ” or 「 」</string>
   <string name="setting_rp_italic">Italic text (*text*)</string>
   <string name="setting_rp_bold">Bold text (**text**)</string>
   <string name="setting_rp_strikethrough">Strikethrough (~~text~~)</string>

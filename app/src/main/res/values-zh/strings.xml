@@ -1705,6 +1705,7 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="setting_rp_pattern_placeholder">例如，*、**、~~、&gt;、#、%%、||</string>
   <string name="setting_rp_heading_level">标题级别 %1$d</string>
   <string name="setting_rp_blockquotes">块引用</string>
+    <string name="setting_rp_quoted_text">引号内文字（含 “ ” 与 「 」）</string>
   <string name="setting_rp_italic">斜体文本（*文本*）</string>
   <string name="setting_rp_bold">粗体文本（**文本**）</string>
   <string name="setting_rp_strikethrough">删除线（~~文本~~）</string>

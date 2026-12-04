@@ -148,7 +148,9 @@ fun SettingRpOptimizationsPage(vm: SettingVM = koinViewModel()) {
                                 "####" to stringResource(R.string.setting_rp_heading_level, 4),
                                 "#####" to stringResource(R.string.setting_rp_heading_level, 5),
                                 "######" to stringResource(R.string.setting_rp_heading_level, 6),
-                                ">" to stringResource(R.string.setting_rp_blockquotes)
+                                ">" to stringResource(R.string.setting_rp_blockquotes),
+                                "\"" to stringResource(R.string.setting_rp_quoted_text),
+                                "「" to stringResource(R.string.setting_rp_quoted_text)
                             ).forEach { (pattern, desc) ->
                                 Row(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -415,6 +417,7 @@ private fun RpStyleRuleDialog(
                             "#", "##", "###", "####", "#####", "######" -> 
                                 Text(stringResource(R.string.setting_rp_heading_level, pattern.length))
                             ">" -> Text(stringResource(R.string.setting_rp_blockquotes))
+                            "\"", "「", "『" -> Text(stringResource(R.string.setting_rp_quoted_text))
                             "*" -> Text(stringResource(R.string.setting_rp_italic))
                             "**" -> Text(stringResource(R.string.setting_rp_bold))
                             "~~" -> Text(stringResource(R.string.setting_rp_strikethrough))

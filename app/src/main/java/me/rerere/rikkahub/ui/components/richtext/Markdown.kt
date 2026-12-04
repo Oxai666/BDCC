@@ -172,11 +172,20 @@ fun MarkdownBlock(
                 val custom = headingColors.getOrNull(index)
                 if (custom != null) textStyle.copy(color = custom) else textStyle
             },
+            // 引号内文字：BetterText 的 quotedText 由 InlineTextBuilder 按字符配对
+            // 加样式，配对表是 " " / “ ” / 「 」 / 『 』 四组，跟 Markdown 块引用 `>`
+            // 完全是两回事。之前这里把 RP 的 `>` 规则写进 quotedText，等于让块引用
+            // 颜色去抢引号文字的位置 —— 一配 `>`，「引号内文字高亮」开关就彻底失效。
+            // 现在拆开：quotedText 归引号，quoteColor（块的竖线）归 `>`。
             quotedText = when {
-                ruleColor(">") != null -> SpanStyle(color = ruleColor(">")!!)
+                ruleColor("\"") != null -> SpanStyle(color = ruleColor("\"")!!)
+                ruleColor("「") != null -> SpanStyle(color = ruleColor("「")!!)
+                ruleColor("『") != null -> SpanStyle(color = ruleColor("『")!!)
                 enableQuoteHighlight -> SpanStyle(color = quoteColor)
                 else -> null
             },
+            // 块引用 `>` 只染左边那条竖线，不碰正文。
+            quoteColor = ruleColor(">") ?: defaultTheme.quoteColor,
         )
     }
 
