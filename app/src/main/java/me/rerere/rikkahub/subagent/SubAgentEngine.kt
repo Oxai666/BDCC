@@ -533,15 +533,27 @@ class SubAgentEngine(
         // 于是按默认宪法「无法完成就只回一段说明」收尾 —— 用户看到的就是「零产物 + 一句话」。
         // 这里复用主聊天同一份提示（buildWorkspaceReminder），让子代理明确知道：
         // 自己被分配到哪个工作区、它的发行版/路径约定、以及未就绪时该怎么让用户把它变就绪。
-        val workspacePrompt = workspaceId
+        // 生效工作区必须**先**算出来，再拼提示词。
+        // 之前顺序反了：prompt 只看 request/profile 显式指定的 workspaceId，
+        // 而真正的生效工作区是 workspaceId ?: 父助手的工作区。于是「子代理没单独绑、
+        // 继承父助手工作区」这条最常见的路径，prompt 里一段 <workspace> 都没有 ——
+        // 模型不知道自己有个沙箱，遇到需要落盘的活儿就按宪法收尾成「做不了」，
+        // 用户看到的就是零产物 + 一句话。
+        val parentWorkspaceId = parentAssistant?.workspaceId?.toString()
+        val effectiveWorkspaceId = workspaceId ?: parentWorkspaceId
+        val workspacePrompt = effectiveWorkspaceId
             ?.let { id ->
                 runCatching { workspaceRepository.getById(id) }
                     .onFailure { if (it is CancellationException) throw it }
                     .getOrNull()
             }
             ?.let { ws -> subAgentWorkspacePrompt(ws) }
+        // 优先级：本次派发显式给的 system_prompt > profile 里配的 > 内置宪法。
+        // request.systemPrompt 之前一直是死参数 —— subagent_dispatch 的 system_prompt
+        // 参数被解析、存进 SubAgentRequest，然后没人读，填了也白填。
         val basePrompt = listOfNotNull(
-            profile?.systemPrompt?.trim()?.takeIf { it.isNotEmpty() }
+            request.systemPrompt?.trim()?.takeIf { it.isNotEmpty() }
+                ?: profile?.systemPrompt?.trim()?.takeIf { it.isNotEmpty() }
                 ?: SubAgentDefaults.DEFAULT_SYSTEM_PROMPT,
             workspacePrompt,
         ).joinToString("\n\n")
@@ -551,8 +563,6 @@ class SubAgentEngine(
         // A-9 互踩可见化：子代理的生效工作区 == 父助手绑定的工作区时标出风险。
         // 注意：父子**都未绑定**不算共享 —— 那时 `createWorkspaceToolsIfReady` 根本不注入
         // workspace_* 工具（id 为空即返回空集），双方没有可互踩的工作区。
-        val parentWorkspaceId = parentAssistant?.workspaceId?.toString()
-        val effectiveWorkspaceId = workspaceId ?: parentWorkspaceId
         val sameWorkspaceAsParent =
             effectiveWorkspaceId != null && effectiveWorkspaceId == parentWorkspaceId
         return RunTargets.Ready(
@@ -893,6 +903,18 @@ private fun subAgentWorkspacePrompt(ws: me.rerere.rikkahub.data.db.entity.Worksp
         appendLine("- Its files area is mounted at `/workspace`; that is your working directory.")
         appendLine("- All workspace tool paths must be absolute and inside the rootfs (e.g. `/workspace/notes.md`).")
         appendLine("- For files outside the rootfs (shared storage, content:// URIs), use device tools instead.")
-        appendLine("- If the workspace is not ready, say so plainly and tell the user what to fix; do not pretend to have run anything.")
+        appendLine(
+            "- You have file tools for this workspace: `workspace_list`, `workspace_read_file`, " +
+                "`workspace_create_folder`, `workspace_write_file`, `workspace_edit_file`. " +
+                "Create the files the task asks for instead of only describing them."
+        )
+        appendLine(
+            "- If a tool you need is not in your tool list, name it explicitly in your final " +
+                "summary; do not silently downgrade the task into a plan."
+        )
+        appendLine(
+            "- If the workspace is not ready (no shell, or not installed yet), say so plainly " +
+                "and tell the parent what to fix; do not pretend to have run anything."
+        )
         appendLine("</workspace>")
     }
