@@ -41,7 +41,6 @@ class LocalTools(
 
     val chartDisplayTool by lazy { buildChartDisplayTool() }
 
-    val rootShellTool by lazy { buildRootShellTool() }
 
     // 文件管理器：设备文件系统（含 SAF content://）的读写与检索。
     // 每个工具都过 PathSafetyGuard，工作区之外的路径同样受约束。
@@ -169,7 +168,7 @@ class LocalTools(
             tools.addAll(fileManagerTools)
         }
         if (options.contains(LocalToolOption.Root)) {
-            tools.add(rootShellTool)
+            tools.add(rootShellTool())
         }
         if (options.contains(LocalToolOption.Shizuku)) {
             tools.addAll(shizukuTools)

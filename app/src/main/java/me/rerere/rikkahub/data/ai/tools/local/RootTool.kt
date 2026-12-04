@@ -14,44 +14,34 @@ import me.rerere.rikkahub.data.root.RootShell
 /**
  * 以 root 身份跑 shell 命令。
  *
- * 走 `su -c`，能碰系统分区、能改别的应用数据、能读写 /data。
+ * 和 `shizuku_exec` 的区别：那个拿到的是 shell UID（等同 `adb shell`，不是 root），
+ * 这个直接走 `su -c`，能碰系统分区、能改别的应用数据、能读写 /data。
+ * 也就意味着它比 Shizuku 危险一档，所以：
+ *
+ *  - 每次调用都要用户点确认（YOLO 打开时除外）。Ultra 侧靠 ToolApprovalDefaults 的
+ *    ALWAYS_ASK 表统一管，BDCC 没有那张表，审批声明写在工具上，语义一致
+ *  - `command` 不做静态过滤。Ultra 侧命令会过 HardlineCommandGuard.checkTool，
+ *    但那是在 GenerationAgentRun 里统一做的，BDCC 没有那条链路，所以这里也不拦
+ *  - 只有助手级开关 [me.rerere.rikkahub.data.ai.tools.LocalToolOption.Root] 打开时才注册
  *
  * su 不存在时不抛异常，返回结构化错误，让模型知道是环境问题而不是命令写错。
- *
- * 注意：这里的 `command` 不做任何静态过滤。真 root 权限下，
- * 一行 `cp` 就够毁掉一台机器，任何基于正则的拦截都只是心理安慰。
- * 想限制的话限制这个工具本身——别开它、或者用只读命令约束提示词。
  */
-internal fun buildRootShellTool(): Tool = Tool(
+fun rootShellTool(): Tool = Tool(
     name = "root_shell",
+ *  - 每次调用都要用户点确认（YOLO 打开时除外）。Ultra 侧靠 ToolApprovalDefaults 的
+ *    ALWAYS_ASK 表统一管，BDCC 没有那张表，审批声明写在工具上，语义一致
+    // BDCC 没有那张表，审批声明写回工具本身，语义一致。
     needsApproval = { true },
     description = """
         Run a shell command as root via su. Returns exit_code, timed_out, stdout and stderr.
-        Use it for things a normal app cannot do: writing /system or /data,
+        Use it for things a normal app or the shell user cannot do: writing /system or /data,
         inspecting other packages' private data, changing kernel parameters, controlling services.
         Requires the device to be rooted (Magisk / KernelSU / APatch) and the assistant's
-        Root tool toggle to be on.
+        Root tool toggle to be on. Prefer shizuku_exec when shell UID is enough — root is a
+        bigger hammer than most tasks need.
         Note: on Android 14+, `dumpsys activity activities` no longer prints `mResumedActivity`;
         grep for `topResumedActivity` instead.
     """.trimIndent().replace("\n", " "),
-    // 这段会进 system prompt（ChatRequestFactory 会遍历所有工具拼一遍）。
-    // 描述负责"这个工具是干什么的"，systemPrompt 负责"什么时候不该用它"。
-    systemPrompt = { _, _ ->
-        """
-        ROOT ACCESS (`root_shell`)
-        This tool runs commands as uid 0. It is not a sandbox and there is no undo.
-        · Prefer ordinary tools first. Use root_shell only when the task genuinely requires
-          root: writing /system or /data, reading another app's private data, changing kernel
-          parameters, controlling system services.
-        · Do NOT use it to make a failing command pass. If a normal tool rejects something,
-          report the rejection instead of escalating.
-        · Do not touch /system, /vendor, /boot or /data/adb (bootloop risk) unless the user
-          explicitly asked for that exact change and understands the risk.
-        · Before a destructive multi-step operation, state what will change and confirm first.
-        · Each call prompts the user for approval. Batch related commands into one call
-          rather than asking repeatedly.
-        """.trimIndent()
-    },
     parameters = {
         InputSchema.Obj(
             properties = buildJsonObject {
@@ -83,6 +73,7 @@ internal fun buildRootShellTool(): Tool = Tool(
         val timeoutMs = (input.jsonObject["timeout_ms"]?.jsonPrimitive?.intOrNull
             ?: RootShell.defaultTimeoutMs.toInt()).toLong()
             .coerceIn(RootShell.minTimeoutMs, RootShell.maxTimeoutMs)
+
         val result = RootShell.exec(command, timeoutMs)
         val payload = buildJsonObject {
             put("exit_code", result.exitCode)
