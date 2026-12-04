@@ -61,6 +61,8 @@ import me.rerere.rikkahub.ui.components.ui.CardGroup
 import me.rerere.rikkahub.ui.components.ui.CardGroupIcon
 import me.rerere.rikkahub.ui.components.ui.CardGroupScope
 import me.rerere.rikkahub.ui.components.ui.permission.PermissionInfo
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.res.painterResource
 import me.rerere.rikkahub.ui.components.ui.permission.PermissionManager
 import me.rerere.rikkahub.ui.components.ui.permission.rememberPermissionState
 import me.rerere.rikkahub.ui.components.ui.switchItem
@@ -228,6 +230,37 @@ private fun AssistantLocalToolContent(
         description = { Text(stringResource(description)) },
     )
 
+    /** 位图图标版本，与设置页那几个入口用同一套抠图。 */
+    fun CardGroupScope.toolItem(
+        option: LocalToolOption,
+        painter: Painter,
+        @StringRes title: Int,
+        @StringRes description: Int,
+    ) {
+        val checked = assistant.localTools.contains(option)
+        switchItem(
+            checked = checked,
+            onCheckedChange = { toggleLocalTool(option, it) },
+            leadingContent = {
+                CardGroupIcon(
+                    painter = painter,
+                    containerColor = if (checked) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHigh
+                    },
+                    contentColor = if (checked) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            },
+            supportingContent = { Text(stringResource(description)) },
+            headlineContent = { Text(stringResource(title)) },
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -289,13 +322,13 @@ private fun AssistantLocalToolContent(
             )
             toolItem(
                 option = LocalToolOption.Root,
-                icon = HugeIcons.Bash,
+                painter = painterResource(R.drawable.ic_root),
                 title = R.string.assistant_page_local_tools_root_shell_title,
                 description = R.string.assistant_page_local_tools_root_shell_desc,
             )
             toolItem(
                 option = LocalToolOption.Shizuku,
-                icon = HugeIcons.Key01,
+                painter = painterResource(R.drawable.ic_shizuku),
                 title = R.string.assistant_page_local_tools_shizuku_title,
                 description = R.string.assistant_page_local_tools_shizuku_desc,
             )
@@ -337,7 +370,7 @@ private fun AssistantLocalToolContent(
             )
             toolItem(
                 option = LocalToolOption.VirtualScreen,
-                icon = HugeIcons.Fullscreen,
+                painter = painterResource(R.drawable.ic_virtual_screen),
                 title = R.string.assistant_page_local_tools_virtual_screen_title,
                 description = R.string.assistant_page_local_tools_virtual_screen_desc,
             )
