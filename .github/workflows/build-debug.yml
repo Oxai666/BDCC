@@ -95,6 +95,32 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      # Room 的 schema 文件只在构建时生成（ksp 的 room.schemaLocation 指向
+      # app/schemas）。构建机跑完就丢，仓库里永远缺最新那一版。
+      #
+      # 后果不是「看着不整齐」：下一次改 DB 版本时，Room 要拿上一版的 schema
+      # 做 autoMigration 校验，找不到就编译期直接失败。35.json 缺失就是这么
+      # 炸的 —— 34 之后直接跳到 35，schema 没导出，版本停在 35 时安然无事，
+      # 一升 36 立刻报 Schema '35.json' required。
+      #
+      # 所以每次构建成功后把新生成的 schema 提回当前分支。[skip ci] 防止
+      # 这次提交再触发一轮构建。
+      - name: Commit generated Room schemas
+        if: success()
+        # 提 schema 是收尾动作，失败不该把整个构建标红 —— 分支保护、
+        # 并发推送冲突都可能让这次 push 失败，但包本身是好的。
+        continue-on-error: true
+        run: |
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git add -f app/schemas
+          if git diff --cached --quiet; then
+            echo "no new schema files"
+          else
+            git commit -m "chore(db): 补交 Room 生成的 schema [skip ci]"
+            git push origin HEAD:${{ github.ref_name }}
+          fi
+
       # 失败时把日志推回 ci-log 分支。
       # Actions 的日志 API 要认证，手机上翻网页日志很痛苦；
       # 推到分支里 git fetch 就能看原文。
