@@ -230,10 +230,16 @@ private fun AssistantLocalToolContent(
         description = { Text(stringResource(description)) },
     )
 
-    /** 位图图标版本，与设置页那几个入口用同一套抠图。 */
+    /**
+     * 位图图标版本，与设置页那几个入口用同一套抠图。
+     *
+     * painter 收的是 Composable lambda 而不是直接收 Painter：painterResource
+     * 本身是 @Composable，而 toolItem 是普通函数（它只拼 leadingContent 那个
+     * lambda，自己不参与组合），所以调用处不能直接算一个 Painter 传进来。
+     */
     fun CardGroupScope.toolItem(
         option: LocalToolOption,
-        painter: Painter,
+        painter: @Composable () -> Painter,
         @StringRes title: Int,
         @StringRes description: Int,
     ) {
@@ -243,7 +249,7 @@ private fun AssistantLocalToolContent(
             onCheckedChange = { toggleLocalTool(option, it) },
             leadingContent = {
                 CardGroupIcon(
-                    painter = painter,
+                    painter = painter(),
                     containerColor = if (checked) {
                         MaterialTheme.colorScheme.primaryContainer
                     } else {
@@ -322,13 +328,13 @@ private fun AssistantLocalToolContent(
             )
             toolItem(
                 option = LocalToolOption.Root,
-                painter = painterResource(R.drawable.ic_root),
+                painter = { painterResource(R.drawable.ic_root) },
                 title = R.string.assistant_page_local_tools_root_shell_title,
                 description = R.string.assistant_page_local_tools_root_shell_desc,
             )
             toolItem(
                 option = LocalToolOption.Shizuku,
-                painter = painterResource(R.drawable.ic_shizuku),
+                painter = { painterResource(R.drawable.ic_shizuku) },
                 title = R.string.assistant_page_local_tools_shizuku_title,
                 description = R.string.assistant_page_local_tools_shizuku_desc,
             )
@@ -370,7 +376,7 @@ private fun AssistantLocalToolContent(
             )
             toolItem(
                 option = LocalToolOption.VirtualScreen,
-                painter = painterResource(R.drawable.ic_virtual_screen),
+                painter = { painterResource(R.drawable.ic_virtual_screen) },
                 title = R.string.assistant_page_local_tools_virtual_screen_title,
                 description = R.string.assistant_page_local_tools_virtual_screen_desc,
             )
