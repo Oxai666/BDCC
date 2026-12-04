@@ -119,6 +119,12 @@ class SettingsStore internal constructor(
         val ENABLE_SUGGESTION = booleanPreferencesKey("enable_suggestion")
         val ENABLE_WEB_FETCH_TOOLS = booleanPreferencesKey("enable_web_fetch_tools")
         // 密钥池：providerId(字符串) → 该提供商的 key 列表 / 路由策略
+        // 子代理：命名 profile 列表、默认工作区、前台回执。
+        // 这三个此前完全没注册，Settings 里字段在、写进去也在，但杀进程就没了。
+        val SUB_AGENTS = stringPreferencesKey("sub_agents")
+        val SUB_AGENT_DEFAULT_WORKSPACE = stringPreferencesKey("sub_agent_default_workspace")
+        val SUB_AGENT_FOREGROUND_RECEIPT = booleanPreferencesKey("sub_agent_foreground_receipt")
+
         val KEY_POOLS = stringPreferencesKey("key_pools")
         val KEY_POOL_STRATEGIES = stringPreferencesKey("key_pool_strategies")
         val IMAGE_GENERATION_MODEL = stringPreferencesKey("image_generation_model")

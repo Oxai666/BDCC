@@ -63,6 +63,19 @@ private fun uuid(
     set: Settings.(Uuid) -> Settings,
 ) = SettingsField(key, property, set, encode = { it.toString() }, decode = { Uuid.parse(it) })
 
+/** 可空 Uuid：null 存空串，空串读回 null。 */
+private fun nullableUuid(
+    key: Preferences.Key<String>,
+    property: KProperty1<Settings, Uuid?>,
+    set: Settings.(Uuid?) -> Settings,
+) = SettingsField(
+    key,
+    property,
+    set,
+    encode = { it?.toString() ?: "" },
+    decode = { raw -> raw.ifEmpty { null }?.let { runCatching { Uuid.parse(it) }.getOrNull() } },
+)
+
 /** 存枚举名，认不出的值按 AUTO 处理。 */
 private fun reasoningLevel(
     key: Preferences.Key<String>,
@@ -87,6 +100,16 @@ internal val SETTINGS_FIELDS: List<SettingsField<*, *>> = with(SettingsStore) {
         plain(DEVELOPER_MODE, Settings::developerMode) { copy(developerMode = it) },
 
         // 模型选择
+        // 子代理配置。没这三行的话，新建的 profile 只活在内存里，
+        // 划掉后台再进来就全没了 —— Settings 是字段白名单式持久化，
+        // 不在这个列表里的字段永远不会落盘。
+        json(SUB_AGENTS, Settings::subAgents) { copy(subAgents = it) },
+        nullableUuid(SUB_AGENT_DEFAULT_WORKSPACE, Settings::subAgentDefaultWorkspaceId) {
+            copy(subAgentDefaultWorkspaceId = it)
+        },
+        plain(SUB_AGENT_FOREGROUND_RECEIPT, Settings::subAgentForegroundReceipt) {
+            copy(subAgentForegroundReceipt = it)
+        },
         json(KEY_POOLS, Settings::keyPools) { copy(keyPools = it) },
         json(KEY_POOL_STRATEGIES, Settings::keyPoolStrategies) { copy(keyPoolStrategies = it) },
         json(FAVORITE_MODELS, Settings::favoriteModels) { copy(favoriteModels = it) },
