@@ -9,6 +9,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ViewModule
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.NetworkCheck
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
@@ -48,6 +49,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalIconToggleButton
@@ -609,12 +611,14 @@ private fun ModelList(
                 }
             }
         }
-        HorizontalFloatingToolbar(
-            expanded = expanded,
-            colors = CustomColors.floatingToolbarColors,
+        Surface(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .offset(y = -ScreenOffset),
+                .padding(horizontal = 20.dp, vertical = 8.dp),
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = 6.dp,
+            shadowElevation = 8.dp,
         ) {
             AddModelButton(
                 remoteModels = remoteModels,
@@ -630,6 +634,46 @@ private fun ModelList(
                 parentProvider = providerSetting,
                 onUpdateProvider = onUpdateProvider
             )
+        }
+    }
+}
+
+@Composable
+private fun ModelFormTabRow(pagerState: androidx.compose.foundation.pager.PagerState) {
+    val scope = rememberCoroutineScope()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        ModelFormTab.entries.forEachIndexed { index, tab ->
+            val selected = pagerState.currentPage == index
+            Surface(
+                onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(50),
+                color = if (selected) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                },
+                contentColor = if (selected) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+            ) {
+                Box(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = tab.label,
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                }
+            }
         }
     }
 }
@@ -659,10 +703,7 @@ private fun ModelSettingsForm(
     }
 
     Column {
-        PagerTabs(
-            pagerState = pagerState,
-            tabs = ModelFormTab.entries,
-        )
+        ModelFormTabRow(pagerState = pagerState)
 
         HorizontalPager(
             state = pagerState,
@@ -820,7 +861,8 @@ private fun AddModelButton(
     val scope = rememberCoroutineScope()
 
     Row(
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.padding(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ModelPicker(
@@ -871,7 +913,13 @@ private fun AddModelButton(
         Button(
             onClick = {
                 dialogState.open(Model())
-            }
+            },
+            shape = RoundedCornerShape(50),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            ),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
         ) {
             Row(
                 modifier = Modifier,
@@ -901,18 +949,7 @@ private fun AddModelButton(
                 },
                 sheetState = sheetState,
                 sheetGesturesEnabled = false,
-                dragHandle = {
-                    IconButton(
-                        onClick = {
-                            scope.launch {
-                                sheetState.hide()
-                                dialogState.dismiss()
-                            }
-                        }
-                    ) {
-                        Icon(HugeIcons.ArrowDown01, null)
-                    }
-                }
+                dragHandle = null,
             ) {
                 Column(
                     modifier = Modifier
@@ -922,10 +959,24 @@ private fun AddModelButton(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(
-                        text = stringResource(R.string.setting_provider_page_add_model),
-                        style = MaterialTheme.typography.titleLarge
-                    )
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        IconButton(
+                            onClick = {
+                                scope.launch {
+                                    sheetState.hide()
+                                    dialogState.dismiss()
+                                }
+                            },
+                            modifier = Modifier.align(Alignment.CenterStart),
+                        ) {
+                            Icon(Icons.Rounded.Close, null)
+                        }
+                        Text(
+                            text = stringResource(R.string.setting_provider_page_add_model),
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.align(Alignment.Center),
+                        )
+                    }
                     Column(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier
@@ -957,6 +1008,11 @@ private fun AddModelButton(
                                     dialogState.confirm()
                                 }
                             },
+                            shape = RoundedCornerShape(50),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            ),
                         ) {
                             Text(stringResource(R.string.setting_provider_page_add))
                         }
