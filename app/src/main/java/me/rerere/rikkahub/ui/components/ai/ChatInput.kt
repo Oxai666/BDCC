@@ -370,6 +370,8 @@ fun ChatInput(
                 MediaFileInputRow(state = state)
             }
 
+            // 输入栏与加号面板放同一列，面板收起时不会因为 Column 间距突然少 8dp 往下跳
+            Column {
             // FLIT 式双层胶囊：外层 35dp 装 + / 审批 / 思考，内层 28dp 装输入框
             Surface(
                 modifier = Modifier
@@ -521,6 +523,7 @@ fun ChatInput(
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                     tonalElevation = 8.dp,
                     modifier = Modifier
+                        .padding(top = 8.dp)
                         .fillMaxWidth()
                         .animateContentSize(),
                 ) {
@@ -573,6 +576,7 @@ fun ChatInput(
                         filesContent?.invoke()
                     }
                 }
+            }
             }
         }
     }
