@@ -319,7 +319,7 @@ private fun AddProviderDialog(
                     .weight(1f),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(filteredTypes, key = { it.key }) { (type, name) ->
+                items(filteredTypes) { (type, name) ->
                     val isSelected = selectedType == type
                     Card(
                         onClick = { selectedType = type },
