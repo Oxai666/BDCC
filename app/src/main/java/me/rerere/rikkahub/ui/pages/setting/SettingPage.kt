@@ -14,10 +14,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -58,6 +61,7 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Hub
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Public
@@ -110,8 +114,6 @@ import me.rerere.rikkahub.ui.components.ui.SettingsGroup
 import me.rerere.rikkahub.ui.components.ui.SettingGroupIcon
 import me.rerere.rikkahub.ui.components.ui.SettingGroupInputItem
 import me.rerere.rikkahub.ui.components.ui.SettingGroupItem
-import me.rerere.rikkahub.ui.components.ui.ConnectedChoiceButtons
-import me.rerere.rikkahub.ui.components.ui.ConnectedChoiceLabel
 import me.rerere.rikkahub.ui.components.ui.permission.LocalNetworkPermissionCard
 import me.rerere.rikkahub.ui.components.ui.permission.NotificationPermissionCard
 import me.rerere.rikkahub.ui.components.ui.permission.rememberLocalNetworkPermissionState
@@ -203,33 +205,23 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
             item("generalSettings") {
                 var colorMode by rememberColorMode()
                 SettingsGroup(title = stringResource(R.string.setting_page_general_settings)) {
-                    SettingGroupInputItem(
+                    SettingGroupItem(
                         title = stringResource(R.string.setting_page_color_mode),
                         icon = { SettingGroupIcon(Icons.Rounded.Contrast) },
-                    ) {
-                        ConnectedChoiceButtons(
-                            options = ColorMode.entries,
-                            selected = colorMode,
-                            onSelect = {
-                                colorMode = it
-                                navController.navigate(Screen.Setting) {
-                                    popUpTo(Screen.Setting) {
-                                        inclusive = true
+                        trailing = {
+                            ColorModeDropdown(
+                                colorMode = colorMode,
+                                onSelect = {
+                                    colorMode = it
+                                    navController.navigate(Screen.Setting) {
+                                        popUpTo(Screen.Setting) {
+                                            inclusive = true
+                                        }
                                     }
-                                }
-                            },
-                        ) { mode, selected ->
-                            ConnectedChoiceLabel(
-                                text = when (mode) {
-                                    ColorMode.SYSTEM -> stringResource(R.string.setting_page_color_mode_system)
-                                    ColorMode.LIGHT -> stringResource(R.string.setting_page_color_mode_light)
-                                    ColorMode.DARK -> stringResource(R.string.setting_page_color_mode_dark)
                                 },
-                                selected = selected,
-                                icon = mode.icon(),
                             )
-                        }
-                    }
+                        },
+                    )
                     SettingGroupItem(
                         title = stringResource(R.string.setting_page_preferences),
                         subtitle = stringResource(R.string.setting_page_preferences_desc),
@@ -470,6 +462,65 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
             }
         }
     }
+}
+
+@Composable
+private fun ColorModeDropdown(
+    colorMode: ColorMode,
+    onSelect: (ColorMode) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        Surface(
+            onClick = { expanded = true },
+            shape = RoundedCornerShape(50),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Text(
+                    text = colorMode.label(),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Icon(
+                    imageVector = Icons.Rounded.KeyboardArrowDown,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            shape = RoundedCornerShape(24.dp),
+        ) {
+            ColorMode.entries.forEach { mode ->
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = mode.label(),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                    },
+                    onClick = {
+                        expanded = false
+                        onSelect(mode)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColorMode.label(): String = when (this) {
+    ColorMode.SYSTEM -> stringResource(R.string.setting_page_color_mode_system)
+    ColorMode.LIGHT -> stringResource(R.string.setting_page_color_mode_light)
+    ColorMode.DARK -> stringResource(R.string.setting_page_color_mode_dark)
 }
 
 private fun ColorMode.icon(): ImageVector = when (this) {

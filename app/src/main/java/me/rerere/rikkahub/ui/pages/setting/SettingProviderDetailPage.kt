@@ -1,5 +1,13 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.ViewModule
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.NetworkCheck
 import androidx.annotation.StringRes
@@ -207,8 +215,10 @@ fun SettingProviderDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
         navController.popBackStack()
     }
 
+    val scope = rememberCoroutineScope()
+
     Scaffold(
-        containerColor = CustomColors.topBarColors.containerColor,
+        containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             TopAppBar(
                 navigationIcon = {
@@ -240,54 +250,103 @@ fun SettingProviderDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
                 }
             )
         },
-    ) {
-        Column(
+        bottomBar = {
+            ProviderDetailTabBar(
+                selectedIndex = pager.currentPage,
+                onSelect = { page ->
+                    scope.launch { pager.animateScrollToPage(page) }
+                },
+            )
+        },
+    ) { contentPadding ->
+        HorizontalPager(
+            state = pager,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(it)
-                .consumeWindowInsets(it)
+                .padding(contentPadding)
+                .consumeWindowInsets(contentPadding),
+        ) { page ->
+            when (ProviderDetailTab.entries[page]) {
+                ProviderDetailTab.CONFIG -> {
+                    SettingProviderConfigPage(
+                        provider = provider,
+                        onEdit = {
+                            onEdit(it)
+                            toaster.show(
+                                context.getString(R.string.setting_provider_page_save_success),
+                                type = ToastType.Success
+                            )
+                        },
+                        onDelete = {
+                            onDelete()
+                        }
+                    )
+                }
+
+                ProviderDetailTab.MODELS -> {
+                    SettingProviderModelPage(
+                        provider = provider,
+                        onEdit = onEdit
+                    )
+                }
+
+                ProviderDetailTab.ADVANCED -> {
+                    SettingProviderAdvancedPage(
+                        provider = provider,
+                        onEdit = onEdit
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProviderDetailTabBar(
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Surface(
+            modifier = Modifier.align(Alignment.Center),
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = 6.dp,
+            shadowElevation = 8.dp,
         ) {
-            PagerTabs(
-                pagerState = pager,
-                tabs = ProviderDetailTab.entries,
-                modifier = Modifier.padding(vertical = 4.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp),
-            )
-
-            HorizontalPager(
-                state = pager,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-            ) { page ->
-                when (ProviderDetailTab.entries[page]) {
-                    ProviderDetailTab.CONFIG -> {
-                        SettingProviderConfigPage(
-                            provider = provider,
-                            onEdit = {
-                                onEdit(it)
-                                toaster.show(
-                                    context.getString(R.string.setting_provider_page_save_success),
-                                    type = ToastType.Success
-                                )
+            Row(
+                modifier = Modifier.padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                ProviderDetailTab.entries.forEachIndexed { index, tab ->
+                    val selected = selectedIndex == index
+                    Box(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .then(
+                                if (selected) {
+                                    Modifier.background(MaterialTheme.colorScheme.primaryContainer)
+                                } else {
+                                    Modifier.clickable { onSelect(index) }
+                                }
+                            )
+                            .padding(12.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = tab.icon,
+                            contentDescription = tab.label,
+                            tint = if (selected) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
                             },
-                            onDelete = {
-                                onDelete()
-                            }
-                        )
-                    }
-
-                    ProviderDetailTab.MODELS -> {
-                        SettingProviderModelPage(
-                            provider = provider,
-                            onEdit = onEdit
-                        )
-                    }
-
-                    ProviderDetailTab.ADVANCED -> {
-                        SettingProviderAdvancedPage(
-                            provider = provider,
-                            onEdit = onEdit
+                            modifier = Modifier.size(24.dp),
                         )
                     }
                 }
