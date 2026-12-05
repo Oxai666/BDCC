@@ -278,10 +278,325 @@ private fun RecommendProviderButton(
     }
 
     if (showSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showSheet = false },
+            sheetState = rememberBottomSheetState(
+                initialValue = SheetValue.Hidden,
+                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+            )
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.setting_provider_page_recommend),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(bottom = 4.dp)
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                    RECOMMENDED_PROVIDERS.fastForEachIndexed { index, provider ->
+                        RecommendProviderItem(
+                            provider = provider,
+                            added = provider.id in addedIds,
+                            shape = cardGroupItemShape(index, RECOMMENDED_PROVIDERS.size),
+                            onAdd = {
+                                onAdd(provider)
+                                toaster.show(
+                                    importSuccessMessage,
+                                    type = ToastType.Success
+                                )
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RecommendProviderItem(
+    provider: ProviderSetting,
+    added: Boolean,
+    shape: Shape,
+    onAdd: () -> Unit
+) {
+    Surface(
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AutoAIIcon(
+                        name = provider.name,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Text(
+                        text = provider.name,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                ProvideTextStyle(MaterialTheme.typography.labelSmall) {
+                    CompositionLocalProvider(LocalContentColor provides LocalContentColor.current.copy(alpha = 0.7f)) {
+                        provider.shortDescription()
+                    }
+                }
+            }
+            FilledTonalIconButton(onClick = onAdd, enabled = !added) {
+                if (added) {
+                    Icon(HugeIcons.Tick02, contentDescription = "已添加")
+                } else {
+                    Icon(HugeIcons.Add01, contentDescription = stringResource(R.string.setting_provider_page_add))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ImportProviderButton(
+    onAdd: (ProviderSetting) -> Unit
+) {
+    val toaster = LocalToaster.current
+    val context = LocalContext.current
+    var showImportDialog by remember { mutableStateOf(false) }
+    var showScanner by remember { mutableStateOf(false) }
+
+    if (showScanner) {
+        QRCodeScannerDialog(
+            onResult = { content ->
+                showScanner = false
+                handleScannedQRCode(content, onAdd, toaster, context)
+            },
+            onPermissionDenied = {
+                showScanner = false
+                toaster.show(context.getString(R.string.setting_provider_page_no_permission), type = ToastType.Error)
+            },
+            onDismissRequest = { showScanner = false },
+        )
+    }
+
+    val pickImageLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        uri?.let {
+            handleImageQRCode(it, onAdd, toaster, context)
+        }
+    }
+
+    IconButton(
+        onClick = {
+            showImportDialog = true
+        }
+    ) {
+        Icon(HugeIcons.FileImport, null)
+    }
+
+    if (showImportDialog) {
+        AlertDialog(
+            onDismissRequest = { showImportDialog = false },
+            title = {
+                Text(
+                    text = stringResource(R.string.setting_provider_page_import_dialog_title),
+                    style = MaterialTheme.typography.headlineSmall
+                )
+            },
+            text = {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(24.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.setting_provider_page_import_dialog_message),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        // 主要操作：扫描二维码
+                        Button(
+                            onClick = {
+                                showImportDialog = false
+                                showScanner = true
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp),
+                            shape = MaterialTheme.shapes.large
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(
+                                    imageVector = HugeIcons.Camera01,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Text(
+                                    text = stringResource(R.string.setting_provider_page_scan_qr_code),
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            }
+                        }
+
+                        // 次要操作：从相册选择
+                        OutlinedButton(
+                            onClick = {
+                                showImportDialog = false
+                                pickImageLauncher.launch(
+                                    androidx.activity.result.PickVisualMediaRequest(
+                                        ActivityResultContracts.PickVisualMedia.ImageOnly
+                                    )
+                                )
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp),
+                            shape = MaterialTheme.shapes.large
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(
+                                    imageVector = HugeIcons.Image02,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Text(
+                                    text = stringResource(R.string.setting_provider_page_select_from_gallery),
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(
+                    onClick = { showImportDialog = false },
+                    shape = MaterialTheme.shapes.large
+                ) {
+                    Text(
+                        text = stringResource(R.string.cancel),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+            }
+        )
+    }
+}
+
+private fun handleScannedQRCode(
+    content: String,
+    onAdd: (ProviderSetting) -> Unit,
+    toaster: me.rerere.ui.toast.ToasterState,
+    context: android.content.Context
+) {
+    runCatching {
+        val setting = decodeProviderSetting(content)
+        onAdd(setting)
+        toaster.show(
+            context.getString(R.string.setting_provider_page_import_success),
+            type = ToastType.Success
+        )
+    }.onFailure { error ->
+        toaster.show(
+            context.getString(R.string.setting_provider_page_qr_decode_failed, error.message ?: ""),
+            type = ToastType.Error
+        )
+    }
+}
+
+private fun handleImageQRCode(
+    uri: Uri,
+    onAdd: (ProviderSetting) -> Unit,
+    toaster: me.rerere.ui.toast.ToasterState,
+    context: android.content.Context
+) {
+    runCatching {
+        // 使用ImageUtils解析二维码
+        val qrContent = ImageUtils.decodeQRCodeFromUri(context, uri)
+
+        if (qrContent.isNullOrEmpty()) {
+            toaster.show(
+                context.getString(R.string.setting_provider_page_no_qr_found),
+                type = ToastType.Error
+            )
+            return
+        }
+
+        val setting = decodeProviderSetting(qrContent)
+        onAdd(setting)
+        toaster.show(
+            context.getString(R.string.setting_provider_page_import_success),
+            type = ToastType.Success
+        )
+    }.onFailure { error ->
+        toaster.show(
+            context.getString(R.string.setting_provider_page_image_qr_decode_failed, error.message ?: ""),
+            type = ToastType.Error
+        )
+    }
+}
+
+
+// 新建时只选类型，其余配置到详情页里填
+@Composable
+private fun AddButton(onAdd: (ProviderSetting) -> Unit) {
+    var showSheet by remember { mutableStateOf(false) }
+    val templates = remember {
+        listOf(
+            ProviderSetting.OpenAI(),
+            ProviderSetting.Google(),
+            ProviderSetting.Claude(),
+            ProviderSetting.ChatGPT(),
+            ProviderSetting.Grok(),
+        )
+    }
+
+    IconButton(
+        onClick = { showSheet = true }
+    ) {
+        Icon(HugeIcons.Add01, "Add")
+    }
+
+    if (showSheet) {
         var query by remember { mutableStateOf("") }
         val filteredTemplates = remember(query) {
-            if (query.isBlank()) templates
-            else templates.filter { it.typeNameForFilter().contains(query, ignoreCase = true) }
+            if (query.isBlank()) {
+                templates
+            } else {
+                templates.filter { it.typeNameForFilter().contains(query, ignoreCase = true) }
+            }
         }
         ModalBottomSheet(
             onDismissRequest = { showSheet = false },
@@ -410,8 +725,10 @@ private fun RecommendProviderButton(
             }
         }
     }
+
 }
 
+// 类型的显示名，和用户可改的 ProviderSetting.name 分开
 private fun ProviderSetting.typeNameForFilter(): String = when (this) {
     is ProviderSetting.OpenAI -> "OpenAI"
     is ProviderSetting.Google -> "Google"
@@ -420,7 +737,6 @@ private fun ProviderSetting.typeNameForFilter(): String = when (this) {
     is ProviderSetting.Grok -> "Grok"
 }
 
-// 类型的显示名，和用户可改的 ProviderSetting.name 分开
 @Composable
 private fun ProviderSetting.typeName(): String = when (this) {
     is ProviderSetting.OpenAI -> "OpenAI"
