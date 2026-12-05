@@ -3,6 +3,7 @@ package me.rerere.rikkahub.ui.theme
 import android.os.Build
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
@@ -52,7 +53,6 @@ fun RikkahubTheme(
         ColorMode.LIGHT -> false
         ColorMode.DARK -> true
     }
-    val amoledDarkMode by rememberAmoledDarkMode()
 
     val colorScheme = when {
         settings.dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
@@ -65,14 +65,43 @@ fun RikkahubTheme(
             theme.getColorScheme(dark = darkTheme)
         }
     }
-    val colorSchemeConverted = remember(darkTheme, amoledDarkMode, colorScheme) {
-        if (darkTheme && amoledDarkMode) {
+    val colorSchemeConverted = remember(darkTheme, colorScheme) {
+        // FLIT 的中性色：深色一律纯黑底 + 黑灰卡片，浅色是灰白底 + 浅灰卡片。
+        // 只覆盖中性色槽位，主色/强调色仍跟随动态色或预设主题。
+        if (darkTheme) {
             colorScheme.copy(
-                background = AMOLED_DARK_BACKGROUND,
-                surface = AMOLED_DARK_BACKGROUND,
+                background = Color(0xFF000000),
+                surface = Color(0xFF000000),
+                surfaceDim = Color(0xFF0C0C0D),
+                surfaceBright = Color(0xFF303034),
+                surfaceContainerLowest = Color(0xFF0B0B0C),
+                surfaceContainerLow = Color(0xFF1A1A1C),
+                surfaceContainer = Color(0xFF1F1F22),
+                surfaceContainerHigh = Color(0xFF26262A),
+                surfaceContainerHighest = Color(0xFF2C2C30),
+                onBackground = Color(0xFFF3F3F5),
+                onSurface = Color(0xFFF3F3F5),
+                onSurfaceVariant = Color(0xFFB4B4B9),
+                outline = Color(0xFF6C6C72),
+                outlineVariant = Color(0xFF3A3A3D),
             )
         } else {
-            colorScheme
+            colorScheme.copy(
+                background = Color(0xFFF7F7F9),
+                surface = Color(0xFFF7F7F9),
+                surfaceDim = Color(0xFFDCDCE1),
+                surfaceBright = Color(0xFFFFFFFF),
+                surfaceContainerLowest = Color(0xFFFFFFFF),
+                surfaceContainerLow = Color(0xFFF1F1F4),
+                surfaceContainer = Color(0xFFECECEF),
+                surfaceContainerHigh = Color(0xFFE6E6EA),
+                surfaceContainerHighest = Color(0xFFE0E0E5),
+                onBackground = Color(0xFF1B1B1E),
+                onSurface = Color(0xFF1B1B1E),
+                onSurfaceVariant = Color(0xFF5E5E64),
+                outline = Color(0xFF8A8A90),
+                outlineVariant = Color(0xFFD0D0D6),
+            )
         }
     }
     val extendColors = if (darkTheme) ExtendDarkColors else ExtendLightColors
