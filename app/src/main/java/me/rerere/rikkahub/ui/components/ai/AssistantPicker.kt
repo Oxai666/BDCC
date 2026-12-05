@@ -64,15 +64,16 @@ fun AssistantPicker(
     var showPicker by remember { mutableStateOf(false) }
 
     NavigationDrawerItem(
-        icon = {
-            Icon(HugeIcons.LookTop, contentDescription = null)
-        },
+        icon = null,
         label = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = state.currentAssistant.name.ifEmpty { defaultAssistantName },
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold
+                    ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
