@@ -1196,7 +1196,6 @@ private fun WorkspaceAreaSelector(
                 )
             },
             selected = isSelected,
-            icon = HugeIcons.Tick01,
         )
     }
 }

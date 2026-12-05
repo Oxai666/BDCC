@@ -1250,8 +1250,7 @@ private fun ModelModalitySelector(
                     }
                 ),
                 selected = selected,
-                icon = HugeIcons.Tick01,
-            )
+                )
         }
 
         Text(
@@ -1273,8 +1272,7 @@ private fun ModelModalitySelector(
                     }
                 ),
                 selected = selected,
-                icon = HugeIcons.Tick01,
-            )
+                )
         }
     }
 }
@@ -1303,7 +1301,6 @@ fun ModalAbilitySelector(
                 }
             ),
             selected = selected,
-            icon = HugeIcons.Tick01,
         )
     }
 }

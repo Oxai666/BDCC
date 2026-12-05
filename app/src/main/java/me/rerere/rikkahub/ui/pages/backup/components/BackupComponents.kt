@@ -112,7 +112,6 @@ internal fun <T> CardGroupScope.backupContentItem(
         ConnectedChoiceLabel(
             text = label(option),
             selected = isSelected,
-            icon = HugeIcons.Tick01,
         )
     }
 }
