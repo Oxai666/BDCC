@@ -227,10 +227,10 @@ private fun AssistantHeader(
         UIAvatar(
             value = assistant.avatar,
             name = name,
-            shape = CircleShape,
+            shape = MaterialShapes.Cookie12Sided.toShape(),
             onUpdate = null,
             modifier = Modifier
-                .size(112.dp)
+                .size(136.dp)
                 .heroAnimation("assistant_${assistant.id}")
         )
 
