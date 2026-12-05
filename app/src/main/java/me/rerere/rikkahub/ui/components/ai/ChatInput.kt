@@ -7,6 +7,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.draw.rotate
@@ -258,6 +261,16 @@ fun ChatInput(
     val expanded = inputFocused || state.textContent.text.isNotEmpty()
     val hasReasoning = chatModel?.abilities?.contains(ModelAbility.REASONING) == true
 
+    // 空输入框收起键盘时把焦点也放掉，否则盾和思考会一直保持隐藏
+    val imeVisible = WindowInsets.isImeVisible
+    var previousImeVisible by remember { mutableStateOf(imeVisible) }
+    LaunchedEffect(imeVisible, inputFocused) {
+        if (!imeVisible && previousImeVisible && inputFocused && state.textContent.text.isEmpty()) {
+            focusManager.clearFocus(force = true)
+        }
+        previousImeVisible = imeVisible
+    }
+
     // 语音输入：输入栏折叠态不再放麦克风，统一走加号面板
     val toggleAsr: () -> Unit = {
         when (asrState.status) {
@@ -494,7 +507,15 @@ fun ChatInput(
             }
 
             // 加号面板：附件与输入栏同宽，下方展开，不再盖住整屏
-            if (filesExpanded) {
+            AnimatedVisibility(
+                visible = filesExpanded,
+                enter = expandVertically(
+                    animationSpec = spring(dampingRatio = 0.8f, stiffness = 300f)
+                ) + fadeIn(animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f)),
+                exit = shrinkVertically(
+                    animationSpec = spring(dampingRatio = 0.8f, stiffness = 300f)
+                ) + fadeOut(animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f)),
+            ) {
                 Surface(
                     shape = panelShape,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
