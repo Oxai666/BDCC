@@ -363,14 +363,8 @@ fun ChatInput(
                                     onClick = onOpenGoal,
                                 )
 
-                                // 搜索开关：放大镜 / 服务商 logo
-                                SearchPickerButton(
-                                    enableSearch = assistant.enableWebSearch,
-                                    settings = settings,
-                                    model = chatModel,
-                                    onUpdateSearchMode = onUpdateSearchMode,
-                                    onUpdateSearchService = onUpdateSearchService,
-                                )
+                                // 搜索开关不放输入框这一排：按钮已经挤到要和思考档位抢位置，
+                                // 附件面板（加号）里本来就能开网络搜索，两处入口冗余。
 
                                 // 工具自动批准开关：灰=关，红=开
                                 AutoApproveButton(
