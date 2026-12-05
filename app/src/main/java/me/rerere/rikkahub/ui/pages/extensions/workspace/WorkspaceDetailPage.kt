@@ -54,6 +54,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.NoteAdd
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Refresh
@@ -857,7 +860,7 @@ private fun InstallRootfsDialog(
                     }
                     OutlinedButton(onClick = { pickArchive.launch(arrayOf("*/*")) }) {
                         Icon(
-                            imageVector = HugeIcons.Folder01,
+                            imageVector = Icons.Rounded.Folder,
                             contentDescription = null,
                             modifier = Modifier.size(ButtonDefaults.IconSize),
                         )
@@ -969,7 +972,7 @@ private fun WorkspaceFilesPage(
                             modifier = Modifier.weight(1f),
                         ) {
                             Icon(
-                                imageVector = HugeIcons.File02,
+                                imageVector = Icons.Rounded.Description,
                                 contentDescription = null,
                                 modifier = Modifier.size(ButtonDefaults.IconSize),
                             )
@@ -981,7 +984,7 @@ private fun WorkspaceFilesPage(
                             modifier = Modifier.weight(1f),
                         ) {
                             Icon(
-                                imageVector = HugeIcons.Folder01,
+                                imageVector = Icons.Rounded.Folder,
                                 contentDescription = null,
                                 modifier = Modifier.size(ButtonDefaults.IconSize),
                             )
@@ -1437,7 +1440,7 @@ private fun WorkspaceFileItem(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            imageVector = HugeIcons.File02,
+                            imageVector = Icons.Rounded.Description,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1454,14 +1457,14 @@ private fun WorkspaceFileItem(
                 }
 
                 entry.isDirectory -> CardGroupIcon(
-                    icon = HugeIcons.Folder01,
+                    icon = Icons.Rounded.Folder,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
 
                 // 选中时整行换成 secondaryContainer，图标底色跟着换一档，不然会融进背景
                 else -> CardGroupIcon(
-                    icon = HugeIcons.File02,
+                    icon = Icons.Rounded.Description,
                     containerColor = if (selected) {
                         MaterialTheme.colorScheme.surfaceBright
                     } else {
