@@ -2,8 +2,10 @@ package me.rerere.rikkahub.ui.pages.setting
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -30,7 +32,6 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Face
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.Icons
-import me.rerere.rikkahub.ui.components.ui.CardGroupIcon
 import me.rerere.rikkahub.ui.context.LocalNavController
 import me.rerere.rikkahub.ui.theme.CustomColors
 import me.rerere.rikkahub.utils.plus
@@ -62,36 +63,34 @@ fun SettingPreferencesPage() {
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                val containerColor = MaterialTheme.colorScheme.primaryContainer
-                val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 CardGroup {
                     item(
                         onClick = { navController.navigate(Screen.SettingPreferencesTheme) },
-                        leadingContent = { CardGroupIcon(Icons.Rounded.Palette, containerColor = containerColor, contentColor = contentColor) },
+                        leadingContent = { Icon(Icons.Rounded.Palette, null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurface) },
                         headlineContent = { Text(stringResource(R.string.setting_page_preferences_theme)) },
                         supportingContent = { Text(stringResource(R.string.setting_page_preferences_theme_desc)) },
                     )
                     item(
                         onClick = { navController.navigate(Screen.SettingPreferencesNotification) },
-                        leadingContent = { CardGroupIcon(Icons.Rounded.Notifications, containerColor = containerColor, contentColor = contentColor) },
+                        leadingContent = { Icon(Icons.Rounded.Notifications, null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurface) },
                         headlineContent = { Text(stringResource(R.string.setting_page_preferences_notification)) },
                         supportingContent = { Text(stringResource(R.string.setting_page_preferences_notification_desc)) },
                     )
                     item(
                         onClick = { navController.navigate(Screen.SettingPreferencesGeneral) },
-                        leadingContent = { CardGroupIcon(Icons.Rounded.Settings, containerColor = containerColor, contentColor = contentColor) },
+                        leadingContent = { Icon(Icons.Rounded.Settings, null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurface) },
                         headlineContent = { Text(stringResource(R.string.setting_page_preferences_general)) },
                         supportingContent = { Text(stringResource(R.string.setting_page_preferences_general_desc)) },
                     )
                     item(
                         onClick = { navController.navigate(Screen.SettingPreferencesUI) },
-                        leadingContent = { CardGroupIcon(Icons.Rounded.Face, containerColor = containerColor, contentColor = contentColor) },
+                        leadingContent = { Icon(Icons.Rounded.Face, null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurface) },
                         headlineContent = { Text(stringResource(R.string.setting_page_preferences_ui)) },
                         supportingContent = { Text(stringResource(R.string.setting_page_preferences_ui_desc)) },
                     )
                     item(
                         onClick = { navController.navigate(Screen.SettingPreferencesNetwork) },
-                        leadingContent = { CardGroupIcon(Icons.Rounded.Public, containerColor = containerColor, contentColor = contentColor) },
+                        leadingContent = { Icon(Icons.Rounded.Public, null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurface) },
                         headlineContent = { Text(stringResource(R.string.setting_page_preferences_network)) },
                         supportingContent = { Text(stringResource(R.string.setting_page_preferences_network_desc)) },
                     )
