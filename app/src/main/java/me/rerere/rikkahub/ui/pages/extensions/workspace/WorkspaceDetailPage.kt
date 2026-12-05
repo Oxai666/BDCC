@@ -54,6 +54,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Terminal
@@ -286,7 +287,7 @@ fun WorkspaceDetailPage(id: String) {
                     selected = onFilesTab,
                     onClick = { scope.launch { pagerState.animateScrollToPage(1) } },
                     label = { Text(stringResource(R.string.workspace_detail_tab_files)) },
-                    icon = { Icon(Icons.Rounded.FileDownload, null) },
+                    icon = { Icon(Icons.Rounded.FileUpload, null) },
                 )
             }
         },

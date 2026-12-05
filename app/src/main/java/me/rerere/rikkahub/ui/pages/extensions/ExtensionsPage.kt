@@ -6,6 +6,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -17,11 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Book03
-import me.rerere.hugeicons.stroke.Folder01
-import me.rerere.hugeicons.stroke.Puzzle
-import me.rerere.hugeicons.stroke.Zap
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.Screen
 import me.rerere.rikkahub.ui.components.nav.BackButton
@@ -58,28 +57,28 @@ fun ExtensionsPage() {
                     SettingGroupItem(
                         title = stringResource(R.string.assistant_page_quick_messages),
                         subtitle = stringResource(R.string.extensions_page_quick_messages_desc),
-                        icon = { SettingGroupIcon(HugeIcons.Zap) },
+                        icon = { SettingGroupIcon(Icons.Rounded.Bolt) },
                         trailing = { Icon(Icons.Rounded.ChevronRight, null, modifier = Modifier.size(20.dp)) },
                         onClick = { navController.navigate(Screen.QuickMessages) },
                     )
                     SettingGroupItem(
                         title = stringResource(R.string.extensions_page_prompts),
                         subtitle = stringResource(R.string.extensions_page_prompts_desc),
-                        icon = { SettingGroupIcon(HugeIcons.Book03) },
+                        icon = { SettingGroupIcon(Icons.Rounded.Code) },
                         trailing = { Icon(Icons.Rounded.ChevronRight, null, modifier = Modifier.size(20.dp)) },
                         onClick = { navController.navigate(Screen.Prompts) },
                     )
                     SettingGroupItem(
                         title = stringResource(R.string.extensions_page_agent_skills),
                         subtitle = stringResource(R.string.extensions_page_agent_skills_desc),
-                        icon = { SettingGroupIcon(HugeIcons.Puzzle) },
+                        icon = { SettingGroupIcon(Icons.Rounded.Extension) },
                         trailing = { Icon(Icons.Rounded.ChevronRight, null, modifier = Modifier.size(20.dp)) },
                         onClick = { navController.navigate(Screen.Skills) },
                     )
                     SettingGroupItem(
                         title = stringResource(R.string.extensions_page_workspace),
                         subtitle = stringResource(R.string.extensions_page_workspace_desc),
-                        icon = { SettingGroupIcon(HugeIcons.Folder01) },
+                        icon = { SettingGroupIcon(Icons.Rounded.Folder) },
                         trailing = { Icon(Icons.Rounded.ChevronRight, null, modifier = Modifier.size(20.dp)) },
                         onClick = { navController.navigate(Screen.Workspaces) },
                     )
