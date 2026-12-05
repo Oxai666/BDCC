@@ -20,7 +20,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +46,28 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.rerere.hugeicons.HugeIcons
+import androidx.compose.material.icons.rounded.AccountTree
+import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.CloudUpload
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Contrast
+import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Group
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Hub
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.RocketLaunch
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.Terminal
+import androidx.compose.material.icons.rounded.TravelExplore
+import androidx.compose.material.icons.rounded.Tune
 import me.rerere.hugeicons.stroke.Earth
 import me.rerere.hugeicons.stroke.Fullscreen
 import me.rerere.hugeicons.stroke.AiMagic
@@ -83,8 +105,11 @@ import me.rerere.rikkahub.Screen
 import me.rerere.rikkahub.data.datastore.isNotConfigured
 import me.rerere.rikkahub.data.files.FilesManager
 import me.rerere.rikkahub.ui.components.nav.BackButton
-import me.rerere.rikkahub.ui.components.ui.CardGroup
-import me.rerere.rikkahub.ui.components.ui.CardGroupIcon
+import me.rerere.rikkahub.ui.components.nav.OneUITopAppBar
+import me.rerere.rikkahub.ui.components.ui.SettingsGroup
+import me.rerere.rikkahub.ui.components.ui.SettingGroupIcon
+import me.rerere.rikkahub.ui.components.ui.SettingGroupInputItem
+import me.rerere.rikkahub.ui.components.ui.SettingGroupItem
 import me.rerere.rikkahub.ui.components.ui.ConnectedChoiceButtons
 import me.rerere.rikkahub.ui.components.ui.ConnectedChoiceLabel
 import me.rerere.rikkahub.ui.components.ui.permission.LocalNetworkPermissionCard
@@ -94,7 +119,6 @@ import me.rerere.rikkahub.ui.components.ui.permission.rememberNotificationPermis
 import me.rerere.rikkahub.ui.context.LocalNavController
 import me.rerere.rikkahub.ui.hooks.rememberColorMode
 import me.rerere.rikkahub.ui.theme.ColorMode
-import me.rerere.rikkahub.ui.theme.CustomColors
 import me.rerere.rikkahub.utils.joinQQGroup
 import me.rerere.rikkahub.utils.openUrl
 import me.rerere.rikkahub.utils.plus
@@ -142,23 +166,18 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
 
     Scaffold(
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = {
-                    Text(text = stringResource(R.string.settings))
-                },
-                navigationIcon = {
-                    BackButton()
-                },
+            OneUITopAppBar(
+                title = stringResource(R.string.settings),
                 scrollBehavior = scrollBehavior,
-                colors = CustomColors.topBarColors
+                navigationIcon = { BackButton() },
             )
         },
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = CustomColors.topBarColors.containerColor
+        containerColor = MaterialTheme.colorScheme.surface,
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = innerPadding + PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            contentPadding = innerPadding + PaddingValues(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (settings.isNotConfigured()) {
@@ -183,19 +202,11 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
 
             item("generalSettings") {
                 var colorMode by rememberColorMode()
-                val containerColor = MaterialTheme.colorScheme.primaryContainer
-                val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                CardGroup(
-                    title = { Text(stringResource(R.string.setting_page_general_settings)) },
-                ) {
-                    formItem {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        ) {
-                            CardGroupIcon(colorMode.icon(), containerColor = containerColor, contentColor = contentColor)
-                            Text(stringResource(R.string.setting_page_color_mode))
-                        }
+                SettingsGroup(title = stringResource(R.string.setting_page_general_settings)) {
+                    SettingGroupInputItem(
+                        title = stringResource(R.string.setting_page_color_mode),
+                        icon = { SettingGroupIcon(Icons.Rounded.Contrast) },
+                    ) {
                         ConnectedChoiceButtons(
                             options = ColorMode.entries,
                             selected = colorMode,
@@ -219,180 +230,155 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                             )
                         }
                     }
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_preferences),
+                        subtitle = stringResource(R.string.setting_page_preferences_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Tune) },
                         onClick = { navController.navigate(Screen.SettingPreferences) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Settings03, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_preferences_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_preferences)) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_assistant),
+                        subtitle = stringResource(R.string.setting_page_assistant_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Group) },
                         onClick = { navController.navigate(Screen.Assistant) },
-                        leadingContent = { CardGroupIcon(HugeIcons.LookTop, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_assistant_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_assistant)) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_extensions),
+                        subtitle = stringResource(R.string.setting_page_extensions_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Extension) },
                         onClick = { navController.navigate(Screen.Extensions) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Package, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_extensions_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_extensions)) },
                     )
                 }
             }
 
             item("modelServices") {
-                val containerColor = MaterialTheme.colorScheme.tertiaryContainer
-                val contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-                CardGroup(
-                    title = { Text(stringResource(R.string.setting_page_model_and_services)) },
-                ) {
-                    item(
+                SettingsGroup(title = stringResource(R.string.setting_page_model_and_services)) {
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_default_model),
+                        subtitle = stringResource(R.string.setting_page_default_model_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.AccountTree) },
                         onClick = { navController.navigate(Screen.SettingModels) },
-                        leadingContent = { CardGroupIcon(HugeIcons.AiMagic, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_default_model_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_default_model)) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_providers),
+                        subtitle = stringResource(R.string.setting_page_providers_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Cloud) },
                         onClick = { navController.navigate(Screen.SettingProvider) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Brain02, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_providers_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_providers)) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_search_service),
+                        subtitle = stringResource(R.string.setting_page_search_service_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Public) },
                         onClick = { navController.navigate(Screen.SettingSearch) },
-                        leadingContent = { CardGroupIcon(HugeIcons.GlobalSearch, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_search_service_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_search_service)) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_tts_service),
+                        subtitle = stringResource(R.string.setting_page_tts_service_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.RecordVoiceOver) },
                         onClick = { navController.navigate(Screen.SettingSpeech) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Megaphone01, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_tts_service_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_tts_service)) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_media),
+                        subtitle = stringResource(R.string.setting_page_media_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Image) },
                         onClick = { navController.navigate(Screen.SettingMedia) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Image02, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_media_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_media)) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_mcp),
+                        subtitle = stringResource(R.string.setting_page_mcp_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Code) },
                         onClick = { navController.navigate(Screen.SettingMcp) },
-                        leadingContent = { CardGroupIcon(HugeIcons.McpServer, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_mcp_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_mcp)) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_web_server),
+                        subtitle = stringResource(R.string.setting_page_web_server_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Language) },
                         onClick = { navController.navigate(Screen.SettingWeb) },
-                        leadingContent = { CardGroupIcon(HugeIcons.ServerStack01, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_web_server_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_web_server)) },
                     )
                 }
             }
 
             item("externalTools") {
-                val containerColor = MaterialTheme.colorScheme.secondaryContainer
-                val contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                CardGroup(
-                    title = { Text(stringResource(R.string.setting_page_external_tools)) },
-                ) {
-                    item(
+                SettingsGroup(title = stringResource(R.string.setting_page_external_tools)) {
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_root),
+                        subtitle = stringResource(R.string.setting_page_root_desc),
+                        icon = { SettingGroupIcon(androidx.compose.ui.res.painterResource(R.drawable.ic_root)) },
                         onClick = { navController.navigate(Screen.SettingRoot) },
-                        leadingContent = { CardGroupIcon(androidx.compose.ui.res.painterResource(R.drawable.ic_root), containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_root_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_root)) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_shizuku),
+                        subtitle = stringResource(R.string.setting_page_shizuku_desc),
+                        icon = { SettingGroupIcon(androidx.compose.ui.res.painterResource(R.drawable.ic_shizuku)) },
                         onClick = { navController.navigate(Screen.SettingShizuku) },
-                        leadingContent = { CardGroupIcon(androidx.compose.ui.res.painterResource(R.drawable.ic_shizuku), containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_shizuku_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_shizuku)) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_termux),
+                        subtitle = stringResource(R.string.setting_page_termux_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Terminal) },
                         onClick = { navController.navigate(Screen.SettingTermux) },
-                        leadingContent = { CardGroupIcon(HugeIcons.ComputerTerminal01, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_termux_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_termux)) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_virtual_screen),
+                        subtitle = stringResource(R.string.setting_page_virtual_screen_desc),
+                        icon = { SettingGroupIcon(androidx.compose.ui.res.painterResource(R.drawable.ic_virtual_screen)) },
                         onClick = { navController.navigate(Screen.SettingVirtualScreen) },
-                        leadingContent = { CardGroupIcon(androidx.compose.ui.res.painterResource(R.drawable.ic_virtual_screen), containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_virtual_screen_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_virtual_screen)) },
                     )
                 }
             }
 
             item("browser") {
-                val containerColor = MaterialTheme.colorScheme.tertiaryContainer
-                val contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-                CardGroup(
-                    title = { Text(stringResource(R.string.setting_page_browser_group)) },
-                ) {
-                    item(
+                SettingsGroup(title = stringResource(R.string.setting_page_browser_group)) {
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_browser),
+                        subtitle = stringResource(R.string.setting_page_browser_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.TravelExplore) },
                         onClick = { navController.navigate(Screen.SettingBrowser) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Earth, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_browser_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_browser)) },
                     )
                 }
             }
 
             item("automation") {
-                val containerColor = MaterialTheme.colorScheme.primaryContainer
-                val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                CardGroup(
-                    title = { Text(stringResource(R.string.setting_page_automation)) },
-                ) {
-                    item(
+                SettingsGroup(title = stringResource(R.string.setting_page_automation)) {
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_sub_agents),
+                        subtitle = stringResource(R.string.setting_page_sub_agents_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Hub) },
                         onClick = { navController.navigate(Screen.SettingSubAgents) },
-                        leadingContent = { CardGroupIcon(HugeIcons.GitFork, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_sub_agents_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_sub_agents)) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_tool_approvals),
+                        subtitle = stringResource(R.string.setting_page_tool_approvals_yolo_off),
+                        icon = { SettingGroupIcon(androidx.compose.ui.res.painterResource(R.drawable.ic_auto_approve)) },
                         onClick = { navController.navigate(Screen.SettingToolApprovals) },
-                        leadingContent = { CardGroupIcon(androidx.compose.ui.res.painterResource(R.drawable.ic_auto_approve), containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_tool_approvals_yolo_off)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_tool_approvals)) },
                     )
                 }
             }
-
 
             item("dataSettings") {
                 val storageState by produceState(-1 to 0L) {
                     value = filesManager.countChatFiles()
                 }
-                val containerColor = MaterialTheme.colorScheme.secondaryContainer
-                val contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                CardGroup(
-                    title = { Text(stringResource(R.string.setting_page_data_settings)) },
-                ) {
-                    item(
+                SettingsGroup(title = stringResource(R.string.setting_page_data_settings)) {
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_data_backup),
+                        subtitle = stringResource(R.string.setting_page_data_backup_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.CloudUpload) },
                         onClick = { navController.navigate(Screen.Backup) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Database02, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_data_backup_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_data_backup)) },
                     )
-                    item(
-                        onClick = { navController.navigate(Screen.SettingFiles) },
-                        leadingContent = { CardGroupIcon(HugeIcons.ImageUpload, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = {
-                            if (storageState.first == -1) {
-                                Text(stringResource(R.string.calculating))
-                            } else {
-                                Text(
-                                    stringResource(
-                                        R.string.setting_page_chat_storage_desc,
-                                        storageState.first,
-                                        storageState.second / 1024 / 1024.0
-                                    )
-                                )
-                            }
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_chat_storage),
+                        subtitle = if (storageState.first == -1) {
+                            stringResource(R.string.calculating)
+                        } else {
+                            stringResource(
+                                R.string.setting_page_chat_storage_desc,
+                                storageState.first,
+                                storageState.second / 1024 / 1024.0
+                            )
                         },
-                        headlineContent = { Text(stringResource(R.string.setting_page_chat_storage)) },
+                        icon = { SettingGroupIcon(Icons.Rounded.Storage) },
+                        onClick = { navController.navigate(Screen.SettingFiles) },
                     )
                 }
             }
@@ -402,57 +388,48 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                 val shareText = stringResource(R.string.setting_page_share_text)
                 val share = stringResource(R.string.setting_page_share)
                 val noShareApp = stringResource(R.string.setting_page_no_share_app)
-                val containerColor = MaterialTheme.colorScheme.primaryContainer
-                val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                CardGroup(
-                    title = { Text(stringResource(R.string.setting_page_about)) },
-                ) {
-                    item(
-                        onClick = { navController.navigate(Screen.SettingAbout) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Clapping01, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_about_desc)) },
-                        trailingContent = {
+                SettingsGroup(title = stringResource(R.string.setting_page_about)) {
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_about),
+                        subtitle = stringResource(R.string.setting_page_about_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Info) },
+                        trailing = {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                horizontalArrangement = Arrangement.spacedBy(0.dp)
                             ) {
                                 var showQQGroupSheet by remember { mutableStateOf(false) }
-                                IconButton(
-                                    onClick = { showQQGroupSheet = true }
-                                ) {
+                                IconButton(onClick = { showQQGroupSheet = true }) {
                                     Icon(
                                         imageVector = TencentQQIcon,
                                         contentDescription = "QQ",
-                                        tint = MaterialTheme.colorScheme.secondary
                                     )
                                 }
                                 if (showQQGroupSheet) {
-                                    QQGroupBottomSheet(
-                                        onDismiss = { showQQGroupSheet = false }
-                                    )
+                                    QQGroupBottomSheet(onDismiss = { showQQGroupSheet = false })
                                 }
                                 IconButton(
-                                    onClick = {
-                                        context.openUrl("https://discord.gg/9weBqxe5c4")
-                                    }
+                                    onClick = { context.openUrl("https://discord.gg/9weBqxe5c4") }
                                 ) {
                                     Icon(
                                         imageVector = DiscordIcon,
                                         contentDescription = "Discord",
-                                        tint = MaterialTheme.colorScheme.secondary
                                     )
                                 }
                             }
                         },
-                        headlineContent = { Text(stringResource(R.string.setting_page_about)) },
+                        onClick = { navController.navigate(Screen.SettingAbout) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_quick_start),
+                        subtitle = stringResource(R.string.setting_page_quick_start_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.RocketLaunch) },
                         onClick = { navController.navigate(Screen.QuickStart) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Rocket01, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_quick_start_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_quick_start)) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_documentation),
+                        subtitle = stringResource(R.string.setting_page_documentation_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.MenuBook) },
                         onClick = {
                             val docUrl = if (java.util.Locale.getDefault().language == "zh") {
                                 "https://docs.rikka-ai.com/zh/introduction"
@@ -461,23 +438,23 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                             }
                             context.openUrl(docUrl)
                         },
-                        leadingContent = { CardGroupIcon(HugeIcons.Book01, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_documentation_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_documentation)) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_request_logs),
+                        subtitle = stringResource(R.string.setting_page_request_logs_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.History) },
                         onClick = { navController.navigate(Screen.Log) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Bookshelf01, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_request_logs_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_request_logs)) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_donate),
+                        subtitle = stringResource(R.string.setting_page_donate_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Favorite) },
                         onClick = { navController.navigate(Screen.SettingDonate) },
-                        leadingContent = { CardGroupIcon(HugeIcons.InLove, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_donate_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_donate)) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_share),
+                        subtitle = stringResource(R.string.setting_page_share_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Share) },
                         onClick = {
                             val intent = Intent(Intent.ACTION_SEND)
                             intent.type = "text/plain"
@@ -488,9 +465,6 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                                 Toast.makeText(context, noShareApp, Toast.LENGTH_SHORT).show()
                             }
                         },
-                        leadingContent = { CardGroupIcon(HugeIcons.Share04, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_share_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_share)) },
                     )
                 }
             }

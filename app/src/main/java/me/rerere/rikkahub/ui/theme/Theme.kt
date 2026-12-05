@@ -107,6 +107,7 @@ fun RikkahubTheme(
         MaterialExpressiveTheme(
             colorScheme = colorSchemeConverted,
             typography = Typography,
+            shapes = RikkaShapes,
             content = content,
             motionScheme = MotionScheme.expressive()
         )
