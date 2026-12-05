@@ -466,6 +466,21 @@ class WorkspaceDetailVM(
             _state.update { it.copy(workspace = workspace, layout = layout) }
         }
     }
+
+    fun renameWorkspace(name: String, onDone: () -> Unit = {}) {
+        viewModelScope.launch {
+            runCatching { repository.rename(id, name) }
+            loadWorkspace()
+            onDone()
+        }
+    }
+
+    fun deleteWorkspace(onDone: () -> Unit = {}) {
+        viewModelScope.launch {
+            runCatching { repository.delete(id) }
+            onDone()
+        }
+    }
 }
 
 /** 文件名里不允许出现的字符，跨 FILES / LINUX 两个存储区取并集 */

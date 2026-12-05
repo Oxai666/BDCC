@@ -50,6 +50,15 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Terminal
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -190,6 +199,9 @@ fun WorkspaceDetailPage(id: String) {
         vm.importFile(inputStream, fileName)
     }
     var exportTarget by remember { mutableStateOf<WorkspaceFileEntry?>(null) }
+    var showRenameWorkspace by remember { mutableStateOf(false) }
+    var showDeleteWorkspace by remember { mutableStateOf(false) }
+    var renameWorkspaceText by remember { mutableStateOf("") }
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("*/*"),
     ) { uri ->
@@ -214,7 +226,11 @@ fun WorkspaceDetailPage(id: String) {
             TopAppBar(
                 title = {
                     Text(
-                        text = state.workspace?.name ?: stringResource(R.string.workspace_detail_title),
+                        text = if (onFilesTab) {
+                            stringResource(R.string.workspace_detail_tab_files)
+                        } else {
+                            state.workspace?.name ?: stringResource(R.string.workspace_detail_title)
+                        },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -222,19 +238,34 @@ fun WorkspaceDetailPage(id: String) {
                 navigationIcon = { BackButton() },
                 actions = {
                     if (onFilesTab) {
+                        // 导入按钮沿用原来的行为，只换成 FLIT 的下载图标样式
                         IconButton(onClick = { filePicker.launch(arrayOf("*/*")) }) {
                             Icon(
-                                HugeIcons.FileImport,
+                                Icons.Rounded.FileDownload,
                                 contentDescription = stringResource(R.string.workspace_detail_import_file),
                             )
                         }
-                    }
-                    IconButton(onClick = { vm.refresh() }) {
-                        Icon(HugeIcons.Refresh01, contentDescription = null)
-                    }
-                    if (state.workspace?.supportsTerminal() == true) {
-                        IconButton(onClick = { navController.navigate(Screen.WorkspaceTerminal(id)) }) {
-                            Icon(HugeIcons.ComputerTerminal01, contentDescription = null)
+                        IconButton(onClick = { vm.refresh() }) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = null)
+                        }
+                    } else {
+                        if (state.workspace?.supportsTerminal() == true) {
+                            IconButton(onClick = { navController.navigate(Screen.WorkspaceTerminal(id)) }) {
+                                Icon(Icons.Rounded.Terminal, contentDescription = null)
+                            }
+                        }
+                        IconButton(onClick = {
+                            renameWorkspaceText = state.workspace?.name.orEmpty()
+                            showRenameWorkspace = true
+                        }) {
+                            Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.workspace_page_rename))
+                        }
+                        IconButton(onClick = { showDeleteWorkspace = true }) {
+                            Icon(
+                                Icons.Rounded.Delete,
+                                contentDescription = stringResource(R.string.workspace_page_delete),
+                                tint = MaterialTheme.colorScheme.error,
+                            )
                         }
                     }
                 },
@@ -242,6 +273,22 @@ fun WorkspaceDetailPage(id: String) {
             )
         },
         containerColor = CustomColors.topBarColors.containerColor,
+        bottomBar = {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                NavigationBarItem(
+                    selected = !onFilesTab,
+                    onClick = { scope.launch { pagerState.animateScrollToPage(0) } },
+                    label = { Text(stringResource(R.string.workspace_detail_tab_basic)) },
+                    icon = { Icon(Icons.Rounded.Settings, null) },
+                )
+                NavigationBarItem(
+                    selected = onFilesTab,
+                    onClick = { scope.launch { pagerState.animateScrollToPage(1) } },
+                    label = { Text(stringResource(R.string.workspace_detail_tab_files)) },
+                    icon = { Icon(Icons.Rounded.FileDownload, null) },
+                )
+            }
+        },
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -249,13 +296,6 @@ fun WorkspaceDetailPage(id: String) {
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding),
         ) {
-            PagerTabs(
-                pagerState = pagerState,
-                tabs = WorkspaceDetailTab.entries,
-                modifier = Modifier.padding(vertical = 4.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp),
-            )
-
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier
@@ -422,6 +462,58 @@ fun WorkspaceDetailPage(id: String) {
         ) {
             Text(stringResource(R.string.workspace_detail_will_delete, entry.path))
         }
+    }
+
+    if (showRenameWorkspace) {
+        AlertDialog(
+            onDismissRequest = { showRenameWorkspace = false },
+            title = { Text(stringResource(R.string.workspace_page_rename)) },
+            text = {
+                OutlinedTextField(
+                    value = renameWorkspaceText,
+                    onValueChange = { renameWorkspaceText = it },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val name = renameWorkspaceText.trim()
+                        if (name.isNotEmpty()) {
+                            vm.renameWorkspace(name)
+                        }
+                        showRenameWorkspace = false
+                    },
+                ) { Text(stringResource(R.string.common_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRenameWorkspace = false }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            },
+        )
+    }
+
+    if (showDeleteWorkspace) {
+        AlertDialog(
+            onDismissRequest = { showDeleteWorkspace = false },
+            title = { Text(stringResource(R.string.workspace_page_delete)) },
+            text = { Text(stringResource(R.string.workspace_page_delete_confirm)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteWorkspace = false
+                        vm.deleteWorkspace { navController.popBackStack() }
+                    },
+                ) { Text(stringResource(R.string.common_delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteWorkspace = false }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            },
+        )
     }
 }
 
@@ -902,6 +994,7 @@ private fun WorkspaceFilesPage(
                             placeholder = { Text(stringResource(R.string.workspace_files_search_placeholder)) },
                             leadingIcon = { Icon(HugeIcons.Search01, contentDescription = null) },
                             singleLine = true,
+                            shape = RoundedCornerShape(16.dp),
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
@@ -955,8 +1048,8 @@ private fun WorkspaceFilesPage(
                     entry = entry,
                     area = state.area,
                     copyPath = state.layout?.absolutePath(state.area, entry.path),
-                    shape = cardGroupItemShape(index, visibleEntries.size),
-                    modifier = Modifier.padding(bottom = if (index == visibleEntries.lastIndex) 0.dp else 2.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.padding(bottom = if (index == visibleEntries.lastIndex) 0.dp else 8.dp),
                     onResolveImage = { onResolveImage(entry, state.area) },
                     selecting = selecting,
                     selected = entry.path in selectedPaths,
@@ -1208,7 +1301,7 @@ private fun WorkspacePathBar(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = CircleShape,
+        shape = RoundedCornerShape(16.dp),
         color = CustomColors.listItemColors.containerColor,
     ) {
         Row(
@@ -1300,7 +1393,7 @@ private fun WorkspaceFileItem(
         targetValue = if (selected) {
             MaterialTheme.colorScheme.secondaryContainer
         } else {
-            CustomColors.listItemColors.containerColor
+            MaterialTheme.colorScheme.surfaceContainerLow
         },
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
     )
@@ -1320,7 +1413,7 @@ private fun WorkspaceFileItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+                .padding(start = 20.dp, top = 14.dp, bottom = 14.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             when {

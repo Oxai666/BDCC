@@ -1,32 +1,38 @@
 package me.rerere.rikkahub.ui.pages.extensions
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.rerere.hugeicons.HugeIcons
-import me.rerere.rikkahub.R
 import me.rerere.hugeicons.stroke.Book03
-import me.rerere.hugeicons.stroke.File02
 import me.rerere.hugeicons.stroke.Folder01
 import me.rerere.hugeicons.stroke.Puzzle
 import me.rerere.hugeicons.stroke.Zap
+import me.rerere.rikkahub.R
 import me.rerere.rikkahub.Screen
 import me.rerere.rikkahub.ui.components.nav.BackButton
-import me.rerere.rikkahub.ui.components.ui.CardGroup
-import me.rerere.rikkahub.ui.components.ui.CardGroupIcon
+import me.rerere.rikkahub.ui.components.nav.OneUITopAppBar
+import me.rerere.rikkahub.ui.components.ui.SettingGroupItem
+import me.rerere.rikkahub.ui.components.ui.SettingsGroup
 import me.rerere.rikkahub.ui.context.LocalNavController
-import me.rerere.rikkahub.ui.theme.CustomColors
 import me.rerere.rikkahub.utils.plus
 
 @Composable
@@ -35,54 +41,67 @@ fun ExtensionsPage() {
     val navController = LocalNavController.current
 
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.extensions_page_title)) },
-                navigationIcon = { BackButton() },
+            OneUITopAppBar(
+                title = "扩展管理",
                 scrollBehavior = scrollBehavior,
-                colors = CustomColors.topBarColors
+                expandedTitleHorizontalPadding = 32.dp,
+                navigationIcon = { BackButton() },
             )
         },
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = CustomColors.topBarColors.containerColor
-    ) { innerPadding ->
+        containerColor = MaterialTheme.colorScheme.surface,
+    ) { paddingValues ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = innerPadding + PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = paddingValues + PaddingValues(top = 8.dp, bottom = 16.dp),
         ) {
-            item {
-                val containerColor = MaterialTheme.colorScheme.primaryContainer
-                val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                CardGroup(
-                    title = { Text(stringResource(R.string.extensions_page_section_extensions)) },
-                ) {
-                    item(
+            item("extensions") {
+                SettingsGroup(title = stringResource(R.string.extensions_page_section_extensions)) {
+                    SettingGroupItem(
+                        title = stringResource(R.string.assistant_page_quick_messages),
+                        subtitle = stringResource(R.string.extensions_page_quick_messages_desc),
+                        icon = { ExtensionCircleIcon(HugeIcons.Zap) },
                         onClick = { navController.navigate(Screen.QuickMessages) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Zap, containerColor = containerColor, contentColor = contentColor) },
-                        headlineContent = { Text(stringResource(R.string.assistant_page_quick_messages)) },
-                        supportingContent = { Text(stringResource(R.string.extensions_page_quick_messages_desc)) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.extensions_page_prompts),
+                        subtitle = stringResource(R.string.extensions_page_prompts_desc),
+                        icon = { ExtensionCircleIcon(HugeIcons.Book03) },
                         onClick = { navController.navigate(Screen.Prompts) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Book03, containerColor = containerColor, contentColor = contentColor) },
-                        headlineContent = { Text(stringResource(R.string.extensions_page_prompts)) },
-                        supportingContent = { Text(stringResource(R.string.extensions_page_prompts_desc)) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.extensions_page_agent_skills),
+                        subtitle = stringResource(R.string.extensions_page_agent_skills_desc),
+                        icon = { ExtensionCircleIcon(HugeIcons.Puzzle) },
                         onClick = { navController.navigate(Screen.Skills) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Puzzle, containerColor = containerColor, contentColor = contentColor) },
-                        headlineContent = { Text(stringResource(R.string.extensions_page_agent_skills)) },
-                        supportingContent = { Text(stringResource(R.string.extensions_page_agent_skills_desc)) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.extensions_page_workspace),
+                        subtitle = stringResource(R.string.extensions_page_workspace_desc),
+                        icon = { ExtensionCircleIcon(HugeIcons.Folder01) },
                         onClick = { navController.navigate(Screen.Workspaces) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Folder01, containerColor = containerColor, contentColor = contentColor) },
-                        headlineContent = { Text(stringResource(R.string.extensions_page_workspace)) },
-                        supportingContent = { Text(stringResource(R.string.extensions_page_workspace_desc)) },
                     )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ExtensionCircleIcon(icon: ImageVector) {
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primaryContainer),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(22.dp),
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
     }
 }
