@@ -5,6 +5,8 @@ import me.rerere.hugeicons.stroke.Shield01
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.draw.rotate
@@ -199,6 +201,55 @@ fun ChatInput(
 
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
+
+    val modelListState = rememberModelListState(
+        modelId = chatModel?.id,
+        providers = settings.providers,
+        type = ModelType.CHAT,
+    )
+
+    fun sendMessage() {
+        focusManager.clearFocus(force = true)
+        keyboardController?.hide()
+        if (loading && state.isEmpty()) onCancelClick() else onSendClick()
+    }
+
+    fun sendMessageWithoutAnswer() {
+        focusManager.clearFocus(force = true)
+        keyboardController?.hide()
+        if (loading && state.isEmpty()) onCancelClick() else onLongSendClick()
+    }
+
+    val asr = LocalASRState.current
+    val asrState by asr.state.collectAsState()
+    val hapticFeedback = LocalHapticFeedback.current
+    val soundEffectPlayer: SoundEffectPlayer = koinInject()
+    LaunchedEffect(Unit) {
+        soundEffectPlayer.preload(R.raw.asr_start, R.raw.asr_stop)
+    }
+    val asrPermission = rememberPermissionState(PermissionRecordAudio)
+    PermissionManager(permissionState = asrPermission)
+    var asrBaseText by remember { mutableStateOf("") }
+    LaunchedEffect(asrState.status) {
+        when (asrState.status) {
+            ASRStatus.Listening -> {
+                hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+                soundEffectPlayer.play(R.raw.asr_start)
+            }
+
+            ASRStatus.Stopping -> {
+                hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                soundEffectPlayer.play(R.raw.asr_stop)
+            }
+
+            else -> {}
+        }
+    }
+    LaunchedEffect(asrState.errorMessage) {
+        asrState.errorMessage?.takeIf { it.isNotBlank() }?.let { message ->
+            toaster.show(message = message, type = ToastType.Error)
+        }
+    }
 
     val outerShape = RoundedCornerShape(35.dp)
     val innerShape = RoundedCornerShape(28.dp)
