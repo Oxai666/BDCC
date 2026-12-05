@@ -4,6 +4,7 @@ import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Add01
 import me.rerere.hugeicons.stroke.Delete01
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,6 +19,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -46,6 +50,25 @@ import me.rerere.rikkahub.R
 import me.rerere.rikkahub.Screen
 import me.rerere.rikkahub.ui.components.nav.BackButton
 import me.rerere.rikkahub.ui.components.ui.AutoAIIcon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DragIndicator
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import me.rerere.rikkahub.ui.components.nav.OneUITopAppBar
+import me.rerere.rikkahub.ui.components.ui.SettingGroupIcon
+import me.rerere.rikkahub.ui.components.ui.SettingGroupInputItem
+import me.rerere.rikkahub.ui.components.ui.SettingGroupItem
+import me.rerere.rikkahub.ui.components.ui.SettingsGroup
 import me.rerere.rikkahub.ui.components.ui.CardGroup
 import me.rerere.rikkahub.ui.components.ui.ItemAction
 import me.rerere.rikkahub.ui.components.ui.ItemActionMenu
@@ -73,33 +96,34 @@ fun SettingSearchPage(vm: SettingVM = koinViewModel()) {
     val scope = rememberCoroutineScope()
     val nav = LocalNavController.current
     var showAddDialog by remember { mutableStateOf(false) }
+    var showCommonSheet by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<SearchServiceOptions?>(null) }
 
     Scaffold(
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = {
-                    Text(stringResource(R.string.setting_page_search_title))
-                },
-                navigationIcon = {
-                    BackButton()
-                },
+            OneUITopAppBar(
+                title = "搜索设置",
+                scrollBehavior = scrollBehavior,
+                expandedTitleHorizontalPadding = 32.dp,
+                navigationIcon = { BackButton() },
                 actions = {
-                    IconButton(
-                        onClick = { showAddDialog = true }
-                    ) {
+                    IconButton(onClick = { showCommonSheet = true }) {
                         Icon(
-                            imageVector = HugeIcons.Add01,
-                            contentDescription = stringResource(R.string.setting_page_search_add_provider)
+                            Icons.Rounded.Settings,
+                            contentDescription = stringResource(R.string.setting_page_search_common_options),
+                        )
+                    }
+                    IconButton(onClick = { showAddDialog = true }) {
+                        Icon(
+                            Icons.Rounded.Add,
+                            contentDescription = stringResource(R.string.setting_page_search_add_provider),
                         )
                     }
                 },
-                scrollBehavior = scrollBehavior,
-                colors = CustomColors.topBarColors
             )
         },
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = CustomColors.topBarColors.containerColor
+        containerColor = MaterialTheme.colorScheme.surface
     ) {
         val reorderableState = rememberReorderableLazyListState(lazyListState) { from, to ->
             val fromIndex = from.index
@@ -156,28 +180,52 @@ fun SettingSearchPage(vm: SettingVM = koinViewModel()) {
             }
 
             item("web_fetch_tools") {
-                CardGroup {
-                    formItem(
-                        headlineContent = {
-                            Text(stringResource(R.string.setting_page_search_web_fetch_tools_title))
-                        },
-                        supportingContent = {
-                            Text(stringResource(R.string.setting_page_search_web_fetch_tools_desc))
-                        },
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End,
-                        ) {
+                SettingsGroup(title = stringResource(R.string.setting_page_search_web_fetch_tools_title)) {
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_search_web_fetch_tools_title),
+                        subtitle = stringResource(R.string.setting_page_search_web_fetch_tools_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Public) },
+                        trailing = {
                             Switch(
                                 checked = settings.enableWebFetchTools,
                                 onCheckedChange = { enabled ->
                                     vm.updateSettings { it.copy(enableWebFetchTools = enabled) }
                                 },
                             )
-                        }
-                    }
+                        },
+                    )
                 }
+            }
+        }
+    }
+
+    if (showCommonSheet) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { showCommonSheet = false },
+            sheetState = sheetState,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 24.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.setting_page_search_common_options),
+                    style = MaterialTheme.typography.headlineSmall,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 16.dp),
+                )
+                CommonOptions(
+                    settings = settings,
+                    onUpdate = { options ->
+                        vm.updateSettings {
+                            it.copy(searchCommonOptions = options)
+                        }
+                    },
+                )
             }
         }
     }
@@ -226,70 +274,144 @@ private fun AddProviderDialog(
     var selectedType by remember {
         mutableStateOf(SearchServiceOptions.TYPES.keys.first())
     }
+    var query by remember { mutableStateOf("") }
+    val filteredTypes = remember(query) {
+        SearchServiceOptions.TYPES.entries.filter { (_, name) ->
+            query.isBlank() || name.contains(query, ignoreCase = true)
+        }
+    }
 
-    AlertDialog(
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        title = {
-            Text(stringResource(R.string.setting_page_search_add_provider))
-        },
-        text = {
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.9f)
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.setting_page_search_add_provider),
+                style = MaterialTheme.typography.headlineSmall,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 4.dp),
+            )
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text(stringResource(R.string.setting_provider_page_search_providers)) },
+                leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                trailingIcon = if (query.isNotEmpty()) {
+                    { IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, null) } }
+                } else null,
+                singleLine = true,
+                shape = RoundedCornerShape(50),
+            )
             LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(SearchServiceOptions.TYPES.keys.toList()) { type ->
-                    val name = SearchServiceOptions.TYPES[type] ?: "Unknown"
+                items(filteredTypes, key = { it.key }) { (type, name) ->
                     val isSelected = selectedType == type
                     Card(
                         onClick = { selectedType = type },
+                        shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = if (isSelected) {
                                 MaterialTheme.colorScheme.primaryContainer
                             } else {
                                 MaterialTheme.colorScheme.surfaceContainerLow
                             }
-                        )
+                        ),
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
-                            AutoAIIcon(
-                                name = name,
-                                modifier = Modifier.size(28.dp)
-                            )
-                            Text(
-                                text = name,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = if (isSelected) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
+                            Box {
+                                AutoAIIcon(name = name, modifier = Modifier.size(40.dp))
+                                if (isSelected) {
+                                    Icon(
+                                        Icons.Rounded.Check,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier
+                                            .align(Alignment.BottomEnd)
+                                            .size(14.dp),
+                                    )
                                 }
-                            )
+                            }
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Text(
+                                    text = name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = if (isSelected) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                )
+                                Text(
+                                    text = searchProviderDescription(name),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (isSelected) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                )
+                            }
                         }
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    val instance = SearchServiceOptions.FACTORIES.getValue(selectedType)()
-                    onConfirm(instance)
-                }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             ) {
-                Text(stringResource(R.string.confirm))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(R.string.cancel))
+                }
+                Button(
+                    onClick = {
+                        val instance = SearchServiceOptions.FACTORIES.getValue(selectedType)()
+                        onConfirm(instance)
+                    },
+                    shape = RoundedCornerShape(50),
+                ) {
+                    Text(stringResource(R.string.confirm))
+                }
             }
         }
-    )
+    }
+}
+
+private fun searchProviderDescription(name: String): String = when {
+    name.contains("Bing", ignoreCase = true) -> "免费本地 Bing 搜索，无需 API Key"
+    name.contains("Perplexity", ignoreCase = true) -> "带引用的 AI 搜索"
+    name.contains("Ollama", ignoreCase = true) -> "由 Ollama 提供搜索"
+    name.contains("Brave", ignoreCase = true) -> "注重隐私的网页搜索"
+    name.contains("Tavily", ignoreCase = true) -> "支持抓取的 AI 优化搜索"
+    name.contains("Exa", ignoreCase = true) -> "神经网络搜索引擎"
+    name.contains("SearXNG", ignoreCase = true) -> "自托管聚合搜索"
+    name.contains("Grok", ignoreCase = true) -> "xAI 网络搜索并引用答案"
+    name.contains("Serper", ignoreCase = true) -> "通过 Serper API 使用 Google 搜索结果"
+    name.contains("智谱", ignoreCase = true) || name.contains("Zhipu", ignoreCase = true) -> "智谱 AI 搜索"
+    else -> "点击添加此搜索提供商"
 }
 
 @Composable
@@ -303,25 +425,26 @@ private fun SearchProviderCard(
     Card(
         onClick = onEdit,
         modifier = modifier,
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(
-            containerColor = CustomColors.listItemColors.containerColor
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         )
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             AutoAIIcon(
                 name = service.displayName,
-                modifier = Modifier.size(32.dp)
+                modifier = Modifier.size(40.dp)
             )
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
                     text = service.displayName,
@@ -330,17 +453,22 @@ private fun SearchProviderCard(
                 SearchAbilityTagLine(options = service)
             }
 
-            ItemActionMenu(
-                actions = listOf(
-                    ItemAction(
-                        text = stringResource(R.string.delete),
-                        icon = HugeIcons.Delete01,
-                        destructive = true,
+            Box {
+                var menuExpanded by remember { mutableStateOf(false) }
+                IconButton(onClick = { menuExpanded = true }) {
+                    Icon(Icons.Rounded.DragIndicator, contentDescription = null)
+                }
+                DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.delete)) },
                         enabled = canDelete,
-                        onClick = onDelete,
-                    ),
-                )
-            )
+                        onClick = {
+                            menuExpanded = false
+                            onDelete()
+                        },
+                    )
+                }
+            }
         }
     }
 }
@@ -378,36 +506,19 @@ private fun CommonOptions(
     var commonOptions by remember(settings.searchCommonOptions) {
         mutableStateOf(settings.searchCommonOptions)
     }
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = CustomColors.listItemColors.containerColor
-        )
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+    SettingsGroup(title = stringResource(R.string.setting_page_search_common_options)) {
+        SettingGroupInputItem(
+            title = stringResource(R.string.setting_page_search_result_size),
+            icon = { SettingGroupIcon(Icons.Rounded.Settings) },
         ) {
-            Text(
-                text = stringResource(R.string.setting_page_search_common_options),
-                style = MaterialTheme.typography.titleMedium
+            OutlinedNumberInput(
+                value = commonOptions.resultSize,
+                onValueChange = {
+                    commonOptions = commonOptions.copy(resultSize = it)
+                    onUpdate(commonOptions)
+                },
+                modifier = Modifier.fillMaxWidth()
             )
-
-            FormItem(
-                label = {
-                    Text(stringResource(R.string.setting_page_search_result_size))
-                }
-            ) {
-                OutlinedNumberInput(
-                    value = commonOptions.resultSize,
-                    onValueChange = {
-                        commonOptions = commonOptions.copy(resultSize = it)
-                        onUpdate(commonOptions)
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
         }
     }
 }
