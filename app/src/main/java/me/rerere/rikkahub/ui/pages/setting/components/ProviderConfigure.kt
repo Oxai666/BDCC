@@ -4,9 +4,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -16,6 +18,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,6 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -55,6 +60,7 @@ import me.rerere.hugeicons.stroke.View
 import me.rerere.hugeicons.stroke.ViewOff
 import me.rerere.rikkahub.ui.components.ai.longLabel
 import me.rerere.rikkahub.ui.components.ai.rememberProviderQuota
+import me.rerere.rikkahub.ui.components.ui.AutoAIIcon
 import me.rerere.rikkahub.ui.components.ui.CardGroup
 import me.rerere.rikkahub.ui.components.ui.CardGroupIcon
 import me.rerere.rikkahub.ui.components.ui.CardGroupScope
@@ -91,46 +97,203 @@ fun ProviderConfigure(
     ) {
         provider.description()
 
-        CardGroup {
-            // 提供商创建后类型就定死了，只有模型的提供商覆盖可以换类型
-            if (allowTypeSwitch) {
-                formItem {
-                    ConnectedChoiceButtons(
-                        options = ProviderSetting.Types,
-                        selected = provider::class,
-                        onSelect = { onEdit(provider.convertTo(it)) },
-                    ) { type, selected ->
-                        ConnectedChoiceLabel(text = type.simpleName ?: "", selected = selected)
+        if (provider is ProviderSetting.OpenAI) {
+            ProviderOpenAIConfigCard(
+                provider = provider,
+                allowTypeSwitch = allowTypeSwitch,
+                onEdit = onEdit,
+            )
+        } else {
+            CardGroup {
+                // 提供商创建后类型就定死了，只有模型的提供商覆盖可以换类型
+                if (allowTypeSwitch) {
+                    formItem {
+                        ConnectedChoiceButtons(
+                            options = ProviderSetting.Types,
+                            selected = provider::class,
+                            onSelect = { onEdit(provider.convertTo(it)) },
+                        ) { type, selected ->
+                            ConnectedChoiceLabel(text = type.simpleName ?: "", selected = selected)
+                        }
                     }
                 }
+                switchItem(
+                    checked = provider.enabled,
+                    onCheckedChange = { onEdit(provider.copyProvider(enabled = it)) },
+                    headlineContent = { Text(stringResource(R.string.setting_provider_page_enable)) },
+                )
             }
-            switchItem(
-                checked = provider.enabled,
-                onCheckedChange = { onEdit(provider.copyProvider(enabled = it)) },
-                headlineContent = { Text(stringResource(R.string.setting_provider_page_enable)) },
+
+            when (provider) {
+                is ProviderSetting.Google -> ProviderConfigureGoogle(provider, onEdit)
+                is ProviderSetting.Claude -> ProviderConfigureClaude(provider, onEdit)
+                is ProviderSetting.ChatGPT -> ProviderConfigureAccount(
+                    provider = provider,
+                    onEdit = onEdit,
+                    serviceName = "ChatGPT",
+                    plan = provider.credential?.plan?.let { "ChatGPT ${ChatGPTAuth.planDisplayName(it)}" },
+                    disclaimer = stringResource(R.string.setting_provider_page_chatgpt_disclaimer),
+                )
+
+                is ProviderSetting.Grok -> ProviderConfigureAccount(
+                    provider = provider,
+                    onEdit = onEdit,
+                    serviceName = "Grok",
+                    plan = null,
+                    disclaimer = stringResource(R.string.setting_provider_page_grok_disclaimer),
+                )
+
+                else -> Unit
+            }
+        }
+    }
+}
+
+/**
+ * FLIT 的 OpenAI 兼容提供商配置卡：启用、类型、名称、密钥池、地址、路径、
+ * Response API 和回传历史思考全部收在一张圆角卡里，不再一项一张卡。
+ *
+ * 密钥池入口沿用本仓库的 ApiKeyPoolButton，不换成普通 API Key 输入框。
+ */
+@Composable
+private fun ProviderOpenAIConfigCard(
+    provider: ProviderSetting.OpenAI,
+    allowTypeSwitch: Boolean,
+    onEdit: (ProviderSetting) -> Unit,
+) {
+    val toaster = LocalToaster.current
+    val responseAPIWarning = stringResource(R.string.setting_provider_page_response_api_warning)
+
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = if (me.rerere.rikkahub.ui.theme.LocalDarkMode.current) {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHighest
+        },
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = stringResource(R.string.setting_provider_page_enable),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Switch(
+                    checked = provider.enabled,
+                    onCheckedChange = { onEdit(provider.copyProvider(enabled = it)) },
+                )
+            }
+
+            if (allowTypeSwitch) {
+                ConnectedChoiceButtons(
+                    options = ProviderSetting.Types,
+                    selected = provider::class,
+                    onSelect = { onEdit(provider.convertTo(it)) },
+                ) { type, selected ->
+                    ConnectedChoiceLabel(text = type.simpleName ?: "", selected = selected)
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                AutoAIIcon(
+                    name = provider.name,
+                    modifier = Modifier.size(40.dp),
+                )
+                OutlinedTextField(
+                    value = provider.name,
+                    onValueChange = { onEdit(provider.copyProvider(name = it)) },
+                    modifier = Modifier.weight(1f),
+                    label = { Text(stringResource(R.string.setting_provider_page_name)) },
+                    singleLine = true,
+                )
+            }
+
+            // 添加密钥/密钥池沿用现有实现
+            ApiKeyPoolButton(providerId = provider.id, providerName = provider.name)
+
+            OutlinedTextField(
+                value = provider.baseUrl,
+                onValueChange = { onEdit(provider.copyProvider(baseUrl = it.trim())) },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.setting_provider_page_api_base_url)) },
+                isError = provider.baseUrl.isNotBlank() && !provider.baseUrl.isValidBaseUrl(),
+                trailingIcon = resetBaseUrlButton(provider) {
+                    onEdit(provider.copyProvider(baseUrl = provider.defaultBaseUrlForReset()))
+                },
+                singleLine = true,
+            )
+
+            OutlinedTextField(
+                value = if (provider.useResponseApi) provider.responsesPath else provider.chatCompletionsPath,
+                onValueChange = {
+                    onEdit(
+                        if (provider.useResponseApi) {
+                            provider.copy(responsesPath = it.trim())
+                        } else {
+                            provider.copy(chatCompletionsPath = it.trim())
+                        }
+                    )
+                },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.setting_provider_page_api_path)) },
+                enabled = !provider.builtIn,
+                singleLine = true,
+            )
+
+            SwitchRow(
+                title = stringResource(R.string.setting_provider_page_response_api),
+                checked = provider.useResponseApi,
+                onCheckedChange = {
+                    onEdit(provider.copy(useResponseApi = it))
+                    if (it && provider.baseUrl.toHttpUrlOrNull()?.host != "api.openai.com") {
+                        toaster.show(message = responseAPIWarning, type = ToastType.Warning)
+                    }
+                },
+            )
+
+            SwitchRow(
+                title = stringResource(R.string.setting_provider_page_include_history_reasoning),
+                checked = provider.includeHistoryReasoning,
+                onCheckedChange = { onEdit(provider.copy(includeHistoryReasoning = it)) },
             )
         }
+    }
+}
 
-        when (provider) {
-            is ProviderSetting.OpenAI -> ProviderConfigureOpenAI(provider, onEdit)
-            is ProviderSetting.Google -> ProviderConfigureGoogle(provider, onEdit)
-            is ProviderSetting.Claude -> ProviderConfigureClaude(provider, onEdit)
-            is ProviderSetting.ChatGPT -> ProviderConfigureAccount(
-                provider = provider,
-                onEdit = onEdit,
-                serviceName = "ChatGPT",
-                plan = provider.credential?.plan?.let { "ChatGPT ${ChatGPTAuth.planDisplayName(it)}" },
-                disclaimer = stringResource(R.string.setting_provider_page_chatgpt_disclaimer),
-            )
-
-            is ProviderSetting.Grok -> ProviderConfigureAccount(
-                provider = provider,
-                onEdit = onEdit,
-                serviceName = "Grok",
-                plan = null,
-                disclaimer = stringResource(R.string.setting_provider_page_grok_disclaimer),
-            )
-        }
+@Composable
+private fun SwitchRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.weight(1f),
+        )
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+        )
     }
 }
 

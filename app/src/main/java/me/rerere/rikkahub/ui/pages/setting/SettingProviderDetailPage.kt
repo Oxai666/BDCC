@@ -53,6 +53,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalIconToggleButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingToolbarDefaults.ScreenOffset
 import androidx.compose.material3.FloatingToolbarDefaults.floatingToolbarVerticalNestedScroll
 import androidx.compose.material3.HorizontalFloatingToolbar
@@ -611,30 +612,23 @@ private fun ModelList(
                 }
             }
         }
-        Surface(
+        AddModelButton(
+            remoteModels = remoteModels,
+            onRefresh = { refreshCount++ },
+            selectedModels = providerSetting.models,
+            onAddModel = {
+                onUpdateProvider(providerSetting.addModel(it))
+            },
+            onRemoveModel = {
+                onUpdateProvider(providerSetting.delModel(it))
+            },
+            expanded = expanded,
+            parentProvider = providerSetting,
+            onUpdateProvider = onUpdateProvider,
             modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(horizontal = 20.dp, vertical = 8.dp),
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            tonalElevation = 6.dp,
-            shadowElevation = 8.dp,
-        ) {
-            AddModelButton(
-                remoteModels = remoteModels,
-                onRefresh = { refreshCount++ },
-                selectedModels = providerSetting.models,
-                onAddModel = {
-                    onUpdateProvider(providerSetting.addModel(it))
-                },
-                onRemoveModel = {
-                    onUpdateProvider(providerSetting.delModel(it))
-                },
-                expanded = expanded,
-                parentProvider = providerSetting,
-                onUpdateProvider = onUpdateProvider
-            )
-        }
+                .align(Alignment.BottomEnd)
+                .padding(end = 20.dp, bottom = 16.dp),
+        )
     }
 }
 
@@ -853,19 +847,24 @@ private fun AddModelButton(
     onAddModel: (Model) -> Unit,
     onRemoveModel: (Model) -> Unit,
     parentProvider: ProviderSetting,
-    onUpdateProvider: (ProviderSetting) -> Unit
+    onUpdateProvider: (ProviderSetting) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val dialogState = useEditState<Model> {
         onAddModel(it.copy(displayName = it.displayName.trim()))
     }
     val scope = rememberCoroutineScope()
 
-    Row(
-        modifier = Modifier.padding(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ModelPicker(
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
+            ModelPicker(
             remoteModels = remoteModels,
             onRefresh = onRefresh,
             selectedModels = selectedModels,
@@ -908,35 +907,22 @@ private fun AddModelButton(
                     )
                 )
             }
-        )
+            )
+        }
 
-        Button(
+        FloatingActionButton(
             onClick = {
                 dialogState.open(Model())
             },
-            shape = RoundedCornerShape(50),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            ),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
+            shape = CircleShape,
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         ) {
-            Row(
-                modifier = Modifier,
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    HugeIcons.Add01,
-                    contentDescription = stringResource(R.string.setting_provider_page_add_model)
-                )
-                AnimatedVisibility(expanded) {
-                    Row {
-                        Spacer(modifier = Modifier.size(8.dp))
-                        Text(stringResource(R.string.setting_provider_page_add_new_model))
-                    }
-                }
-            }
+            Icon(
+                imageVector = HugeIcons.Add01,
+                contentDescription = stringResource(R.string.setting_provider_page_add_new_model),
+                modifier = Modifier.size(26.dp),
+            )
         }
     }
 
@@ -1031,7 +1017,8 @@ private fun ModelPicker(
     onModelSelected: (Model) -> Unit,
     onModelDeselected: (Model) -> Unit,
     onAllModelSelected: (List<Model>) -> Unit,
-    onAllModelDeselected: (List<Model>) -> Unit
+    onAllModelDeselected: (List<Model>) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var showModal by remember { mutableStateOf(false) }
     if (showModal) {
@@ -1208,6 +1195,7 @@ private fun ModelPicker(
         }
     }
     BadgedBox(
+        modifier = modifier,
         badge = {
             if (remoteModels.models.isNotEmpty()) {
                 Badge {
