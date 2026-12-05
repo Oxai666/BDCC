@@ -53,6 +53,19 @@ import me.rerere.hugeicons.stroke.Wrench01
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.Screen
 import me.rerere.rikkahub.data.model.Assistant
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.Chat
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Dns
+import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material3.Icon
+import me.rerere.rikkahub.ui.components.ui.SettingGroupIcon
+import me.rerere.rikkahub.ui.components.ui.SettingGroupItem
+import me.rerere.rikkahub.ui.components.ui.SettingsGroup
 import me.rerere.rikkahub.ui.components.nav.BackButton
 import me.rerere.rikkahub.ui.components.ui.CardGroup
 import me.rerere.rikkahub.ui.components.ui.CardGroupIcon
@@ -122,68 +135,81 @@ fun AssistantDetailPage(id: String) {
                 )
             }
 
-            item {
-                val containerColor = MaterialTheme.colorScheme.primaryContainer
-                val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                CardGroup {
-                    item(
+            item("config") {
+                SettingsGroup(title = "配置") {
+                    SettingGroupItem(
+                        title = stringResource(R.string.assistant_page_tab_basic),
+                        subtitle = stringResource(R.string.assistant_detail_basic_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Person) },
+                        trailing = { Chevron() },
                         onClick = { navController.navigate(Screen.AssistantBasic(id)) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Settings03, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.assistant_detail_basic_desc)) },
-                        headlineContent = { Text(stringResource(R.string.assistant_page_tab_basic)) },
                     )
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.assistant_page_tab_prompt),
+                        subtitle = stringResource(R.string.assistant_detail_prompt_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Chat) },
+                        trailing = { Chevron() },
                         onClick = { navController.navigate(Screen.AssistantPrompt(id)) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Message02, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.assistant_detail_prompt_desc)) },
-                        headlineContent = { Text(stringResource(R.string.assistant_page_tab_prompt)) },
                     )
-                }
-            }
-
-            item {
-                val containerColor = MaterialTheme.colorScheme.tertiaryContainer
-                val contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-                CardGroup {
-                    item(
+                    SettingGroupItem(
+                        title = stringResource(R.string.assistant_page_tab_extensions),
+                        subtitle = stringResource(R.string.assistant_detail_extensions_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Extension) },
+                        trailing = { Chevron() },
                         onClick = { navController.navigate(Screen.AssistantInjections(id)) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Puzzle, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.assistant_detail_extensions_desc)) },
-                        headlineContent = { Text(stringResource(R.string.assistant_page_tab_extensions)) },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.AssistantMemory(id)) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Brain02, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.assistant_detail_memory_desc)) },
-                        headlineContent = { Text(stringResource(R.string.assistant_page_tab_memory)) },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.AssistantMcp(id)) },
-                        leadingContent = { CardGroupIcon(HugeIcons.McpServer, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.assistant_detail_mcp_desc)) },
-                        headlineContent = { Text(stringResource(R.string.assistant_page_tab_mcp)) },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.AssistantLocalTool(id)) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Wrench01, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.assistant_detail_local_tools_desc)) },
-                        headlineContent = { Text(stringResource(R.string.assistant_page_tab_local_tools)) },
                     )
                 }
             }
 
-            item {
-                CardGroup {
-                    item(
+            item("features") {
+                SettingsGroup(title = "功能与能力") {
+                    SettingGroupItem(
+                        title = stringResource(R.string.assistant_page_tab_memory),
+                        subtitle = stringResource(R.string.assistant_detail_memory_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Psychology) },
+                        trailing = { Chevron() },
+                        onClick = { navController.navigate(Screen.AssistantMemory(id)) },
+                    )
+                    SettingGroupItem(
+                        title = stringResource(R.string.assistant_page_tab_mcp),
+                        subtitle = stringResource(R.string.assistant_detail_mcp_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Dns) },
+                        trailing = { Chevron() },
+                        onClick = { navController.navigate(Screen.AssistantMcp(id)) },
+                    )
+                    SettingGroupItem(
+                        title = stringResource(R.string.assistant_page_tab_local_tools),
+                        subtitle = stringResource(R.string.assistant_detail_local_tools_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Build) },
+                        trailing = { Chevron() },
+                        onClick = { navController.navigate(Screen.AssistantLocalTool(id)) },
+                    )
+                }
+            }
+
+            item("other") {
+                SettingsGroup(title = "其他") {
+                    SettingGroupItem(
+                        title = stringResource(R.string.assistant_page_tab_request),
+                        subtitle = stringResource(R.string.assistant_detail_request_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Code) },
+                        trailing = { Chevron() },
                         onClick = { navController.navigate(Screen.AssistantRequest(id)) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Code) },
-                        supportingContent = { Text(stringResource(R.string.assistant_detail_request_desc)) },
-                        headlineContent = { Text(stringResource(R.string.assistant_page_tab_request)) },
                     )
                 }
             }
         }
     }
+}
+
+@Composable
+private fun Chevron() {
+    Icon(
+        imageVector = Icons.Rounded.ChevronRight,
+        contentDescription = null,
+        modifier = Modifier.size(20.dp),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable
