@@ -227,12 +227,12 @@ private fun ProviderOpenAIConfigCard(
 
             OutlinedTextField(
                 value = provider.baseUrl,
-                onValueChange = { onEdit(provider.copyProvider(baseUrl = it.trim())) },
+                onValueChange = { onEdit(provider.copy(baseUrl = it.trim())) },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.setting_provider_page_api_base_url)) },
                 isError = provider.baseUrl.isNotBlank() && !provider.baseUrl.isValidBaseUrl(),
                 trailingIcon = resetBaseUrlButton(provider) {
-                    onEdit(provider.copyProvider(baseUrl = provider.defaultBaseUrlForReset()))
+                    onEdit(provider.copy(baseUrl = provider.defaultBaseUrlForReset()))
                 },
                 singleLine = true,
             )
