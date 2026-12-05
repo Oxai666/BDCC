@@ -9,6 +9,18 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.util.fastForEachIndexed
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -211,8 +223,8 @@ internal fun FilesPicker(
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp)
-                    .padding(bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                    .padding(top = 12.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 AttachmentGrid(
                     actions = buildList {
@@ -238,13 +250,13 @@ internal fun FilesPicker(
                 val itemCount = 2 + listOf(browserEntryEnabled, showWorkspace, showWorkspace && showCwd, showMcp, showCompress).count { it }
                 var itemIndex = 0
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     SearchPickerListItem(
                         enableSearch = assistant.enableWebSearch,
                         settings = settings,
                         model = chatModel,
-                        shapes = ListItemDefaults.segmentedShapes(index = itemIndex++, count = itemCount),
+                        shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
                         onClick = { page = FilesPickerPage.SEARCH },
                     )
 
@@ -259,7 +271,7 @@ internal fun FilesPicker(
                                     )
                                 )
                             },
-                            shapes = ListItemDefaults.segmentedShapes(index = itemIndex++, count = itemCount),
+                            shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
                             leadingContent = {
                                 Icon(HugeIcons.Internet, contentDescription = null)
                             },
@@ -278,7 +290,7 @@ internal fun FilesPicker(
                         WorkspacePickerListItem(
                             assistant = assistant,
                             workspaces = workspaces,
-                            shapes = ListItemDefaults.segmentedShapes(index = itemIndex++, count = itemCount),
+                            shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
                             onUpdateAssistant = onUpdateAssistant,
                             onNavigateToDetail = { id ->
                                 onDismiss()
@@ -298,7 +310,7 @@ internal fun FilesPicker(
                         if (showCwd) {
                             SegmentedListItem(
                                 onClick = { showCwdSheet = true },
-                                shapes = ListItemDefaults.segmentedShapes(index = itemIndex++, count = itemCount),
+                                shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
                                 leadingContent = {
                                     Icon(
                                         imageVector = HugeIcons.Folder01,
@@ -324,7 +336,7 @@ internal fun FilesPicker(
                             assistant = assistant,
                             servers = settings.mcpServers,
                             mcpManager = mcpManager,
-                            shapes = ListItemDefaults.segmentedShapes(index = itemIndex++, count = itemCount),
+                            shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
                             onClick = { page = FilesPickerPage.MCP },
                         )
                     }
@@ -337,7 +349,7 @@ internal fun FilesPicker(
                             assistant.enabledSkills.size
                     SegmentedListItem(
                         onClick = { page = FilesPickerPage.EXTENSIONS },
-                        shapes = ListItemDefaults.segmentedShapes(index = itemIndex++, count = itemCount),
+                        shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
                         leadingContent = {
                             Icon(
                                 imageVector = HugeIcons.Package,
@@ -357,7 +369,7 @@ internal fun FilesPicker(
                     if (showCompress) {
                         SegmentedListItem(
                             onClick = { onShowCompressDialogChange(true) },
-                            shapes = ListItemDefaults.segmentedShapes(index = itemIndex++, count = itemCount),
+                            shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
                             leadingContent = {
                                 Icon(
                                     imageVector = HugeIcons.Package01,
@@ -561,21 +573,40 @@ private fun AttachmentGrid(
     actions: List<AttachmentAction>,
     modifier: Modifier = Modifier,
 ) {
-    val perRow = if (actions.size <= 4) actions.size else (actions.size + 1) / 2
+    val perRow = when {
+        actions.size <= 3 -> actions.size.coerceAtLeast(1)
+        actions.size == 4 -> 2
+        else -> 3
+    }
+    val rows = actions.chunked(perRow)
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        actions.chunked(perRow).fastForEach { row ->
+        rows.fastForEachIndexed { rowIndex, row ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                row.fastForEach { action ->
+                row.fastForEachIndexed { index, action ->
+                    val topStart = if (rowIndex == 0 && index == 0) 24.dp else 10.dp
+                    val topEnd = if (rowIndex == 0 && index == row.lastIndex) 24.dp else 10.dp
+                    val bottomStart = if (rowIndex == rows.lastIndex && index == 0) 24.dp else 10.dp
+                    val bottomEnd = if (rowIndex == rows.lastIndex && index == row.lastIndex) 24.dp else 10.dp
                     AttachmentTile(
                         action = action,
+                        shape = RoundedCornerShape(
+                            topStart = topStart,
+                            topEnd = topEnd,
+                            bottomStart = bottomStart,
+                            bottomEnd = bottomEnd,
+                        ),
                         modifier = Modifier.weight(1f),
                     )
+                }
+                // 最后一行不足三个时补空位，避免按钮被拉宽
+                repeat(perRow - row.size) {
+                    Spacer(modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -585,36 +616,38 @@ private fun AttachmentGrid(
 @Composable
 private fun AttachmentTile(
     action: AttachmentAction,
+    shape: Shape,
     modifier: Modifier = Modifier,
 ) {
-    FilledTonalButton(
-        onClick = action.onClick,
-        // 按下时圆角收紧
-        shapes = ButtonDefaults.shapes(
-            shape = MaterialTheme.shapes.extraLarge,
-            pressedShape = MaterialTheme.shapes.medium,
-        ),
-        modifier = modifier.heightIn(min = 88.dp),
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 16.dp),
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.92f else 1f,
+        animationSpec = spring(dampingRatio = 0.4f, stiffness = 400f),
+        label = "attachment_scale",
+    )
+    Box(
+        modifier = modifier
+            .height(80.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                onClick = action.onClick,
+            ),
+        contentAlignment = Alignment.Center,
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Icon(
-                imageVector = action.icon,
-                contentDescription = null,
-                modifier = Modifier.size(28.dp),
-            )
-            Text(
-                text = stringResource(action.label),
-                // 四个并排时较长的译文放不下，自动缩小字号
-                autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = 14.sp),
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        Icon(
+            imageVector = action.icon,
+            contentDescription = stringResource(action.label),
+            modifier = Modifier.size(24.dp),
+            tint = MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 

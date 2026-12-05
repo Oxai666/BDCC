@@ -3,7 +3,22 @@ package me.rerere.rikkahub.ui.components.ai
 import androidx.compose.ui.res.painterResource
 import me.rerere.hugeicons.stroke.Shield01
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.rotate
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material.icons.rounded.Terminal
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.background
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.animateContentSize
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -113,6 +128,8 @@ import me.rerere.rikkahub.ui.components.ai.completion.ChatCompletionItem
 import me.rerere.rikkahub.ui.components.ai.completion.ChatCompletionList
 import me.rerere.rikkahub.ui.components.ai.completion.ChatCompletionProvider
 import me.rerere.rikkahub.ui.components.ui.KeepScreenOn
+import me.rerere.rikkahub.ui.components.ui.icons.IconFlag
+import me.rerere.rikkahub.ui.components.ui.icons.IconMap
 import me.rerere.rikkahub.ui.components.ui.permission.PermissionManager
 import me.rerere.rikkahub.ui.components.ui.permission.PermissionRecordAudio
 import me.rerere.rikkahub.ui.components.ui.permission.rememberPermissionState
@@ -140,6 +157,9 @@ fun ChatInput(
     onUpdateChatModel: (Model) -> Unit,
     onUpdateAssistant: (Assistant) -> Unit,
     onMoreClick: () -> Unit,
+    /** 加号面板是否展开；面板内容由 ChatPage 提供，ChatInput 只负责位置和动画 */
+    filesExpanded: Boolean = false,
+    filesContent: (@Composable () -> Unit)? = null,
     onCancelClick: () -> Unit,
     onSendClick: () -> Unit,
     onLongSendClick: () -> Unit,
@@ -173,69 +193,58 @@ fun ChatInput(
     val currentPlan by me.rerere.rikkahub.data.plan.PlanStore
         .observe(goalKey).collectAsStateWithLifecycle()
     val containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+    // 底部渐变遮罩：从输入区顶部一直过渡到屏幕底部（键盘弹出时到键盘上沿）
+    val scrimColor = MaterialTheme.colorScheme.background
+    val imeInsets = WindowInsets.ime
 
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
-    val themeShape = MaterialTheme.shapes.largeIncreased
-    val containerShape = RoundedCornerShape(
-        topStart = themeShape.topStart,
-        topEnd = themeShape.topEnd,
-        bottomEnd = themeShape.bottomEnd,
-        bottomStart = themeShape.bottomStart,
-    )
-    val modelListState = rememberModelListState(
-        modelId = chatModel?.id,
-        providers = settings.providers,
-        type = ModelType.CHAT,
-    )
+    val outerShape = RoundedCornerShape(35.dp)
+    val innerShape = RoundedCornerShape(28.dp)
+    val panelShape = RoundedCornerShape(40.dp)
+    var inputFocused by remember { mutableStateOf(false) }
+    val expanded = inputFocused || state.textContent.text.isNotEmpty()
+    val hasReasoning = chatModel?.abilities?.contains(ModelAbility.REASONING) == true
 
-    fun sendMessage() {
-        focusManager.clearFocus(force = true)
-        keyboardController?.hide()
-        if (loading && state.isEmpty()) onCancelClick() else onSendClick()
-    }
-
-    fun sendMessageWithoutAnswer() {
-        focusManager.clearFocus(force = true)
-        keyboardController?.hide()
-        if (loading && state.isEmpty()) onCancelClick() else onLongSendClick()
-    }
-
-    val asr = LocalASRState.current
-    val asrState by asr.state.collectAsState()
-    val hapticFeedback = LocalHapticFeedback.current
-    val soundEffectPlayer: SoundEffectPlayer = koinInject()
-    LaunchedEffect(Unit) {
-        soundEffectPlayer.preload(R.raw.asr_start, R.raw.asr_stop)
-    }
-    val asrPermission = rememberPermissionState(PermissionRecordAudio)
-    PermissionManager(permissionState = asrPermission)
-    var asrBaseText by remember { mutableStateOf("") }
-    LaunchedEffect(asrState.status) {
+    // 语音输入：输入栏折叠态不再放麦克风，统一走加号面板
+    val toggleAsr: () -> Unit = {
         when (asrState.status) {
-            ASRStatus.Listening -> {
-                hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
-                soundEffectPlayer.play(R.raw.asr_start)
+            ASRStatus.Listening -> asr.stop()
+            ASRStatus.Idle, ASRStatus.Error -> {
+                if (!asrPermission.allRequiredPermissionsGranted) {
+                    asrPermission.requestPermissions()
+                } else {
+                    asrBaseText = state.textContent.text.toString()
+                    asr.start { transcript ->
+                        val spacer =
+                            if (asrBaseText.isBlank() || transcript.isBlank()) "" else " "
+                        state.setMessageText(asrBaseText + spacer + transcript)
+                    }
+                }
             }
 
-            ASRStatus.Stopping -> {
-                hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                soundEffectPlayer.play(R.raw.asr_stop)
-            }
-
-            else -> {}
-        }
-    }
-    LaunchedEffect(asrState.errorMessage) {
-        asrState.errorMessage?.takeIf { it.isNotBlank() }?.let { message ->
-            toaster.show(message = message, type = ToastType.Error)
+            ASRStatus.Connecting, ASRStatus.Stopping -> {}
         }
     }
 
-    // 底部渐变遮罩：从输入区顶部一直过渡到屏幕底部（键盘弹出时到键盘上沿），避免消息透到系统导航栏
-    val scrimColor = MaterialTheme.colorScheme.background
-    val imeInsets = WindowInsets.ime
+    // 打开附件面板：收键盘、失焦，避免面板被输入法顶掉
+    fun openFilesPanel() {
+        focusManager.clearFocus(force = true)
+        keyboardController?.hide()
+        onMoreClick()
+    }
+
+    if (filesExpanded) {
+        BackHandler { onMoreClick() }
+    }
+
+    // 生成中 / 录音中别让屏幕睡过去
+    if (loading || asrState.isRecording) {
+        KeepScreenOn()
+    }
+
+    // 底部渐变遮罩：从输入区顶部一直过渡到屏幕底部（键盘弹出时到键盘上沿）
     Surface(
         color = Color.Transparent,
         modifier = Modifier.drawWithCache {
@@ -251,7 +260,7 @@ fun ChatInput(
             modifier = modifier
                 .imePadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 8.dp)
+                .padding(horizontal = 16.dp)
                 .padding(bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -264,8 +273,8 @@ fun ChatInput(
                 onFinishEdit = onFinishEditQueuedMessage,
                 onResume = onResumeMessageQueue,
             )
-            // 续写：上一轮被打断（喊停 / 没钱 / 断联）时出现。
-            // 点它不会发一条新消息，而是让模型接着上一条 assistant 往下写。
+
+            // 续写：上一轮被打断时出现，点它让模型接着上一条往下写
             if (canContinue) {
                 FilledTonalButton(
                     onClick = onContinueClick,
@@ -284,96 +293,78 @@ fun ChatInput(
                     )
                 }
             }
+
+            if (voiceState.phase != VoicePhase.Off) {
+                VoiceModeRow(
+                    state = voiceState,
+                    onStop = onStopVoiceMode,
+                    onRetry = { onStartVoiceMode?.invoke() },
+                )
+            }
+
+            if (state.messageContent.isNotEmpty()) {
+                MediaFileInputRow(state = state)
+            }
+
+            // FLIT 式双层胶囊：外层 35dp 装 + / 审批 / 思考，内层 28dp 装输入框
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(containerShape)
+                    .clip(outerShape)
                     .chatInputHaze(
                         hazeState = hazeState,
                         displaySetting = settings.displaySetting,
                         containerColor = containerColor,
-                        shape = containerShape,
+                        shape = outerShape,
                     ),
-                shape = containerShape,
-                tonalElevation = 0.dp,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                shape = outerShape,
+                tonalElevation = 8.dp,
                 color = if (settings.displaySetting.enableBlurEffect) Color.Transparent else containerColor,
             ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                Row(
+                    modifier = Modifier.padding(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    if (voiceState.phase != VoicePhase.Off) {
-                        VoiceModeRow(
-                            state = voiceState,
-                            onStop = onStopVoiceMode,
-                            onRetry = { onStartVoiceMode?.invoke() },
-                        )
-                        androidx.compose.material3.HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                        )
-                    }
-                    if (state.messageContent.isNotEmpty()) {
-                        MediaFileInputRow(state = state)
-                    }
-
-                    TextInputRow(
-                        state = state,
-                        assistant = assistant,
-                        completionProviders = completionProviders,
-                        onSendMessage = { sendMessage() },
+                    val plusRotation by animateFloatAsState(
+                        targetValue = if (filesExpanded) 45f else 0f,
+                        animationSpec = spring(dampingRatio = 0.5f, stiffness = 300f),
+                        label = "plus_rotation",
                     )
-
-                    Row(
+                    Box(
+                        contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            .padding(start = 10.dp)
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .clickable { openFilesPanel() },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = stringResource(R.string.more_options),
+                            modifier = Modifier
+                                .rotate(plusRotation)
+                                .size(22.dp),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+
+                    AnimatedVisibility(
+                        visible = !expanded,
+                        enter = fadeIn() + expandHorizontally(),
+                        exit = fadeOut() + shrinkHorizontally(),
                     ) {
                         Row(
-                            modifier = Modifier.weight(1f),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
-                            Row(
-                                modifier = Modifier
-                                    .weight(1f, fill = false)
-                                    .horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                // Model Picker
-                                ModelSelectorButton(
-                                    state = modelListState,
-                                    onlyIcon = true,
-                                    modifier = Modifier,
-                                )
-
-                                // Plan（地图）与 Goal（旗帜）：决定这一轮能干什么
-                                PlanModeButton(
-                                    active = assistant.collaborationMode == "plan",
-                                    onClick = {
-                                        val next =
-                                            if (assistant.collaborationMode == "plan") "default" else "plan"
-                                        onUpdateAssistant(assistant.copy(collaborationMode = next))
-                                    },
-                                )
-                                GoalButton(
-                                    goal = currentGoal,
-                                    onClick = onOpenGoal,
-                                )
-
-                                // 搜索开关不放输入框这一排：按钮已经挤到要和思考档位抢位置，
-                                // 附件面板（加号）里本来就能开网络搜索，两处入口冗余。
-
-                                // 工具自动批准开关：灰=关，红=开
+                            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
                                 AutoApproveButton(
                                     enabled = autoApprove,
                                     onClick = onToggleAutoApprove,
+                                    modifier = Modifier.size(40.dp),
                                 )
-
-                                // Reasoning
-                                if (chatModel?.abilities?.contains(ModelAbility.REASONING) == true) {
+                                if (hasReasoning) {
                                     ReasoningButton(
                                         reasoningLevel = assistant.reasoningLevel,
                                         onUpdateReasoningLevel = {
@@ -383,70 +374,134 @@ fun ChatInput(
                                     )
                                 }
                             }
-
-                            if (runningBackgroundTasks > 0) {
-                                BackgroundTasksButton(
-                                    running = runningBackgroundTasks,
-                                    onClick = onShowBackgroundTasks,
-                                )
-                            }
                         }
+                    }
 
-                        ActionIconButton(
-                            onClick = onMoreClick
+                    Surface(
+                        shape = innerShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        tonalElevation = 6.dp,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 40.dp),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(start = 12.dp, end = 4.dp),
                         ) {
-                            Icon(
-                                imageVector = HugeIcons.Add01,
-                                contentDescription = stringResource(R.string.more_options)
-                            )
-                        }
-
-                        if (!voiceState.isActive && (asrState.isAvailable || asrState.isRecording)) {
-                            AsrButton(
-                                state = asrState,
-                                onClick = {
-                                    when (asrState.status) {
-                                        ASRStatus.Listening -> asr.stop()
-                                        ASRStatus.Idle, ASRStatus.Error -> {
-                                            if (!asrPermission.allRequiredPermissionsGranted) {
-                                                asrPermission.requestPermissions()
+                            Box(modifier = Modifier.weight(1f)) {
+                                TextInputRow(
+                                    state = state,
+                                    assistant = assistant,
+                                    completionProviders = completionProviders,
+                                    onSendMessage = { sendMessage() },
+                                    onFocusChange = { inputFocused = it },
+                                    trailingIcon = {
+                                        val showSend = !state.isEmpty() || loading
+                                        AnimatedContent(
+                                            targetState = showSend,
+                                            transitionSpec = {
+                                                fadeIn(
+                                                    animationSpec = spring(
+                                                        dampingRatio = 0.6f,
+                                                        stiffness = 400f,
+                                                    )
+                                                ) togetherWith fadeOut(
+                                                    animationSpec = spring(
+                                                        dampingRatio = 0.6f,
+                                                        stiffness = 400f,
+                                                    )
+                                                )
+                                            },
+                                            label = "send_model_crossfade",
+                                        ) { send ->
+                                            if (send) {
+                                                SendButton(
+                                                    loading = loading,
+                                                    empty = state.isEmpty(),
+                                                    onClick = { sendMessage() },
+                                                    onLongClick = { sendMessageWithoutAnswer() },
+                                                )
                                             } else {
-                                                asrBaseText = state.textContent.text.toString()
-                                                asr.start { transcript ->
-                                                    val spacer =
-                                                        if (asrBaseText.isBlank() || transcript.isBlank()) "" else " "
-                                                    state.setMessageText(asrBaseText + spacer + transcript)
+                                                CompositionLocalProvider(
+                                                    LocalMinimumInteractiveComponentSize provides 0.dp
+                                                ) {
+                                                    ModelSelectorButton(
+                                                        state = modelListState,
+                                                        onlyIcon = true,
+                                                        modifier = Modifier.size(36.dp),
+                                                    )
                                                 }
                                             }
                                         }
-
-                                        ASRStatus.Connecting, ASRStatus.Stopping -> {}
-                                    }
-                                }
-                            )
-                        }
-
-                        // 录音中熄屏会截断语音输入；两种情况共用一个，各放一个的话先结束的那个会清掉亮屏标记
-                        if (loading || asrState.isRecording) {
-                            KeepScreenOn()
-                        }
-
-                        AnimatedVisibility(
-                            visible = !asrState.isRecording,
-                            enter = fadeIn() + scaleIn(),
-                            exit = fadeOut() + scaleOut(),
-                        ) {
-                            SendButton(
-                                loading = loading,
-                                empty = state.isEmpty(),
-                                onClick = { sendMessage() },
-                                onLongClick = { sendMessageWithoutAnswer() },
-                            )
+                                    },
+                                )
+                            }
                         }
                     }
                 }
             }
 
+            // 加号面板：附件与输入栏同宽，下方展开，不再盖住整屏
+            if (filesExpanded) {
+                Surface(
+                    shape = panelShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    tonalElevation = 8.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .animateContentSize(),
+                ) {
+                    Column(modifier = Modifier.heightIn(max = 420.dp)) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState())
+                                .padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            InputToolChip(
+                                icon = IconMap,
+                                label = stringResource(R.string.plan_mode_button),
+                                active = assistant.collaborationMode == "plan",
+                                onClick = {
+                                    val next =
+                                        if (assistant.collaborationMode == "plan") "default" else "plan"
+                                    onUpdateAssistant(assistant.copy(collaborationMode = next))
+                                },
+                            )
+                            InputToolChip(
+                                icon = IconFlag,
+                                label = stringResource(R.string.goal_button),
+                                active = currentGoal != null,
+                                onClick = onOpenGoal,
+                            )
+                            if (asrState.isAvailable || asrState.isRecording) {
+                                InputToolChip(
+                                    icon = Icons.Rounded.Mic,
+                                    label = stringResource(R.string.chat_page_voice_title),
+                                    active = asrState.isRecording,
+                                    onClick = toggleAsr,
+                                )
+                            }
+                            if (runningBackgroundTasks > 0) {
+                                InputToolChip(
+                                    icon = Icons.Rounded.Terminal,
+                                    label = stringResource(
+                                        R.string.background_tasks_running,
+                                        runningBackgroundTasks,
+                                    ),
+                                    active = true,
+                                    onClick = onShowBackgroundTasks,
+                                )
+                            }
+                        }
+
+                        filesContent?.invoke()
+                    }
+                }
+            }
         }
     }
 
@@ -478,7 +533,7 @@ private fun SendButton(
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .size(30.dp)
+            .size(36.dp)
             .testTag("chat_send_button")
             .clip(CircleShape)
             .combinedClickable(
@@ -497,7 +552,7 @@ private fun SendButton(
             imageVector = if (showStop) HugeIcons.Cancel01 else HugeIcons.ArrowUp02,
             contentDescription = stringResource(if (showStop) R.string.stop else R.string.send),
             tint = contentColor,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(20.dp)
         )
     }
 }
@@ -551,6 +606,8 @@ private fun TextInputRow(
     assistant: Assistant,
     completionProviders: List<ChatCompletionProvider>,
     onSendMessage: () -> Unit,
+    onFocusChange: (Boolean) -> Unit = {},
+    trailingIcon: (@Composable () -> Unit)? = null,
 ) {
     val settings = LocalSettings.current
     val filesManager: FilesManager = koinInject()
@@ -688,6 +745,7 @@ private fun TextInputRow(
                 .contentReceiver(receiveContentListener)
                 .onFocusChanged {
                     isFocused = it.isFocused
+                    onFocusChange(it.isFocused)
                 },
             shape = MaterialTheme.shapes.largeIncreased,
             placeholder = {
@@ -723,10 +781,17 @@ private fun TextInputRow(
                         IconButton(
                             onClick = {
                                 isFullScreen = !isFullScreen
-                            }) {
-                            Icon(HugeIcons.Fullscreen, null)
+                            },
+                            modifier = Modifier.size(32.dp),
+                        ) {
+                            Icon(
+                                imageVector = HugeIcons.Fullscreen,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
                         }
                     }
+                    trailingIcon?.invoke()
                 }
             },
             leadingIcon = if (quickMessages.isNotEmpty()) {
@@ -961,18 +1026,62 @@ private fun FullScreenEditor(
     }
 }
 
+@Composable
+private fun InputToolChip(
+    icon: ImageVector,
+    label: String,
+    active: Boolean,
+    onClick: () -> Unit,
+) {
+    val container = if (active) {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val content = if (active) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Row(
+        modifier = Modifier
+            .heightIn(min = 40.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(container)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = content,
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = content,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
 /** 输入框上的「自动批准」盾牌：关闭时灰，开启时红。 */
 @Composable
 private fun AutoApproveButton(
     enabled: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val tint = if (enabled) {
         MaterialTheme.colorScheme.error
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
-    IconButton(onClick = onClick) {
+    IconButton(onClick = onClick, modifier = modifier) {
         Icon(
             painter = painterResource(R.drawable.ic_auto_approve),
             contentDescription = stringResource(

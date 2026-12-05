@@ -245,10 +245,11 @@ internal fun ModelSelectorButton(
             onClick = {
                 state.open()
             },
+            modifier = modifier,
         ) {
             if (model != null) {
                 AutoAIIcon(
-                    modifier = Modifier.size(36.dp),
+                    modifier = Modifier.size(28.dp),
                     name = model.modelId,
                     color = Color.Transparent
                 )
