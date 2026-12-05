@@ -9,6 +9,9 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ViewModule
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.NetworkCheck
 import androidx.annotation.StringRes
@@ -169,9 +172,9 @@ private enum class ProviderDetailTab(
     override val icon: ImageVector,
     @param:StringRes private val labelRes: Int,
 ) : PagerTab {
-    CONFIG(HugeIcons.Tools, R.string.setting_provider_page_configuration),
-    MODELS(HugeIcons.Package01, R.string.setting_provider_page_models),
-    ADVANCED(HugeIcons.Settings03, R.string.setting_provider_page_advanced_settings);
+    CONFIG(Icons.Rounded.Settings, R.string.setting_provider_page_configuration),
+    MODELS(Icons.Rounded.ViewModule, R.string.setting_provider_page_models),
+    ADVANCED(Icons.Rounded.Public, R.string.setting_provider_page_advanced_settings);
 
     override val label: String
         @Composable get() = stringResource(labelRes)
@@ -1036,31 +1039,17 @@ private fun ModelPicker(
                     .imePadding(),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                // 标题栏和添加所有按钮
+                // 全选 / 刷新
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                        .padding(horizontal = 24.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = stringResource(R.string.setting_provider_page_avaliable_models),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.weight(1f),
-                    )
-
-                    IconButton(
-                        onClick = onRefresh,
-                        enabled = !remoteModels.loading,
-                    ) {
-                        Icon(HugeIcons.Refresh01, contentDescription = "Refresh")
-                    }
-
                     val unselectedCount = filteredModels.count { model ->
                         selectedModels.none { it.modelId == model.modelId }
                     }
-
                     TextButton(
                         onClick = {
                             if (unselectedCount > 0) {
@@ -1071,11 +1060,16 @@ private fun ModelPicker(
                         },
                     ) {
                         Text(
-                            if (unselectedCount > 0) stringResource(
-                                R.string.setting_provider_page_select_all,
-                                unselectedCount
-                            ) else stringResource(R.string.setting_provider_page_deselect_models)
+                            text = if (unselectedCount > 0) "全选" else "取消全选",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
                         )
+                    }
+                    IconButton(
+                        onClick = onRefresh,
+                        enabled = !remoteModels.loading,
+                    ) {
+                        Icon(Icons.Rounded.Refresh, contentDescription = "Refresh")
                     }
                 }
 
@@ -1113,104 +1107,91 @@ private fun ModelPicker(
                     verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                     contentPadding = PaddingValues(8.dp),
                 ) {
-                    itemsIndexed(filteredModels) { index, it ->
-                        Surface(
-                            shape = cardGroupItemShape(index, filteredModels.size),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    itemsIndexed(filteredModels) { _, it ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp, vertical = 10.dp),
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(
-                                    12.dp
-                                ),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(start = 12.dp, top = 8.dp, end = 8.dp, bottom = 8.dp),
+                            AutoAIIcon(
+                                it.modelId,
+                                Modifier.size(36.dp)
+                            )
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                                modifier = Modifier.weight(1f),
                             ) {
-                                AutoAIIcon(
-                                    it.modelId,
-                                    Modifier.size(32.dp)
+                                Text(
+                                    text = it.modelId,
+                                    style = MaterialTheme.typography.titleMedium,
                                 )
-                                Column(
-                                    verticalArrangement = Arrangement.spacedBy(
-                                        4.dp
-                                    ),
-                                    modifier = Modifier.weight(1f),
-                                ) {
-                                    Text(
-                                        text = it.modelId,
-                                        style = MaterialTheme.typography.titleSmall,
-                                    )
 
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(2.dp)
-                                    ) {
-                                        val modelMeta = remember(it) {
-                                            it.copy(
-                                                inputModalities = ModelRegistry.MODEL_INPUT_MODALITIES.getData(it.modelId),
-                                                outputModalities = ModelRegistry.MODEL_OUTPUT_MODALITIES.getData(it.modelId),
-                                                abilities = ModelRegistry.MODEL_ABILITIES.getData(it.modelId),
-                                            )
-                                        }
-                                        ModelModalityTag(
-                                            model = modelMeta,
-                                        )
-                                        ModelAbilityTag(
-                                            model = modelMeta,
-                                        )
-                                    }
-                                }
-                                val added = selectedModels.any { model -> model.modelId == it.modelId }
-                                FilledTonalIconToggleButton(
-                                    checked = added,
-                                    onCheckedChange = { checked ->
-                                        if (checked) {
-                                            onModelSelected(it)
-                                        } else {
-                                            // 从selectedModels中计算出要删除的model，因为删除需要id匹配，而不是ModelId
-                                            onModelDeselected(selectedModels.firstOrNull { model -> model.modelId == it.modelId }
-                                                ?: it)
-                                        }
-                                    }
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Icon(if (added) HugeIcons.Tick01 else HugeIcons.Add01, null)
+                                    val modelMeta = remember(it) {
+                                        it.copy(
+                                            inputModalities = ModelRegistry.MODEL_INPUT_MODALITIES.getData(it.modelId),
+                                            outputModalities = ModelRegistry.MODEL_OUTPUT_MODALITIES.getData(it.modelId),
+                                            abilities = ModelRegistry.MODEL_ABILITIES.getData(it.modelId),
+                                        )
+                                    }
+                                    ModelModalityTag(model = modelMeta)
+                                    ModelAbilityTag(model = modelMeta)
                                 }
+                            }
+                            val added = selectedModels.any { model -> model.modelId == it.modelId }
+                            IconButton(
+                                onClick = {
+                                    if (added) {
+                                        onModelDeselected(
+                                            selectedModels.firstOrNull { model -> model.modelId == it.modelId }
+                                                ?: it
+                                        )
+                                    } else {
+                                        onModelSelected(it)
+                                    }
+                                },
+                            ) {
+                                Icon(
+                                    imageVector = if (added) Icons.Rounded.Check else Icons.Rounded.Add,
+                                    contentDescription = null,
+                                    tint = if (added) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                )
                             }
                         }
                     }
+
                 }
                 OutlinedTextField(
                     value = filterText,
                     onValueChange = {
                         filterText = it
                     },
-                    label = { Text(stringResource(R.string.setting_provider_page_filter_placeholder)) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                     placeholder = {
                         Text(stringResource(R.string.setting_provider_page_filter_example))
                     },
+                    shape = RoundedCornerShape(16.dp),
+                    singleLine = true,
                 )
             }
         }
     }
-    BadgedBox(
+    IconButton(
+        onClick = { showModal = true },
         modifier = modifier,
-        badge = {
-            if (remoteModels.models.isNotEmpty()) {
-                Badge {
-                    Text(remoteModels.models.size.toString())
-                }
-            }
-        }
     ) {
-        IconButton(
-            onClick = {
-                showModal = true
-            }
-        ) {
-            Icon(HugeIcons.Package01, null)
-        }
+        Icon(Icons.Rounded.ViewModule, contentDescription = null)
     }
 }
 
