@@ -90,7 +90,7 @@ fun SettingGroupItem(
         onClick = { onClick?.invoke() },
         enabled = onClick != null,
         color = settingItemContainerColor(),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(28.dp),
         interactionSource = interactionSource,
         modifier = Modifier
             .fillMaxWidth()
@@ -150,7 +150,7 @@ fun SettingGroupInputItem(
 ) {
     Surface(
         color = settingItemContainerColor(),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(28.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
