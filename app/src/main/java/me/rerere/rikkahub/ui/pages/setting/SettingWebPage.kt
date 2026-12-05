@@ -2,33 +2,37 @@ package me.rerere.rikkahub.ui.pages.setting
 
 import android.content.Intent
 import android.os.Build
-
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.View
-import me.rerere.hugeicons.stroke.ViewOff
-import me.rerere.hugeicons.stroke.Play
-import me.rerere.hugeicons.stroke.StopCircle
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,33 +41,39 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
+import me.rerere.hugeicons.HugeIcons
+import me.rerere.hugeicons.stroke.Play
 import me.rerere.hugeicons.stroke.Stop
+import me.rerere.hugeicons.stroke.View
+import me.rerere.hugeicons.stroke.ViewOff
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.datastore.SettingsStore
 import me.rerere.rikkahub.service.WebServerService
 import me.rerere.rikkahub.ui.components.nav.BackButton
-import me.rerere.rikkahub.ui.components.ui.CardGroup
+import me.rerere.rikkahub.ui.components.nav.OneUITopAppBar
+import me.rerere.rikkahub.ui.components.ui.SettingGroupIcon
+import me.rerere.rikkahub.ui.components.ui.SettingGroupInputItem
+import me.rerere.rikkahub.ui.components.ui.SettingGroupItem
+import me.rerere.rikkahub.ui.components.ui.SettingsGroup
 import me.rerere.rikkahub.ui.components.ui.permission.PermissionLocalNetwork
 import me.rerere.rikkahub.ui.components.ui.permission.PermissionManager
 import me.rerere.rikkahub.ui.components.ui.permission.PermissionNotification
 import me.rerere.rikkahub.ui.components.ui.permission.rememberPermissionState
 import me.rerere.rikkahub.ui.context.LocalSettings
 import me.rerere.rikkahub.ui.context.LocalToaster
-import me.rerere.rikkahub.ui.theme.CustomColors
-import me.rerere.rikkahub.utils.plus
 import me.rerere.rikkahub.web.WebServerManager
 import org.koin.compose.koinInject
 
@@ -85,9 +95,7 @@ fun SettingWebPage() {
     var accessPasswordText by remember(settings.webServerAccessPassword) {
         mutableStateOf(settings.webServerAccessPassword)
     }
-    var passwordVisible by remember {
-        mutableStateOf(false)
-    }
+    var passwordVisible by remember { mutableStateOf(false) }
 
     val permissionState = rememberPermissionState(
         permissions = buildSet {
@@ -129,111 +137,137 @@ fun SettingWebPage() {
 
     Scaffold(
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.setting_page_web_server)) },
-                navigationIcon = { BackButton() },
+            OneUITopAppBar(
+                title = "网络访问",
                 scrollBehavior = scrollBehavior,
-                colors = CustomColors.topBarColors,
-            )
-        },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = {
-                    if (serverState.isLoading) return@ExtendedFloatingActionButton
-                    if (!serverState.isRunning) {
-                        if (permissionState.allPermissionsGranted) {
-                            startWebServer()
-                        } else {
-                            pendingStart = true
-                            permissionState.requestPermissions()
-                        }
-                    } else {
-                        val intent = Intent(context, WebServerService::class.java).apply {
-                            action = WebServerService.ACTION_STOP
-                        }
-                        context.startService(intent)
-                        scope.launch {
-                            settingsStore.update { it.copy(webServerEnabled = false) }
-                        }
-                    }
-                },
-                icon = {
-                    if (serverState.isLoading) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(24.dp),
-                            strokeWidth = 3.dp,
-                        )
-                    } else {
-                        Icon(
-                            imageVector = if (serverState.isRunning) HugeIcons.Stop else HugeIcons.Play,
-                            contentDescription = null,
-                        )
-                    }
-                },
-                text = {
-                    Text(
-                        if (serverState.isRunning) {
-                            stringResource(R.string.setting_page_web_server_stop)
-                        } else {
-                            stringResource(R.string.setting_page_web_server_start)
-                        }
-                    )
-                },
-                containerColor = if (serverState.isRunning) {
-                    MaterialTheme.colorScheme.errorContainer
-                } else {
-                    MaterialTheme.colorScheme.primaryContainer
-                },
+                navigationIcon = { BackButton() },
             )
         },
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = CustomColors.topBarColors.containerColor,
+        containerColor = MaterialTheme.colorScheme.surface,
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = innerPadding + PaddingValues(8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = innerPadding + PaddingValues(vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            item {
-                CardGroup(
+            item("hero") {
+                Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 8.dp),
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    shape = RoundedCornerShape(28.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ) {
-                    item(
-                        headlineContent = { Text(stringResource(R.string.setting_page_web_server_port)) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_web_server_port_desc)) },
-                        trailingContent = {
-                            TextField(
-                                value = portText,
-                                onValueChange = { value ->
-                                    portText = value.filter { it.isDigit() }
-                                    val port = portText.toIntOrNull()
-                                    if (port != null && port in 1024..65535) {
-                                        scope.launch {
-                                            settingsStore.update { it.copy(webServerPort = port) }
-                                        }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(
+                            text = "浏览器中的 ${stringResource(R.string.app_name)}",
+                            style = MaterialTheme.typography.headlineSmall,
+                        )
+                        Text(
+                            text = if (serverState.isRunning) "服务器运行中" else "服务器离线",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
+                        )
+                        Text(
+                            text = "启动本地 Web 服务器以浏览对话并从同一网络上的设备发送消息。",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                        )
+                        Button(
+                            onClick = {
+                                if (serverState.isLoading) return@Button
+                                if (!serverState.isRunning) {
+                                    if (permissionState.allPermissionsGranted) {
+                                        startWebServer()
+                                    } else {
+                                        pendingStart = true
+                                        permissionState.requestPermissions()
                                     }
-                                },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                singleLine = true,
-                                isError = portText.toIntOrNull()?.let { it !in 1024..65535 } ?: true,
-                                modifier = Modifier.width(100.dp),
-                                enabled = !serverState.isRunning,
-                                shape = CircleShape,
-                                colors = TextFieldDefaults.colors(
-                                    focusedIndicatorColor = Color.Transparent,
-                                    unfocusedIndicatorColor = Color.Transparent,
-                                    errorIndicatorColor = Color.Transparent,
-                                    disabledIndicatorColor = Color.Transparent
+                                } else {
+                                    val intent = Intent(context, WebServerService::class.java).apply {
+                                        action = WebServerService.ACTION_STOP
+                                    }
+                                    context.startService(intent)
+                                    scope.launch {
+                                        settingsStore.update { it.copy(webServerEnabled = false) }
+                                    }
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp),
+                            shape = RoundedCornerShape(50),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                            ),
+                        ) {
+                            if (serverState.isLoading) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(22.dp),
+                                    strokeWidth = 3.dp,
+                                    color = MaterialTheme.colorScheme.onPrimary,
                                 )
+                                Spacer(Modifier.width(8.dp))
+                            } else {
+                                Icon(
+                                    imageVector = if (serverState.isRunning) HugeIcons.Stop else HugeIcons.Play,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Spacer(Modifier.width(8.dp))
+                            }
+                            Text(
+                                text = if (serverState.isRunning) {
+                                    stringResource(R.string.setting_page_web_server_stop)
+                                } else {
+                                    stringResource(R.string.setting_page_web_server_start)
+                                },
+                                style = MaterialTheme.typography.titleMedium,
                             )
-                        },
-                    )
-                    item(
-                        headlineContent = { Text(stringResource(R.string.setting_page_web_server_localhost_only)) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_web_server_localhost_only_desc)) },
-                        trailingContent = {
+                        }
+                    }
+                }
+            }
+
+            item("access") {
+                SettingsGroup(title = "访问") {
+                    SettingGroupInputItem(
+                        title = stringResource(R.string.setting_page_web_server_port),
+                        subtitle = stringResource(R.string.setting_page_web_server_port_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Public) },
+                    ) {
+                        OutlinedTextField(
+                            value = portText,
+                            onValueChange = { value ->
+                                portText = value.filter { it.isDigit() }
+                                val port = portText.toIntOrNull()
+                                if (port != null && port in 1024..65535) {
+                                    scope.launch {
+                                        settingsStore.update { it.copy(webServerPort = port) }
+                                    }
+                                }
+                            },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            isError = portText.toIntOrNull()?.let { it !in 1024..65535 } ?: true,
+                            enabled = !serverState.isRunning,
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_web_server_localhost_only),
+                        subtitle = stringResource(R.string.setting_page_web_server_localhost_only_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Language) },
+                        trailing = {
                             Switch(
                                 checked = settings.webServerLocalhostOnly,
                                 onCheckedChange = { checked ->
@@ -243,15 +277,15 @@ fun SettingWebPage() {
                                         }
                                     }
                                 },
-                                // 运行中不允许切换 需重启服务生效
                                 enabled = !serverState.isRunning,
                             )
                         },
                     )
-                    item(
-                        headlineContent = { Text(stringResource(R.string.setting_page_web_server_jwt_enable)) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_web_server_jwt_enable_desc)) },
-                        trailingContent = {
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_web_server_jwt_enable),
+                        subtitle = stringResource(R.string.setting_page_web_server_jwt_enable_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Lock) },
+                        trailing = {
                             Switch(
                                 checked = settings.webServerJwtEnabled,
                                 onCheckedChange = { checked ->
@@ -265,107 +299,103 @@ fun SettingWebPage() {
                             )
                         },
                     )
-                    item(
-                        headlineContent = { Text(stringResource(R.string.setting_page_web_server_password)) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_web_server_password_desc)) },
-                        trailingContent = {
-                            TextField(
-                                value = accessPasswordText,
-                                onValueChange = { value ->
-                                    accessPasswordText = value
-                                    scope.launch {
-                                        settingsStore.update {
-                                            it.copy(
-                                                webServerAccessPassword = value,
-                                                webServerJwtEnabled = it.webServerJwtEnabled && value.isNotBlank()
-                                            )
-                                        }
-                                    }
-                                },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                                visualTransformation = if (passwordVisible) {
-                                    VisualTransformation.None
-                                } else {
-                                    PasswordVisualTransformation()
-                                },
-                                trailingIcon = {
-                                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                                        Icon(
-                                            imageVector = if (passwordVisible) HugeIcons.ViewOff else HugeIcons.View,
-                                            contentDescription = null
+                    SettingGroupInputItem(
+                        title = stringResource(R.string.setting_page_web_server_password),
+                        subtitle = stringResource(R.string.setting_page_web_server_password_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Lock) },
+                    ) {
+                        OutlinedTextField(
+                            value = accessPasswordText,
+                            onValueChange = { value ->
+                                accessPasswordText = value
+                                scope.launch {
+                                    settingsStore.update {
+                                        it.copy(
+                                            webServerAccessPassword = value,
+                                            webServerJwtEnabled = it.webServerJwtEnabled && value.isNotBlank()
                                         )
                                     }
-                                },
-                                singleLine = true,
-                                isError = settings.webServerJwtEnabled && accessPasswordText.isBlank(),
-                                modifier = Modifier.width(180.dp),
-                                shape = CircleShape,
-                                colors = TextFieldDefaults.colors(
-                                    focusedIndicatorColor = Color.Transparent,
-                                    unfocusedIndicatorColor = Color.Transparent,
-                                    errorIndicatorColor = Color.Transparent,
-                                    disabledIndicatorColor = Color.Transparent
-                                )
-                            )
-                        },
-                    )
+                                }
+                            },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                            visualTransformation = if (passwordVisible) {
+                                VisualTransformation.None
+                            } else {
+                                PasswordVisualTransformation()
+                            },
+                            trailingIcon = {
+                                IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                    Icon(
+                                        imageVector = if (passwordVisible) HugeIcons.ViewOff else HugeIcons.View,
+                                        contentDescription = null,
+                                    )
+                                }
+                            },
+                            singleLine = true,
+                            isError = settings.webServerJwtEnabled && accessPasswordText.isBlank(),
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
+
+            item("address") {
+                SettingsGroup(title = "地址") {
                     if (serverState.isRunning) {
                         val port = serverState.port
                         if (!serverState.localhostOnly) {
                             val lanUrl = "http://${serverState.address ?: "localhost"}:$port"
-                            item(
+                            SettingGroupItem(
+                                title = stringResource(R.string.setting_page_web_server_lan_address),
+                                subtitle = lanUrl,
+                                icon = { SettingGroupIcon(Icons.Rounded.Public) },
                                 onClick = { copyUrl(lanUrl) },
-                                headlineContent = { Text(stringResource(R.string.setting_page_web_server_lan_address)) },
-                                supportingContent = { Text(lanUrl) },
                             )
-
                             if (serverState.hostname != null) {
                                 val mdnsUrl = "http://${serverState.hostname}:$port"
-                                item(
+                                SettingGroupItem(
+                                    title = stringResource(R.string.setting_page_web_server_mdns_address),
+                                    subtitle = mdnsUrl,
+                                    icon = { SettingGroupIcon(Icons.Rounded.Language) },
                                     onClick = { copyUrl(mdnsUrl) },
-                                    headlineContent = { Text(stringResource(R.string.setting_page_web_server_mdns_address)) },
-                                    supportingContent = { Text(mdnsUrl) },
                                 )
                             }
                         }
-
                         val localUrl = "http://localhost:$port"
-                        item(
+                        SettingGroupItem(
+                            title = stringResource(R.string.setting_page_web_server_local_address),
+                            subtitle = localUrl,
+                            icon = { SettingGroupIcon(Icons.Rounded.Language) },
                             onClick = { copyUrl(localUrl) },
-                            headlineContent = { Text(stringResource(R.string.setting_page_web_server_local_address)) },
-                            supportingContent = { Text(localUrl) },
+                        )
+                    } else {
+                        SettingGroupItem(
+                            title = stringResource(R.string.setting_page_web_server_lan_address),
+                            subtitle = "启动服务器以获取可访问的地址。",
+                            icon = { SettingGroupIcon(Icons.Rounded.Public) },
                         )
                     }
-                    item(
-                        headlineContent = {
-                            Text(
-                                text = stringResource(R.string.setting_page_web_server_address_note),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        },
-                        supportingContent = {
-                            Text(
-                                text = stringResource(R.string.setting_page_web_server_address_note_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
+                }
+            }
+
+            item("note") {
+                SettingsGroup(title = "说明") {
+                    SettingGroupItem(
+                        title = stringResource(R.string.setting_page_web_server_address_note),
+                        subtitle = stringResource(R.string.setting_page_web_server_address_note_desc),
+                        icon = { SettingGroupIcon(Icons.Rounded.Info) },
                     )
-                    if (serverState.error != null) {
-                        item(
-                            headlineContent = {
-                                Text(
-                                    text = stringResource(R.string.setting_page_web_server_error),
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            },
-                            supportingContent = {
-                                Text(
-                                    text = serverState.error ?: "",
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            },
+                }
+            }
+
+            if (serverState.error != null) {
+                item("error") {
+                    SettingsGroup(title = "错误") {
+                        SettingGroupItem(
+                            title = stringResource(R.string.setting_page_web_server_error),
+                            subtitle = serverState.error ?: "",
+                            icon = { SettingGroupIcon(Icons.Rounded.Warning) },
                         )
                     }
                 }
