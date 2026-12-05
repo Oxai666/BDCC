@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -208,9 +210,9 @@ private fun WorkspaceItem(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                imageVector = if (workspace.isSsh()) HugeIcons.CloudServer else HugeIcons.FolderCode,
+                imageVector = if (workspace.isSsh()) HugeIcons.CloudServer else Icons.Rounded.Folder,
                 contentDescription = null,
-                modifier = Modifier.size(28.dp),
+                modifier = Modifier.size(30.dp),
                 tint = MaterialTheme.colorScheme.primary,
             )
             Column(

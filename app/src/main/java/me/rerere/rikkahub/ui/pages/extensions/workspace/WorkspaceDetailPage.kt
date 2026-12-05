@@ -1596,7 +1596,7 @@ internal fun WorkspaceEntity.statusLabel(): String =
     if (isSsh()) {
         sshSettings()?.let { "SSH · ${it.username}@${it.host}" } ?: "SSH"
     } else {
-        shellStatus.toShellStatusLabel()
+        "沙盒模式 · ${shellStatus.toShellStatusLabel()}"
     }
 
 @Composable
