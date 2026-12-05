@@ -75,7 +75,7 @@ fun SettingGroupItem(
     subtitleOverflow: TextOverflow = TextOverflow.Clip,
     icon: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 20.dp, vertical = 22.dp),
+    contentPadding: PaddingValues = PaddingValues(horizontal = 20.dp, vertical = 18.dp),
     onClick: (() -> Unit)? = null,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -90,7 +90,7 @@ fun SettingGroupItem(
         onClick = { onClick?.invoke() },
         enabled = onClick != null,
         color = settingItemContainerColor(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(12.dp),
         interactionSource = interactionSource,
         modifier = Modifier
             .fillMaxWidth()
@@ -150,13 +150,13 @@ fun SettingGroupInputItem(
 ) {
     Surface(
         color = settingItemContainerColor(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(12.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 22.dp),
+                .padding(horizontal = 20.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(
